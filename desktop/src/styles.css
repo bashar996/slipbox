@@ -1,0 +1,81 @@
+/* Fonts are bundled so the app looks the same offline. Newsreader keeps its optical-size axis. */
+@import '@fontsource/hanken-grotesk/400.css';
+@import '@fontsource/hanken-grotesk/500.css';
+@import '@fontsource/hanken-grotesk/600.css';
+@import '@fontsource/hanken-grotesk/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/600.css';
+
+@font-face { font-family: 'Newsreader'; font-style: normal; font-display: swap; font-weight: 200 800; src: url('../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2') format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Newsreader'; font-style: normal; font-display: swap; font-weight: 200 800; src: url('../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-ext-opsz-normal.woff2') format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Newsreader'; font-style: italic; font-display: swap; font-weight: 200 800; src: url('../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-italic.woff2') format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Newsreader'; font-style: italic; font-display: swap; font-weight: 200 800; src: url('../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-ext-opsz-italic.woff2') format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+
+/* Colour tokens. Every colour in the app is one of these; colours used with alpha are "r,g,b" triplets
+   (rgba(var(--ink-rgb), .12)). Light is the design's warm paper; dark keeps the same warmth at night. */
+:root {
+  color-scheme: light;
+  --ink: #1F1D1A; --ink-1: #2C2A26; --ink-2: #33302B; --ink-3: #4A463F; --ink-4: #5E5A52; --muted: #6B665D; --faint: #8F897E;
+  --rule: #DDD6C8; --rule-2: #C9C1B1; --bg: #EDE8DE; --paper: #F3EFE6; --paper-2: #F0EBE1; --card: #FBF9F4; --surface: #FFFFFF;
+  --accent: #B23A22; --accent-ink: #8C2B17; --accent-on-slip: #B23A22; --on-accent: #FFFFFF; --hl: #F2E3A6; --blue: #2F4A63; --blue-bg: #DCE4EC; --green: #5E8C6A; --gold: #C9A227;
+  --glass: 255,255,255; --ink-rgb: 31,29,26; --scrim-rgb: 31,29,26;
+  --paper-rgb: 253,251,247; --paper-rgb-2: 247,243,235; --paper-rgb-3: 243,239,230; --paper-rgb-4: 246,241,230; --paper-rgb-5: 244,238,226;
+  --side-rgb: 240,235,225; --side-rgb-2: 244,240,232; --rule-rgb: 225,217,201;
+  --shadow-rgb: 60,45,20; --shadow-rgb-2: 40,30,10; --shadow-rgb-3: 120,90,20;
+  --accent-rgb: 178,58,34; --slip-rgb: 247,237,196; --hl-rgb: 242,227,166; --gold-rgb: 201,162,39; --green-rgb: 94,140,106; --blue-rgb: 47,74,99; --blue-bg-rgb: 220,228,236;
+  --blob-1: oklch(0.86 0.07 55 / .8); --blob-2: oklch(0.87 0.05 165 / .6); --blob-3: oklch(0.85 0.06 28 / .5);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #ECE6DA; --ink-1: #E2DCCF; --ink-2: #DAD3C5; --ink-3: #C8C1B3; --ink-4: #B3AC9F; --muted: #A39C8F; --faint: #7E786D;
+  --rule: #3A3630; --rule-2: #4D4840; --bg: #151412; --paper: #1B1916; --paper-2: #1E1C19; --card: #2A2724; --surface: #2B2825;
+  --accent: #E8795C; --accent-ink: #F29A80; --accent-on-slip: #F29A80; --on-accent: #1A1714; --hl: #4F4421; --blue: #9FBAD3; --blue-bg: #243039; --green: #86B892; --gold: #D6B44C;
+  --glass: 46,43,39; --ink-rgb: 236,230,218; --scrim-rgb: 0,0,0;
+  --paper-rgb: 33,31,28; --paper-rgb-2: 30,28,25; --paper-rgb-3: 27,25,22; --paper-rgb-4: 31,29,26; --paper-rgb-5: 32,30,27;
+  --side-rgb: 28,26,23; --side-rgb-2: 30,28,25; --rule-rgb: 52,48,43;
+  --shadow-rgb: 0,0,0; --shadow-rgb-2: 0,0,0; --shadow-rgb-3: 0,0,0;
+  --accent-rgb: 232,121,92; --slip-rgb: 78,68,36; --hl-rgb: 79,68,33; --gold-rgb: 214,180,76; --green-rgb: 134,184,146; --blue-rgb: 159,186,211; --blue-bg-rgb: 36,48,57;
+  --blob-1: oklch(0.32 0.06 55 / .55); --blob-2: oklch(0.30 0.045 165 / .45); --blob-3: oklch(0.30 0.06 28 / .4);
+}
+/* Theme switch: one root crossfade (only used for the theme toggle). */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:ease}
+
+/* From the design's global styles */
+html,body{margin:0;height:100%;background:var(--bg)}
+body{font-family:'Hanken Grotesk',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none;cursor:pointer}
+a:hover{color:var(--accent-ink)}
+textarea,input,select,button{font-family:inherit;color:inherit}
+button:disabled{cursor:not-allowed}
+textarea::placeholder,input::placeholder{color:var(--faint)}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-thumb{background:rgba(var(--ink-rgb),.12);border-radius:8px}
+:focus-visible{outline:2px solid rgba(var(--accent-rgb),.55);outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translate3d(0,6px,0)}to{opacity:1;transform:none}}
+/* Motion: views fade in (opacity only, cheap over blurred glass) while their content settles a few px. */
+@keyframes viewIn{from{opacity:0}to{opacity:1}}
+@keyframes settle{from{transform:translate3d(0,6px,0)}to{transform:none}}
+@keyframes sideIn{from{opacity:0}to{opacity:1}}
+@keyframes drawerIn{from{opacity:0;transform:translate3d(-14px,0,0)}to{opacity:1;transform:none}}
+button,a,select,input,textarea,[style*="cursor: pointer"]{transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .2s ease,opacity .2s ease,transform .12s ease}
+button:active:not(:disabled){transform:scale(.97)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.35)}50%{box-shadow:0 0 0 8px rgba(var(--accent-rgb),0)}}
+
+/* The design's style-hover values. Inline styles win over classes, hence !important. */
+.hv-dark:hover{background:var(--ink-2)!important}
+.hv-white:hover{background:var(--surface)!important}
+.hv-glass:hover{background:rgba(var(--glass),.6)!important;border-color:rgba(var(--glass),.8)!important}
+.hv-w50:hover{background:rgba(var(--glass),.5)!important}
+.hv-w55:hover{background:rgba(var(--glass),.55)!important}
+.hv-w60:hover{background:rgba(var(--glass),.6)!important}
+.hv-w65:hover{background:rgba(var(--glass),.65)!important}
+.hv-w80:hover{background:rgba(var(--glass),.8)!important}
+.hv-w85:hover{background:rgba(var(--glass),.85)!important}
+.hv-ink:hover{background:rgba(var(--ink-rgb),.05)!important}
+.hv-red:hover{background:rgba(var(--accent-rgb),.06)!important}
+.hv-lift:hover{transform:translateY(-1px)!important}
+
+/* macOS: the 38px strip under the traffic lights moves the window */
+.drag{-webkit-app-region:drag}

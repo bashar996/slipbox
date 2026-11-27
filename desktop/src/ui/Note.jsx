@@ -1,0 +1,146 @@
+import React from 'react';
+import { sx } from '../sx.js';
+import { PAPER, GLASS, LABEL } from './common.js';
+
+const STEP = 'display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:16px;border-radius:14px;background:rgba(var(--glass),.55);border:1px solid rgba(var(--glass),.8);cursor:pointer';
+const STEP_NUM = "width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:600 12px 'JetBrains Mono'";
+
+function EmptyBox({ v }) {
+  const { N, L } = v;
+  return (
+    <main style={sx(`flex:1;min-height:0;overflow:auto;${PAPER}`)}>
+      <div style={sx(`padding:${L.pagePad};max-width:640px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;gap:26px;animation:settle .42s cubic-bezier(.22,.8,.24,1) both`)}>
+        <div style={sx('display:flex;flex-direction:column;gap:10px;padding-top:4vh')}><span style={sx(LABEL)}>Your slip-box is empty</span><h1 style={sx(`margin:0;font:500 ${L.h1Size}/1.15 'Newsreader';text-wrap:pretty`)}>Every slip-box starts with one note. The connections come later, on their own.</h1></div>
+        <div style={sx('display:flex;flex-direction:column;gap:12px')}>
+          <div onClick={N.capture} className="hv-w85" style={sx(STEP)}><span style={sx(STEP_NUM)}>1</span><span style={sx('display:flex;flex-direction:column;gap:3px')}><span style={sx('font-weight:600;font-size:14.5px')}>Catch a fleeting thought</span><span style={sx('font-size:13px;line-height:1.45;color:var(--ink-4)')}>Anything that occurs to you. Press N anywhere. You'll process it later.</span></span></div>
+          <div onClick={N.read} className="hv-w85" style={sx(STEP)}><span style={sx(STEP_NUM)}>2</span><span style={sx('display:flex;flex-direction:column;gap:3px')}><span style={sx('font-weight:600;font-size:14.5px')}>Read with a pen in hand</span><span style={sx('font-size:13px;line-height:1.45;color:var(--ink-4)')}>Add a source, then keep brief literature notes in your own words, with the page.</span></span></div>
+          <div onClick={N.start} style={sx('display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:16px;border-radius:14px;background:var(--ink);color:var(--paper);cursor:pointer;box-shadow:0 10px 24px rgba(var(--ink-rgb),.18)')}><span style={sx("width:28px;height:28px;border-radius:50%;border:1.5px solid var(--paper);display:grid;place-items:center;font:600 12px 'JetBrains Mono'")}>3</span><span style={sx('display:flex;flex-direction:column;gap:3px')}><span style={sx('font-weight:600;font-size:14.5px')}>Write permanent note 1</span><span style={sx('font-size:13px;line-height:1.45;color:rgba(var(--paper-rgb-3),.75)')}>One idea, in full sentences, as if for someone who hasn't read what you read.</span></span></div>
+        </div>
+        {N.hasInbox && <a onClick={N.process} style={sx('font-size:13.5px;font-weight:600')}>{N.inboxText} — process them →</a>}
+        {N.canSample && <div style={sx('border-top:1px solid rgba(var(--ink-rgb),.08);padding-top:16px;font-size:13px;color:var(--ink-4)')}>Just looking? <a onClick={N.sample} style={sx('font-weight:600')}>Explore a sample slip-box →</a></div>}
+      </div>
+    </main>
+  );
+}
+
+function Article({ v }) {
+  const { N, L } = v;
+  return (
+    <article style={sx(`padding:${L.articlePad};display:flex;flex-direction:column;gap:18px;width:100%;max-width:${L.articleMax};margin:0 auto;box-sizing:border-box;animation:settle .42s cubic-bezier(.22,.8,.24,1) both`)}>
+      {N.hasPrompt && <div style={sx("font:italic 400 15px/1.4 'Newsreader';color:var(--ink-4);border-left:2px solid var(--accent);padding-left:12px")}>Answering: {N.prompt}</div>}
+      <div style={sx("font:600 14px 'JetBrains Mono';color:var(--accent)")}>{N.id}</div>
+      {N.editing && <>
+        <textarea ref={N.titleRef} value={N.title} onChange={N.onTitle} placeholder="State the idea as a claim" rows={1} style={sx(`field-sizing:content;resize:none;border:0;outline:0;background:transparent;padding:0;margin:0;font:500 ${L.titleSize}/1.15 'Newsreader';letter-spacing:-.01em`)} />
+        <textarea value={N.body} onChange={N.onBody} placeholder="Explain it in your own words, as if to someone who hasn't read the source. Type [[2a]] to link inline." style={sx(`field-sizing:content;min-height:220px;resize:none;border:0;outline:0;background:rgba(var(--paper-rgb-4),.5);border-radius:10px;padding:12px 14px;margin:0 -14px;font:400 ${L.bodySize}/1.6 'Newsreader'`)} />
+        <div style={sx('display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ink-4)')}>
+          <span style={sx("font:500 11px 'JetBrains Mono';background:var(--blue-bg);color:var(--blue);padding:2px 6px;border-radius:4px")}>SRC</span>
+          <select value={N.source} onChange={N.onSource} style={sx('background:rgba(var(--glass),.7);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;font-size:13px;max-width:min(320px,100%);min-width:0')}><option value="">No source: my own thinking</option>{v.sourceOpts.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
+          <input value={N.page} onChange={N.onPage} placeholder="p." style={sx('width:56px;background:rgba(var(--glass),.7);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;font-size:13px')} />
+        </div>
+      </>}
+      {N.reading && <>
+        <h1 onClick={N.startEdit} style={sx(`margin:0;font:500 ${L.titleSize}/1.15 'Newsreader';letter-spacing:-.01em;text-wrap:pretty;cursor:text;overflow-wrap:anywhere`)}>{N.titleShown}</h1>
+        <div onClick={N.startEdit} style={sx('display:flex;flex-direction:column;gap:14px;cursor:text')}>
+          {N.paras.map((p, i) => (
+            <p key={i} style={sx(`margin:0;font:400 ${L.bodySize}/1.62 'Newsreader';text-wrap:pretty;overflow-wrap:anywhere`)}>
+              {p.segs.map((sg, j) => sg.isLink ? <a key={j} onClick={sg.go} title={sg.tip} style={sx("font-family:'JetBrains Mono';font-size:.78em;font-weight:600;background:rgba(var(--accent-rgb),.07);padding:1px 5px;border-radius:4px")}>→ {sg.id}</a>
+                : sg.isBroken ? <span key={j} title={sg.tip} style={sx("font-family:'JetBrains Mono';font-size:.78em;color:var(--faint);text-decoration:line-through;background:rgba(var(--ink-rgb),.05);padding:1px 5px;border-radius:4px")}>→ {sg.id}</span>
+                : <span key={j}>{sg.text}</span>)}
+            </p>
+          ))}
+          {N.noBody && <p style={sx("margin:0;font:italic 400 17px/1.5 'Newsreader';color:var(--faint)")}>No explanation yet. Click to write one.</p>}
+        </div>
+        {N.hasSource && <div style={sx('display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ink-4);padding-top:2px')}><span style={sx("font:500 11px 'JetBrains Mono';background:var(--blue-bg);color:var(--blue);padding:2px 6px;border-radius:4px")}>SRC</span><span>{N.srcAuthor}, <i>{N.srcTitle}</i> ({N.srcYear}){N.srcPage}</span></div>}
+      </>}
+      {N.showChecks && (
+        <div style={sx('margin-top:14px;border-radius:14px;background:rgba(var(--paper-rgb-5),.72);border:1px solid rgba(var(--rule-rgb),.85);box-shadow:inset 0 1px 0 rgba(var(--glass),.7);padding:16px 18px;display:flex;flex-direction:column;gap:12px')}>
+          <div style={sx('display:flex;justify-content:space-between;align-items:baseline;gap:10px')}><span style={sx("font:600 13px 'Hanken Grotesk'")}>{N.checkTitle}</span><span style={sx("font:500 12px 'JetBrains Mono';color:var(--ink-4)")}>{N.doneText}</span></div>
+          <div style={sx('display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 24px;font-size:13.5px')}>
+            {N.checks.map((ck, i) => (
+              <div key={i} onClick={ck.onClick} style={sx(`display:flex;gap:10px;align-items:flex-start;cursor:${ck.cursor}`)}>
+                <span style={sx(`flex:none;width:17px;height:17px;margin-top:1px;border-radius:5px;box-sizing:border-box;display:grid;place-items:center;font-size:11px;background:${ck.boxBg};color:var(--paper);border:1.5px solid ${ck.boxBorder};transition:background .15s`)}>{ck.mark}</span>
+                <span style={sx('display:flex;flex-direction:column;gap:2px')}><span>{ck.label}</span>{ck.hasSub && <span style={sx(`font-size:12px;color:${ck.subColor}`)}>{ck.sub}{ck.hasAction && <> · <a onClick={ck.onAction} style={sx('font-weight:600')}>{ck.actionLabel}</a></>}</span>}</span>
+              </div>
+            ))}
+          </div>
+          {N.showPrompt && (
+            <div style={sx('border-top:1px solid rgba(var(--ink-rgb),.08);padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap')}>
+              <span style={sx("font:italic 400 16px/1.4 'Newsreader';color:var(--ink-3);flex:1;min-width:200px")}>{N.prompt2}</span>
+              <div style={sx('display:flex;gap:8px;flex-wrap:wrap')}><button onClick={N.nextPrompt} style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.18);border-radius:8px;padding:7px 10px;min-height:34px;font:500 12.5px 'Hanken Grotesk';color:var(--ink-4);cursor:pointer")}>Another question</button><button onClick={N.answer} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:7px 12px;min-height:34px;font:600 12.5px 'Hanken Grotesk';cursor:pointer")}>Answer as <span style={sx("font-family:'JetBrains Mono'")}>{N.continueId}</span></button></div>
+            </div>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}
+
+function Context({ v }) {
+  const { N, L } = v;
+  const sel = "background:transparent;border:1px dashed rgba(var(--ink-rgb),.25);font-size:12px;color:var(--ink-4);cursor:pointer";
+  return (
+    <aside style={sx(`min-height:0;overflow:${L.panelOverflow};padding:20px 18px;display:flex;flex-direction:column;gap:22px;font-size:13px;${GLASS}`)}>
+      <section style={sx('display:flex;flex-direction:column;gap:8px')}>
+        <div style={sx('display:flex;justify-content:space-between;align-items:baseline')}><span style={sx(LABEL)}>In the sequence</span><a onClick={N.inGraph} style={sx('font-size:12px')}>See in graph</a></div>
+        {N.seq.map(q => <div key={q.arrow + q.id} onClick={q.go} className="hv-w55" style={sx('display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:baseline;padding:4px 6px;margin:0 -6px;border-radius:6px;cursor:pointer')}><span style={sx("font:500 11.5px 'JetBrains Mono';color:var(--muted)")}>{q.arrow} {q.id}</span><span>{q.title}</span></div>)}
+        <button onClick={N.continueNote} className="hv-red" style={sx("align-self:flex-start;margin-top:4px;background:rgba(var(--glass),.4);border:1px dashed var(--accent);color:var(--accent);border-radius:8px;padding:7px 11px;min-height:34px;font:500 12.5px 'Hanken Grotesk';cursor:pointer")}>+ Continue the thought as <span style={sx("font-family:'JetBrains Mono'")}>{N.continueId}</span></button>
+      </section>
+      <section style={sx('display:flex;flex-direction:column;gap:10px')}>
+        <div style={sx(LABEL)}>Links out · {N.linkCount}</div>
+        {N.links.map(l => (
+          <div key={l.id} style={sx(`background:rgba(var(--glass),.58);border:1px solid ${l.border};border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px`)}>
+            <div style={sx('display:flex;gap:8px;align-items:baseline')}><a onClick={l.go} style={sx(`font:600 11.5px 'JetBrains Mono';flex:none;color:${l.idColor}`)}>{l.id}</a><a onClick={l.go} style={sx(`font-weight:600;color:var(--ink);flex:1;text-decoration:${l.titleDeco}`)}>{l.title}</a><button onClick={l.remove} title="Remove link" aria-label="Remove link" style={sx('background:transparent;border:0;color:var(--faint);cursor:pointer;padding:0 2px;font-size:15px')}>×</button></div>
+            {l.live && <textarea value={l.reason} onChange={l.setReason} placeholder="Why is this link interesting?" rows={1} style={sx("field-sizing:content;resize:none;border:0;outline:0;background:transparent;padding:0;font:italic 400 14px/1.35 'Newsreader';color:var(--ink-3)")} />}
+            {l.gone && <span style={sx('font-size:12px;color:var(--muted)')}>The note this pointed to was deleted.</span>}
+          </div>
+        ))}
+        <select value="" onChange={N.addLink} style={sx('background:rgba(var(--glass),.45);border:1px dashed rgba(var(--ink-rgb),.25);border-radius:8px;padding:8px 9px;font-size:12.5px;color:var(--ink-4);cursor:pointer;min-width:0')}><option value="">+ Link to another note…</option>{N.linkOpts.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
+      </section>
+      <section style={sx('display:flex;flex-direction:column;gap:8px')}>
+        <div style={sx(LABEL)}>Backlinks · {N.backCount}</div>
+        {N.backs.map(b => <div key={b.id} onClick={b.go} className="hv-w55" style={sx('display:flex;flex-direction:column;gap:2px;padding:4px 6px;margin:0 -6px;border-radius:6px;cursor:pointer')}><div style={sx('display:flex;gap:8px')}><span style={sx("font:500 11.5px 'JetBrains Mono';color:var(--muted)")}>{b.id}</span><span>{b.title}</span></div>{b.hasReason && <span style={sx("font:italic 400 13px/1.35 'Newsreader';color:var(--ink-4);padding-left:2px")}>{b.reason}</span>}</div>)}
+        {N.noBacks && <span style={sx('color:var(--muted)')}>Nothing points here yet.</span>}
+      </section>
+      <section style={sx('display:flex;flex-direction:column;gap:8px')}>
+        <div style={sx(LABEL)}>Index entries</div>
+        <div style={sx('display:flex;gap:6px;flex-wrap:wrap')}>
+          {N.entries.map(e => <span key={e.term} onClick={e.go} style={sx('border:1px solid rgba(var(--ink-rgb),.14);background:rgba(var(--glass),.45);border-radius:14px;padding:3px 10px;cursor:pointer')}>{e.term}</span>)}
+          {N.noIndex && <a onClick={N.goIndex} style={sx('font-size:12.5px')}>Create your first index entry →</a>}
+          <select value="" onChange={N.addEntry} style={sx(`${sel};border-radius:14px;padding:3px 8px`)}><option value="">+ Add</option>{N.entryOpts.map(o => <option key={o.term} value={o.term}>{o.term}</option>)}</select>
+        </div>
+      </section>
+      <section style={sx('display:flex;flex-direction:column;gap:8px')}>
+        <div style={sx(LABEL)}>Used in</div>
+        {N.used.map((u, i) => <div key={i} onClick={u.go} style={sx('cursor:pointer')}>{u.kind}: <i style={sx("font-family:'Newsreader';font-size:14px")}>{u.title}</i></div>)}
+        <select value="" onChange={N.addProj} style={sx(`align-self:flex-start;${sel};border-radius:8px;padding:5px 8px;max-width:100%`)}><option value="">+ Add to a project…</option>{N.projOpts.map(o => <option key={o.id} value={o.id}>{o.title}</option>)}</select>
+      </section>
+      <section style={sx('display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid rgba(var(--ink-rgb),.08);padding-top:14px;margin-top:auto')}>
+        <button onClick={N.split} style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.16);border-radius:8px;padding:6px 10px;font:500 12px 'Hanken Grotesk';color:var(--ink-3);cursor:pointer")}>Split note</button>
+        <button onClick={N.del} style={sx("background:transparent;border:1px solid rgba(var(--accent-rgb),.3);border-radius:8px;padding:6px 10px;font:500 12px 'Hanken Grotesk';color:var(--accent);cursor:pointer")}>Delete</button>
+      </section>
+    </aside>
+  );
+}
+
+export function NoteView({ v }) {
+  const { N, L } = v;
+  if (N.empty) return <EmptyBox v={v} />;
+  return (
+    <div style={sx(`flex:1;min-height:0;display:grid;grid-template-columns:${L.noteCols};gap:14px;overflow:${L.scrollOuter};align-content:start;grid-auto-rows:${L.rows}`)}>
+      <main style={sx(`min-height:0;min-width:0;overflow:${L.panelOverflow};display:flex;flex-direction:column;background:rgba(var(--paper-rgb),.86);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(var(--glass),.78);box-shadow:inset 0 1px 0 rgba(var(--glass),.9),0 16px 44px rgba(var(--shadow-rgb),.09);border-radius:20px;transition:box-shadow .3s`)}>
+        <div style={sx(`display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:${L.headerPad};border-bottom:1px solid rgba(var(--ink-rgb),.07);font-size:12.5px;color:var(--muted);position:sticky;top:0;background:rgba(var(--paper-rgb),.74);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:2;border-radius:20px 20px 0 0`)}>
+          <div style={sx('display:flex;gap:7px;align-items:center;flex-wrap:wrap;min-width:0')}><span>Slip-box</span>{N.crumbs.map(c => <span key={c.id} style={sx('display:flex;gap:7px')}><span>/</span><a onClick={c.go} style={sx('color:var(--ink-4)')}><span style={sx("font-family:'JetBrains Mono';font-size:11.5px")}>{c.id}</span> <span style={sx(`display:${L.hideOnMobile}`)}>{c.short}</span></a></span>)}</div>
+          <div style={sx('display:flex;gap:8px;align-items:center')}>
+            {N.showPill && <span style={sx("font:600 11px 'JetBrains Mono';padding:4px 8px;border-radius:12px;background:rgba(var(--ink-rgb),.06);color:var(--ink-3)")} title="Before-you-file checklist">{N.doneText}</span>}
+            <span style={sx(`display:${L.hideOnMobile};font:600 10px 'Hanken Grotesk';letter-spacing:.07em;text-transform:uppercase;border:1px solid var(--ink);color:var(--ink);padding:3px 7px;border-radius:4px`)}>Permanent</span>
+            <span style={sx(`display:${L.hideOnMobile}`)}>{N.ago}</span>
+            <button onClick={N.toggleFocus} title="Focus mode (F)" className="hv-ink" style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.18);border-radius:8px;padding:6px 10px;min-height:32px;font:500 12.5px 'Hanken Grotesk';color:var(--ink-3);cursor:pointer")}>{N.focusLabel}</button>
+            <button onClick={N.toggleEdit} style={sx(`background:${N.editBg};color:${N.editColor};border:1px solid var(--ink);border-radius:8px;padding:6px 12px;min-height:32px;font:600 12.5px 'Hanken Grotesk';cursor:pointer`)}>{N.editLabel}</button>
+          </div>
+        </div>
+        <Article v={v} />
+      </main>
+      {N.notFocus && <Context v={v} />}
+    </div>
+  );
+}

@@ -1,0 +1,527 @@
+// Slipbox app logic. Ported from the design's Component (Smart Notes v2): state + view-model builders.
+// Desktop changes: no accounts (one local slip-box saved to disk), native save dialogs, menu commands.
+import React from 'react';
+import { SB } from './core.js';
+import { Shell } from './ui/Shell.jsx';
+import { getThemeSetting, setThemeSetting, watchSystemTheme, resolveTheme } from './theme.js';
+
+const LOCAL_KEY = 'slipbox.desktop.v1'; // fallback storage when running outside Electron (plain browser)
+const blankProc = (fid, source) => ({ fid, title: '', body: '', parent: null, links: [], q: '', source: source || '' });
+const GLYPH = { capture: '✎', inbox: '▱', note: '▤', search: '⌕', more: '≡' };
+const bridge = () => (typeof window !== 'undefined' && window.slipbox) || null;
+const IS_MAC = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform || navigator.userAgent);
+const MOD = IS_MAC ? '⌘' : 'Ctrl ';
+// macOS: the window has no title bar; the traffic lights sit on the app's own background in a 38px strip.
+const TITLE_BAR = !!(bridge() && bridge().platform === 'darwin');
+
+export default class App extends React.Component {
+  state = { theme: getThemeSetting(), dark: false, ready: false, profile: { name: '' }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', proc: null, w: typeof window !== 'undefined' ? window.innerWidth : 1400, navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', err: '' }, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, split: null, acct: false, settings: false, confirm: null, toast: null, sync: 'synced', importErr: '', revTouched: {}, dataPath: '' };
+  palRef = el => { if (el) setTimeout(() => el.focus(), 0); };
+  capRef = el => { if (el) setTimeout(() => el.focus(), 0); };
+  titleRef = el => { if (el && !el.value) setTimeout(() => el.focus(), 0); };
+  litTopRef = el => { this._litTop = el; };
+
+  componentDidMount() {
+    this.boot();
+    // dark comes from the setting, not the DOM: the DOM flips a frame later, inside the crossfade
+    this._offTheme = watchSystemTheme(() => this.setState({ dark: resolveTheme(getThemeSetting()) === 'dark' }));
+    this.setState({ dark: resolveTheme(this.state.theme) === 'dark' });
+    this.onResize = () => this.setState({ w: window.innerWidth });
+    this.onKey = e => this.handleKey(e);
+    this.onUnload = () => this.flush(true);
+    window.addEventListener('resize', this.onResize); window.addEventListener('keydown', this.onKey); window.addEventListener('beforeunload', this.onUnload);
+    const b = bridge(); if (b && b.onMenu) this._offMenu = b.onMenu(cmd => this.menu(cmd));
+  }
+  componentWillUnmount() { clearTimeout(this._sv); clearTimeout(this._tt); window.removeEventListener('resize', this.onResize); window.removeEventListener('keydown', this.onKey); window.removeEventListener('beforeunload', this.onUnload); if (this._offMenu) this._offMenu(); if (this._offTheme) this._offTheme(); }
+
+  // --- storage ---------------------------------------------------------------
+  async boot() {
+    const b = bridge(); let res;
+    if (b) { try { res = await b.load(); } catch (e) { res = { ok: false, error: e.message }; } }
+    else { let data = null; try { data = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null'); } catch (e) {} res = { ok: true, data, userName: '' }; }
+    if (!res.ok) { this._readOnly = true; this.setState({ ready: true, d: SB.EMPTY(), sync: 'error' }); this.toast(res.error || 'Couldn\'t open your slip-box.'); return; }
+    this.loadBox(res.data, res.userName || 'there', res.dataPath || '');
+    if (res.recovered) this.toast(res.recovered);
+  }
+  loadBox(v, fallbackName, dataPath) {
+    let d, cur = null, view = 'note', prefs = { coach: 'strong' }, profile = { name: fallbackName };
+    if (v && v.d) { d = SB.migrate(v.d); cur = v.cur; view = v.view || 'note'; prefs = Object.assign(prefs, v.prefs || {}); profile = Object.assign(profile, v.profile || {}); } else d = SB.EMPTY();
+    const live = d.notes.filter(n => !n.deleted).sort((a, b) => SB.cmpId(a.id, b.id));
+    if (!live.some(n => n.id === cur)) cur = live[0] ? live[0].id : null;
+    if (view === 'capture' && window.innerWidth >= 640) view = 'note';
+    if (!v && window.innerWidth < 640) view = 'capture';
+    this._last = null;
+    this.setState({ ready: true, d, cur, view, prefs, profile, dataPath: dataPath || this.state.dataPath, proc: null, editing: false, focus: false, proj: d.projects[0] ? d.projects[0].id : null, sync: 'synced', acct: false, settings: false });
+  }
+  loadSample() {
+    const d = SB.SEED(), now = Date.now(), n = d.notes.find(x => x.id === '2a1'); if (n) n.visited = now;
+    this.setState({ d, cur: '2a1', view: 'note', proc: null, proj: d.projects[0].id, editing: false, focus: false, confirm: null, settings: false });
+    this.toast('Loaded the sample slip-box: notes on cognitive diversity and design process.');
+  }
+  snapshot() { const s = this.state; return JSON.stringify({ app: 'slipbox', version: 2, d: s.d, cur: s.cur, view: s.view, prefs: s.prefs, profile: s.profile }); }
+  componentDidUpdate() {
+    const s = this.state; if (!s.ready || !s.d || this._readOnly) return;
+    const l = this._last;
+    if (l && l.d === s.d && l.cur === s.cur && l.view === s.view && l.prefs === s.prefs && l.profile === s.profile) return;
+    this._last = { d: s.d, cur: s.cur, view: s.view, prefs: s.prefs, profile: s.profile };
+    if (!l) return;
+    this._dirty = true;
+    if (s.sync !== 'saving') this.setState({ sync: 'saving' });
+    clearTimeout(this._sv); this._sv = setTimeout(() => this.flush(false), 350);
+  }
+  async flush(sync) {
+    if (!this._dirty || !this.state.d || this._readOnly) return;
+    clearTimeout(this._sv); this._dirty = false;
+    const json = this.snapshot(), b = bridge(); let res;
+    try {
+      if (b) res = sync ? b.saveSync(json) : await b.save(json);
+      else { localStorage.setItem(LOCAL_KEY, json); res = { ok: true }; }
+    } catch (e) { res = { ok: false, error: e.message }; }
+    if (sync) return;
+    if (res && res.ok) { if (!this._dirty) this.setState({ sync: 'synced' }); }
+    else { this._dirty = true; this.setState({ sync: 'error' }); }
+  }
+
+  menu(cmd) {
+    const s = this.state; if (!s.ready || !s.d) return;
+    if (cmd === 'capture') this.openCap();
+    else if (cmd === 'search') this.setState({ pal: { open: true, q: '', sel: 0 }, navOpen: false, acct: false });
+    else if (cmd === 'backup') this.exportJson();
+    else if (cmd === 'exportMd') this.exportMd();
+    else if (cmd === 'settings') this.setState({ settings: true, acct: false, navOpen: false, importErr: '' });
+    else if (cmd === 'sidebar') { if (s.w >= 900) this.toggleSide(); else this.setState({ navOpen: !s.navOpen }); }
+    else if (cmd === 'focus') { if (s.view === 'note' && s.cur) this.setFocus(); }
+  }
+  handleKey(e) {
+    const s = this.state; if (!s.ready || !s.d) return;
+    const tag = e.target && e.target.tagName, typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); this.setState(st => ({ pal: { open: !st.pal.open, q: '', sel: 0 } })); return; }
+    if (e.key === 'Escape') {
+      if (s.pal.open) return this.setState({ pal: { open: false, q: '', sel: 0 } });
+      if (s.confirm) return this.setState({ confirm: null });
+      if (s.split) return this.setState({ split: null });
+      if (s.cap) return this.setState({ cap: false });
+      if (s.settings) return this.setState({ settings: false });
+      if (s.acct) return this.setState({ acct: false });
+      if (s.navOpen) return this.setState({ navOpen: false });
+      if (s.focus) return this.setFocus(false);
+      return;
+    }
+    if (typing || e.metaKey || e.ctrlKey || e.altKey || s.pal.open || s.cap || s.confirm || s.split || s.settings) return;
+    if (e.key === 'n' || e.key === 'N') { e.preventDefault(); this.openCap(); }
+    else if (e.key === '[' && s.w >= 900) { e.preventDefault(); this.toggleSide(); }
+    else if (e.key === '/') { e.preventDefault(); this.setState({ pal: { open: true, q: '', sel: 0 } }); }
+    else if ((e.key === 'f' || e.key === 'F') && s.view === 'note' && s.cur) { e.preventDefault(); this.setFocus(); }
+  }
+  // Navigation is a plain state change; the views animate themselves in with light CSS (see Shell).
+  // (The design used View Transitions, which snapshot the blurred glass panels and stutter.)
+  vt(patch) { this.setState(patch); }
+  // Theme: 'system' | 'light' | 'dark' (per browser, see theme.js). The quick toggles pick the opposite of what's showing.
+  setTheme(t) { setThemeSetting(t); this.setState({ theme: t, dark: resolveTheme(t) === 'dark' }); }
+  toggleDark() { this.setTheme(this.state.dark ? 'light' : 'dark'); }
+  toggleSide() { this.vt(st => ({ prefs: Object.assign({}, st.prefs, { sideCollapsed: !st.prefs.sideCollapsed }), acct: false })); }
+  setFocus(v) { this.vt(st => ({ focus: typeof v === 'boolean' ? v : !st.focus })); }
+  toast(msg, label, fn) { clearTimeout(this._tt); this.setState({ toast: { msg, label: label || '', fn: fn || null } }); this._tt = setTimeout(() => this.setState({ toast: null }), 5200); }
+  upd(fn) { this.setState(s => { const d = SB.clone(s.d); fn(d); return { d }; }); }
+  updNote(id, fn) { this.upd(d => { const n = d.notes.find(x => x.id === id); if (n) { fn(n); n.edited = Date.now(); } }); }
+  nav(patch) {
+    this.vt(s => {
+      let d = s.d; const out = Object.assign({ navOpen: false, acct: false }, patch);
+      if (patch.view && patch.view !== 'note') out.focus = false;
+      if (patch.view && patch.view !== 'review') out.revTouched = {};
+      if (s.view === 'note' && s.cur && !(patch.view === 'note' && patch.cur === s.cur)) { const n = d.notes.find(x => x.id === s.cur); if (n && !n.deleted && !n.title.trim() && !n.body.trim() && !n.links.length) { d = SB.clone(d); d.notes = d.notes.filter(x => x.id !== s.cur); } }
+      if (patch.view === 'note' && patch.cur) { if (d === s.d) d = SB.clone(d); const t = d.notes.find(x => x.id === patch.cur); if (t) t.visited = Date.now(); }
+      if (d !== s.d) out.d = d;
+      if (patch.view === 'inbox' && !('proc' in patch) && !s.proc && s.w >= 1180 && d.fleeting.length) out.proc = blankProc(d.fleeting[0].id);
+      return out;
+    });
+  }
+  go(id) { this.nav({ view: 'note', cur: id, editing: false }); }
+  openCap() { if (this.state.w < 640) this.nav({ view: 'capture' }); else this.setState({ cap: true, capText: '', navOpen: false, acct: false }); }
+  saveCap() {
+    const t = this.state.capText.trim();
+    if (!t) { this.setState({ cap: false }); return; }
+    this.upd(d => { d.fleeting.unshift({ id: 'f' + Date.now(), text: t, origin: 'Desktop', ts: Date.now() }); });
+    this.setState({ cap: false, capText: '' }); this.toast('Saved to inbox. Process it within a day or two.');
+  }
+  create(id, extra) {
+    this.setState(s => {
+      const d = SB.clone(s.d);
+      if (s.view === 'note' && s.cur) { const n = d.notes.find(x => x.id === s.cur); if (n && !n.deleted && !n.title.trim() && !n.body.trim() && !n.links.length) d.notes = d.notes.filter(x => x.id !== s.cur); }
+      if (d.notes.some(x => x.id === id)) id = SB.nextChild(SB.parentOf(id), d.notes);
+      const now = Date.now(); d.notes.push(SB.mk(Object.assign({ id, created: now, edited: now, visited: now }, extra || {})));
+      return { d, view: 'note', cur: id, editing: true, navOpen: false, acct: false };
+    });
+  }
+  finishEdit(id) {
+    this.updNote(id, n => { const live = this.state.d.notes.filter(x => !x.deleted); [...(n.body || '').matchAll(/\[\[([0-9a-z]+)\]\]/g)].map(m => m[1]).forEach(t => { if (t !== n.id && live.some(x => x.id === t) && !n.links.some(l => l.to === t)) n.links.push({ to: t, reason: '' }); }); delete n.prompt; n.title = n.title.trim(); });
+    this.setState({ editing: false });
+  }
+  random() { const live = this.state.d.notes.filter(n => !n.deleted && n.id !== this.state.cur); if (!live.length) { this.toast('You need a few more notes for that.'); return; } this.go(live[Math.floor(Math.random() * live.length)].id); }
+  askDelete(n, kids, backs) {
+    const bits = []; if (kids) bits.push(`${kids} note${kids > 1 ? 's follow' : ' follows'} it in the sequence`); if (backs) bits.push(`${backs} note${backs > 1 ? 's link' : ' links'} to it`);
+    this.setState({ confirm: { title: `Delete ${n.id}?`, body: (bits.length ? bits.join(' and ') + '. ' : '') + `The ID ${n.id} stays reserved so the sequence never shifts; links to it will show as deleted.`, ok: 'Delete note', danger: true, run: () => this.doDelete(n.id) } });
+  }
+  doDelete(id) {
+    this.setState(s => { const d = SB.clone(s.d); const n = d.notes.find(x => x.id === id); if (n) { n.deleted = true; n.deletedAt = Date.now(); } const live = d.notes.filter(x => !x.deleted).sort((a, b) => SB.cmpId(a.id, b.id)); const p = live.find(x => x.id === SB.parentOf(id)) || live[0]; return { d, cur: p ? p.id : null, confirm: null, editing: false, focus: false }; });
+    this.toast(`Deleted ${id}.`, 'Undo', () => { this.upd(d => { const n = d.notes.find(x => x.id === id); if (n) { delete n.deleted; delete n.deletedAt; } }); this.go(id); });
+  }
+  openSplit(n) {
+    const ps = (n.body || '').split(/\n\s*\n/).filter(x => x.trim());
+    const a = ps.length > 1 ? ps.slice(0, -1).join('\n\n') : (n.body || ''), b = ps.length > 1 ? ps[ps.length - 1] : '';
+    this.setState({ split: { id: n.id, newId: SB.nextChild(n.id, this.state.d.notes), a, b, title: '' } });
+  }
+  doSplit() {
+    const sp = this.state.split; if (!sp || !sp.b.trim() || !sp.title.trim()) return;
+    this.upd(d => { const n = d.notes.find(x => x.id === sp.id); n.body = sp.a.trim(); n.oneIdea = true; n.edited = Date.now(); const id = SB.nextChild(sp.id, d.notes); const now = Date.now(); d.notes.push(SB.mk({ id, title: sp.title.trim(), body: sp.b.trim(), source: n.source, page: n.page, ownWords: n.ownWords, oneIdea: true, links: [{ to: sp.id, reason: `Split from ${sp.id}.` }], created: now, edited: now, visited: now })); });
+    const newId = sp.newId; this.setState({ split: null }); this.toast(`Split into ${sp.id} and ${newId}.`, `Open ${newId}`, () => this.go(newId));
+  }
+  async saveOut(name, text, mime, okMsg) {
+    const r = await SB.download(name, text, mime);
+    if (r.canceled) return;
+    this.toast(r.ok ? okMsg : 'Couldn\'t save the file. Try another folder.');
+  }
+  exportJson() { this.setState({ acct: false }); this.saveOut(`slipbox-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'slipbox', version: 2, exportedAt: new Date().toISOString(), d: this.state.d }, null, 2), 'application/json', 'Backup saved.'); }
+  exportMd() { this.saveOut('slipbox.md', SB.boxMarkdown(this.state.d), 'text/markdown', 'Markdown saved.'); }
+  importFile(e) {
+    const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (f.size > 10 * 1024 * 1024) { this.setState({ importErr: 'That file is over 10 MB. Is it the right one?' }); return; }
+    const r = new FileReader();
+    r.onload = () => { let obj; try { obj = JSON.parse(r.result); } catch (err) { this.setState({ importErr: 'That file isn\'t valid JSON.' }); return; } const res = SB.validateImport(obj); if (res.error) { this.setState({ importErr: res.error }); return; } const cnt = res.d.notes.filter(n => !n.deleted).length; this.setState({ importErr: '', confirm: { title: 'Replace your slip-box?', body: `This replaces everything with ${cnt} notes, ${res.d.fleeting.length} slips and ${res.d.sources.length} sources from ${f.name}. Download a backup first if you're unsure.`, ok: 'Replace', danger: true, run: () => { const live = res.d.notes.filter(n => !n.deleted).sort((a, b) => SB.cmpId(a.id, b.id)); this.setState({ d: res.d, cur: live[0] ? live[0].id : null, proj: res.d.projects[0] ? res.d.projects[0].id : null, proc: null, confirm: null, settings: false, view: 'note' }); this.toast('Imported.'); } } }); };
+    r.onerror = () => this.setState({ importErr: 'Couldn\'t read that file.' });
+    r.readAsText(f);
+  }
+
+  vNote(s, d, notes, all, byId, curId, focus, L) {
+    const T = SB.trunc, n = byId[curId];
+    if (!n) return { N: { has: false, empty: true, start: () => this.create('1'), capture: () => this.openCap(), read: () => this.nav({ view: d.sources.length ? 'lit' : 'sources' }), process: () => this.nav({ view: 'inbox' }), hasInbox: d.fleeting.length > 0, inboxText: `${d.fleeting.length} slip${d.fleeting.length === 1 ? '' : 's'} waiting in your inbox`, canSample: !all.length && !d.fleeting.length && !d.sources.length, sample: () => this.loadSample() } };
+    const editing = s.editing || (!n.title && !n.body);
+    const crumbs = SB.lineage(n.id).slice(1).reverse().filter(id => byId[id]).map(id => ({ id, short: T(byId[id].title, 22), go: () => this.go(id) }));
+    const paras = (n.body || '').split(/\n\s*\n/).filter(x => x.trim()).map(par => ({ segs: par.split(/(\[\[[0-9a-z]+\]\])/).filter(Boolean).map(t => { const m = t.match(/^\[\[([0-9a-z]+)\]\]$/); if (!m) return { isText: true, isLink: false, isBroken: false, text: t }; const ok = !!byId[m[1]]; return { isText: false, isLink: ok, isBroken: !ok, id: m[1], tip: ok ? byId[m[1]].title : 'No note with this ID', go: e => { e.stopPropagation(); if (ok) this.go(m[1]); } }; }) }));
+    const src = d.sources.find(x => x.id === n.source);
+    const real = n.links.filter(l => byId[l.to]).length, missing = n.links.filter(l => byId[l.to] && !l.reason.trim()).length;
+    const reach = SB.reachable(n.id, d.index);
+    const raw = [
+      { label: 'Written in your own words', done: !!n.ownWords, toggle: () => this.updNote(n.id, x => { x.ownWords = !x.ownWords; }), sub: 'Tick when it isn\'t a paraphrase of the source' },
+      { label: 'One idea only', done: !!n.oneIdea, toggle: () => this.updNote(n.id, x => { x.oneIdea = !x.oneIdea; }), sub: 'If you wrote "and also", split it', action: 'Split it', act: () => this.openSplit(n) },
+      { label: 'Linked to at least one note', done: real > 0, sub: 'Add a link in the side panel' },
+      { label: 'Every link says why', done: real > 0 && missing === 0, sub: missing ? `${missing} link${missing > 1 ? 's' : ''} without a reason` : 'Add a link first' },
+      { label: 'Reachable from the index', done: reach, sub: 'Add it, or a note above it, to an index entry' }
+    ];
+    const checks = raw.map(c => ({ label: c.label, mark: c.done ? '✓' : '', boxBg: c.done ? 'var(--ink)' : 'transparent', boxBorder: c.done ? 'var(--ink)' : (c.toggle ? 'var(--muted)' : 'var(--accent)'), hasSub: !c.done, sub: c.sub, subColor: c.toggle ? 'var(--muted)' : 'var(--accent)', cursor: c.toggle ? 'pointer' : 'default', onClick: c.toggle || (() => {}), hasAction: !c.done && !!c.act, actionLabel: c.action || '', onAction: e => { e.stopPropagation(); if (c.act) c.act(); } }));
+    const doneCount = raw.filter(c => c.done).length;
+    const continueId = SB.nextChild(n.id, all);
+    const kids = notes.filter(x => SB.parentOf(x.id) === n.id), sibs = notes.filter(x => x.id !== '' && SB.parentOf(x.id) === SB.parentOf(n.id)), si = sibs.findIndex(x => x.id === n.id);
+    const seq = []; const par = byId[SB.parentOf(n.id)];
+    if (par) seq.push({ arrow: '↑', id: par.id, title: T(par.title, 52), go: () => this.go(par.id) });
+    kids.forEach(k => seq.push({ arrow: '↳', id: k.id, title: T(k.title, 52), go: () => this.go(k.id) }));
+    const nx = sibs[si + 1]; if (nx) seq.push({ arrow: '↓', id: nx.id, title: T(nx.title, 52), go: () => this.go(nx.id) });
+    const backs = notes.filter(x => x.links.some(l => l.to === n.id)).map(x => { const r = x.links.find(l => l.to === n.id).reason; return { id: x.id, title: T(x.title, 46), reason: r, hasReason: !!r, go: () => this.go(x.id) }; });
+    const coach = s.prefs.coach, prompt = SB.PROMPTS[s.q % SB.PROMPTS.length];
+    return { N: {
+      has: true, empty: false, id: n.id, title: n.title, body: n.body, source: n.source || '', page: n.page || '', titleRef: this.titleRef,
+      titleShown: (n.title || '').trim() || 'Untitled', editing, reading: !editing, focus, notFocus: !focus,
+      editLabel: editing ? 'Done' : 'Edit', editBg: editing ? 'var(--ink)' : 'transparent', editColor: editing ? 'var(--paper)' : 'var(--ink)',
+      toggleEdit: () => editing ? this.finishEdit(n.id) : this.setState({ editing: true }), startEdit: () => this.setState({ editing: true }),
+      focusLabel: focus ? 'Exit focus' : 'Focus', toggleFocus: () => this.setFocus(!focus),
+      onTitle: e => { const v = e.target.value.replace(/\n/g, ' '); this.updNote(n.id, x => { x.title = v; }); },
+      onBody: e => { const v = e.target.value; this.updNote(n.id, x => { x.body = v; }); },
+      onSource: e => { const v = e.target.value; this.updNote(n.id, x => { x.source = v; }); },
+      onPage: e => { const v = e.target.value; this.updNote(n.id, x => { x.page = v; }); },
+      hasPrompt: !!n.prompt && editing, prompt: n.prompt || '',
+      crumbs, paras, noBody: !paras.length && !editing, ago: 'Edited ' + SB.ago(n.edited || Date.now()),
+      hasSource: !!src, srcAuthor: src ? src.author : '', srcTitle: src ? src.title : '', srcYear: src ? src.year : '', srcPage: n.page ? `, p. ${n.page}` : '',
+      checks, doneCount, doneText: `${doneCount}/5`, checkTitle: doneCount === 5 ? 'Filed. This note can stand on its own.' : 'Before you file it',
+      showChecks: coach !== 'off' && !focus, showPrompt: coach === 'strong' && !focus, showPill: focus && coach !== 'off',
+      prompt2: prompt, nextPrompt: () => this.setState({ q: s.q + 1 }), continueId,
+      answer: () => this.create(continueId, { prompt: `${prompt} (on ${n.id})` }), continueNote: () => this.create(continueId),
+      seq, hasSeq: seq.length > 0,
+      linkCount: n.links.length,
+      links: n.links.map((l, i) => { const t = byId[l.to]; const gone = !t; return { id: l.to, title: t ? T(t.title, 48) : (all.some(x => x.id === l.to) ? 'Deleted note' : 'Missing note'), reason: l.reason, live: !gone, gone, idColor: gone ? 'var(--faint)' : 'var(--accent)', titleDeco: gone ? 'line-through' : 'none', border: gone ? 'rgba(var(--ink-rgb),.12)' : l.reason.trim() ? 'rgba(var(--glass),.75)' : 'rgba(var(--accent-rgb),.45)', go: () => t && this.go(l.to), setReason: e => { const v = e.target.value; this.updNote(n.id, x => { x.links[i].reason = v; }); }, remove: () => this.updNote(n.id, x => { x.links.splice(i, 1); }) }; }),
+      linkOpts: notes.filter(x => x.id !== n.id && !n.links.some(l => l.to === x.id)).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 40)}` })),
+      addLink: e => { const v = e.target.value; if (v && v !== n.id) this.updNote(n.id, x => { if (!x.links.some(l => l.to === v)) x.links.push({ to: v, reason: '' }); }); },
+      backs, backCount: backs.length, noBacks: !backs.length,
+      entries: d.index.filter(e => e.ids.includes(n.id)).map(e => ({ term: e.term, go: () => this.nav({ view: 'index' }) })),
+      entryOpts: d.index.filter(e => !e.ids.includes(n.id)).map(e => ({ term: e.term })), noIndex: !d.index.length, goIndex: () => this.nav({ view: 'index' }),
+      addEntry: e => { const v = e.target.value; if (v) this.upd(dd => { const en = dd.index.find(x => x.term === v); if (en && !en.ids.includes(n.id)) en.ids.push(n.id); }); },
+      used: d.projects.filter(p => p.items.some(i => i.t === 'n' && i.id === n.id)).map(p => ({ kind: p.kind, title: p.title, go: () => this.nav({ view: 'projects', proj: p.id }) })),
+      projOpts: d.projects.filter(p => !p.items.some(i => i.t === 'n' && i.id === n.id)).map(p => ({ id: p.id, title: `${p.kind}: ${T(p.title, 34)}` })),
+      addProj: e => { const v = e.target.value; if (v) this.upd(dd => { const p = dd.projects.find(x => x.id === v); if (p) p.items.push({ t: 'n', id: n.id }); }); },
+      split: () => this.openSplit(n), del: () => this.askDelete(n, kids.length, backs.length), inGraph: () => this.nav({ view: 'graph', graph: { mode: 'local', depth: s.graph.depth, sel: null } })
+    } };
+  }
+  vInbox(s, d, notes, byId, mobile) {
+    const T = SB.trunc, pr = s.proc, slip = pr && d.fleeting.find(f => f.id === pr.fid);
+    const fleet = d.fleeting.map((f, fi) => { const delay = Math.min(fi, 8) * 35 + 'ms'; const days = Math.floor((Date.now() - f.ts) / SB.DAY), sel = !!slip && slip.id === f.id, stale = days >= 4; return { key: f.id, delay, text: f.text, origin: f.origin, agoText: (days < 1 ? 'today' : days === 1 ? 'yesterday' : `${days} days`) + (stale ? ' · going stale' : ''), agoColor: stale ? 'var(--accent-on-slip)' : 'var(--ink-4)', bg: sel ? 'var(--hl)' : 'rgba(var(--slip-rgb),.85)', ring: sel ? '0 0 0 2px var(--ink), 0 8px 20px rgba(var(--shadow-rgb-3),.12)' : '0 1px 2px rgba(var(--shadow-rgb-3),.06)', pick: () => this.setState({ proc: blankProc(f.id) }) }; });
+    const stacked = s.w < 1180;
+    let P = { none: !slip, active: !!slip, showList: !(stacked && slip), listDisplay: stacked && slip ? 'none' : 'flex', mobileBack: stacked && !!slip, back: () => this.setState({ proc: null }) };
+    if (slip) {
+      const setP = patch => this.setState(st => ({ proc: Object.assign({}, st.proc, typeof patch === 'function' ? patch(st.proc) : patch) }));
+      const q = (pr.q || '').toLowerCase().trim();
+      const pool = notes.filter(x => !q || x.id.startsWith(q) || (x.title || '').toLowerCase().includes(q));
+      const cands = pool.slice(0, q ? 9 : 8).map(x => { const sel = pr.parent === x.id; return { id: x.id, title: T(x.title, 56), becomes: SB.nextChild(x.id, d.notes), border: sel ? '2px solid var(--ink)' : '1px solid var(--rule)', bg: sel ? 'var(--surface)' : 'rgba(var(--glass),.5)', becColor: sel ? 'var(--accent)' : 'var(--muted)', pick: () => setP({ parent: x.id }) }; });
+      const topSel = pr.parent === '';
+      cands.push({ id: '—', title: notes.length ? 'Start a new line of thought' : 'Your first note', becomes: SB.nextChild('', d.notes), border: topSel ? '2px solid var(--ink)' : '1px dashed var(--rule-2)', bg: topSel ? 'var(--surface)' : 'transparent', becColor: topSel ? 'var(--accent)' : 'var(--muted)', pick: () => setP({ parent: '' }) });
+      const newId = pr.parent == null ? '…' : SB.nextChild(pr.parent, d.notes);
+      const ok1 = pr.title.trim() && pr.body.trim().length > 20, ok2 = pr.parent != null, needLinks = notes.length > 0, ok3 = !needLinks || pr.links.length > 0;
+      const st = slip.text.toLowerCase().replace(/^from l-\d+:\s*/, '').trim();
+      const copied = st.length > 12 && (pr.body.toLowerCase().includes(st) || pr.title.toLowerCase().trim() === st);
+      const hint = copied ? 'Rephrase before filing.' : !pr.title.trim() ? 'Start with a one-line claim.' : !ok1 ? 'Explain it in a few sentences.' : !ok2 ? 'Choose where it goes in the sequence.' : !ok3 ? 'Link it to at least one note.' : pr.links.some(l => !l.reason.trim()) ? 'Ready, though a link without a reason is easy to forget.' : 'Ready to file.';
+      const dot = on => on ? ['var(--ink)', 'var(--paper)'] : ['transparent', 'var(--ink)'];
+      const can = !!(ok1 && ok2 && ok3 && !copied);
+      const pos = d.fleeting.indexOf(slip);
+      P = Object.assign(P, {
+        pos: pos + 1, total: d.fleeting.length, slip: slip.text, title: pr.title, body: pr.body, q: pr.q, copied,
+        onTitle: e => setP({ title: e.target.value }), onBody: e => setP({ body: e.target.value }), onQ: e => setP({ q: e.target.value }),
+        s1bg: dot(ok1)[0], s1fg: dot(ok1)[1], s2bg: dot(ok2)[0], s2fg: dot(ok2)[1], s3bg: dot(ok3 && needLinks)[0], s3fg: dot(ok3 && needLinks)[1],
+        cands, needLinks, firstNote: !needLinks,
+        links: pr.links.map((l, i) => ({ id: l.to, title: byId[l.to] ? T(byId[l.to].title, 50) : '', reason: l.reason, border: l.reason.trim() ? 'var(--rule)' : 'rgba(var(--accent-rgb),.45)', setReason: e => { const v = e.target.value; setP(p => ({ links: p.links.map((x, j) => j === i ? { to: x.to, reason: v } : x) })); }, remove: () => setP(p => ({ links: p.links.filter((_, j) => j !== i) })) })),
+        linkOpts: notes.filter(x => !pr.links.some(l => l.to === x.id)).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 44)}` })),
+        addLink: e => { const v = e.target.value; if (v) setP(p => ({ links: p.links.concat([{ to: v, reason: '' }]) })); },
+        newId, hint, hintColor: can ? 'var(--ink-1)' : 'var(--muted)', disabled: !can, btnOpacity: can ? 1 : .35,
+        discard: () => { const fid = slip.id, copy = Object.assign({}, slip); this.upd(dd => { dd.fleeting = dd.fleeting.filter(f => f.id !== fid); }); const nextS = d.fleeting[pos + 1] || d.fleeting[pos - 1]; this.setState({ proc: nextS && !mobile ? blankProc(nextS.id) : null }); this.toast('Slip discarded.', 'Undo', () => this.upd(dd => { dd.fleeting.splice(Math.min(pos, dd.fleeting.length), 0, copy); })); },
+        file: () => {
+          if (!can) return; const id = newId, fid = slip.id;
+          this.upd(dd => { const now = Date.now(); dd.notes.push(SB.mk({ id, title: pr.title.trim(), body: pr.body.trim(), source: pr.source || '', links: pr.links, ownWords: true, oneIdea: false, created: now, edited: now, visited: now })); dd.fleeting = dd.fleeting.filter(f => f.id !== fid); });
+          const rest = d.fleeting.filter(f => f.id !== fid);
+          this.setState({ proc: null, view: 'note', cur: id, editing: false });
+          this.toast(`Filed as ${id}.`, rest.length ? `Next slip (${rest.length})` : '', rest.length ? () => this.nav({ view: 'inbox', proc: blankProc(rest[0].id) }) : null);
+        }
+      });
+    }
+    return { fleet, inboxEmpty: !d.fleeting.length, P };
+  }
+  vReview(s, d, notes, byId, rv) {
+    const T = SB.trunc, touched = s.revTouched;
+    const reasonList = [];
+    notes.forEach(n => n.links.forEach((l, i) => { const k = n.id + '>' + l.to; if (byId[l.to] && (!l.reason.trim() || touched[k])) reasonList.push({ n, l, i, k }); }));
+    const reasons = reasonList.slice(0, 6).map(({ n, l, k }) => ({ key: k, from: n.id, to: l.to, fromTitle: T(n.title, 64), toTitle: T(byId[l.to].title, 64), val: l.reason, done: !!l.reason.trim(), mark: l.reason.trim() ? '✓' : '', go: () => this.go(n.id), onChange: e => { const v = e.target.value; this.setState(st => ({ revTouched: Object.assign({}, st.revTouched, { [k]: true }) })); this.updNote(n.id, x => { const li = x.links.findIndex(y => y.to === l.to); if (li >= 0) x.links[li].reason = v; }); } }));
+    const lim = (arr, k) => arr.slice(0, k);
+    const islands = lim(rv.islands, 5).map(n => ({ id: n.id, title: T(n.title, 70), go: () => this.go(n.id), opts: notes.filter(x => x.id !== n.id).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 40)}` })), add: e => { const v = e.target.value; if (v) { this.updNote(n.id, x => { x.links.push({ to: v, reason: '' }); }); this.toast(`Linked ${n.id} → ${v}. Say why in the list above.`); } } }));
+    const unreachable = lim(rv.unreachable, 5).map(n => ({ id: n.id, title: T(n.title, 70), go: () => this.go(n.id), opts: d.index.map(e => ({ term: e.term })), add: e => { const v = e.target.value; if (v) this.upd(dd => { const en = dd.index.find(x => x.term === v); if (en && !en.ids.includes(n.id)) en.ids.push(n.id); }); } }));
+    const unchecked = lim(rv.unchecked, 5).map(n => ({ id: n.id, title: T(n.title, 70), go: () => this.go(n.id), needOwn: !n.ownWords, needOne: !n.oneIdea, markOwn: () => this.updNote(n.id, x => { x.ownWords = true; }), markOne: () => this.updNote(n.id, x => { x.oneIdea = true; }), split: () => { this.go(n.id); setTimeout(() => this.openSplit(this.state.d.notes.find(x => x.id === n.id)), 0); } }));
+    const more = (arr, k) => arr.length > k ? `+ ${arr.length - k} more` : '';
+    const resurface = rv.resurface.map(n => ({ id: n.id, title: T(n.title, 70), when: 'Last opened ' + SB.ago(n.visited || n.edited), go: () => this.go(n.id) }));
+    return { R: {
+      total: rv.total, noNotes: !notes.length, hasNotes: notes.length > 0, clean: notes.length > 0 && rv.total === 0, summary: rv.total ? `${rv.total} thing${rv.total > 1 ? 's' : ''} to tend to` : 'Nothing to tend to',
+      reasons, hasReasons: reasons.length > 0, reasonCount: rv.noReason.length, reasonsMore: more(reasonList, 6),
+      islands, hasIslands: islands.length > 0, islandCount: rv.islands.length, islandsMore: more(rv.islands, 5),
+      unreachable, hasUnreachable: unreachable.length > 0, unreachCount: rv.unreachable.length, unreachMore: more(rv.unreachable, 5), noIndex: !d.index.length, goIndex: () => this.nav({ view: 'index' }),
+      unchecked, hasUnchecked: unchecked.length > 0, uncheckedCount: rv.unchecked.length, uncheckedMore: more(rv.unchecked, 5),
+      resurface, hasResurface: resurface.length > 0, random: () => this.random(), goInbox: () => this.nav({ view: 'inbox' })
+    } };
+  }
+  vGraph(s, notes, byId, curId, mobile) {
+    const T = SB.trunc, g = s.graph;
+    if (!notes.length) return { G: { has: false, none: true } };
+    const center = curId, gr = SB.buildGraph(notes, g.mode, center, g.depth);
+    const sel = byId[g.sel] && gr.pos[g.sel] ? g.sel : center;
+    const touches = e => e.a === sel || e.b === sel;
+    const nodes = Object.entries(gr.pos).map(([id, p]) => {
+      const isC = g.mode === 'local' && id === center, isS = id === sel, isl = gr.island(id), root = g.mode === 'whole' && p.ring === 0;
+      const size = isC ? 18 : root ? 14 : 10;
+      // Canvas titles only where there's room: local 1-step (centre + ring), or an explicitly picked node. Everything else: ID + hover title + side panel.
+      const roomy = g.mode === 'local' && g.depth === 1 && !mobile;
+      const picked = !!g.sel && isS;
+      const showLabel = (roomy && (isC || p.ring === 1)) || picked;
+      const full = isS || isC;
+      const above = p.y < 50 && !isC, off = size / 2 + 8;
+      const side = p.x > 82 ? 'right' : p.x < 18 ? 'left' : 'mid';
+      const hx = side === 'right' ? 'calc(-100% + 14px)' : side === 'left' ? '-14px' : '-50%';
+      const labelTf = above ? `translate(${hx}, calc(-100% - ${off}px))` : `translate(${hx}, ${off + 16}px)`;
+      return { id, left: p.x + '%', top: p.y + '%', size: size + 'px', tf: `translate(-50%, -${size / 2}px)`, labelTf, labelZ: isS ? 2 : 1, labelBg: isS ? 'rgba(var(--paper-rgb),.96)' : 'rgba(var(--paper-rgb),.82)', labelMax: full ? '170px' : '120px', bg: isS && !isC ? 'var(--accent)' : isC ? 'var(--ink)' : isl ? 'rgba(var(--paper-rgb),.6)' : 'var(--card)', border: isS ? 'var(--accent)' : isl ? 'var(--faint)' : 'var(--ink)', bstyle: isl ? 'dashed' : 'solid', label: showLabel ? T(byId[id].title, full ? (mobile ? 30 : 48) : 26) : '', labelAlign: side === 'right' ? 'right' : side === 'left' ? 'left' : 'center', fullTitle: `${id} · ${byId[id].title}`, hasLabel: showLabel, idColor: isS ? 'var(--accent)' : 'var(--ink)', z: isS || isC ? 3 : 2, pick: e => { e.stopPropagation(); this.setState({ graph: Object.assign({}, g, { sel: id }) }); }, open: e => { e.stopPropagation(); this.go(id); } };
+    });
+    const lines = gr.edges.map((e, i) => { const a = gr.pos[e.a], b = gr.pos[e.b], hot = touches(e); return React.createElement('line', { key: i, x1: a.x, y1: a.y, x2: b.x, y2: b.y, style: { stroke: e.type === 'seq' ? 'var(--ink)' : 'var(--accent)' }, strokeOpacity: hot ? .95 : e.type === 'seq' ? .38 : e.weak ? .35 : .62, strokeWidth: hot ? 2.2 : 1.3, strokeDasharray: e.type === 'seq' ? 'none' : e.weak ? '1.5 5' : '5 4', vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round' }); });
+    const edgesEl = React.createElement('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' } }, lines);
+    const sn = byId[sel];
+    const lc = sn.links.filter(l => byId[l.to]).length, bc = notes.filter(x => x.links.some(l => l.to === sel)).length;
+    const islandList = notes.filter(n => !n.links.some(l => byId[l.to]) && !notes.some(x => x.links.some(l => l.to === n.id)));
+    const seg = (cur, val, label, fn) => ({ label, bg: cur === val ? 'var(--ink)' : 'transparent', color: cur === val ? 'var(--paper)' : 'var(--ink-3)', pick: fn });
+    return { G: {
+      has: true, none: false, nodes, edgesEl, lonely: g.mode === 'local' && gr.count === 1,
+      modes: [seg(g.mode, 'local', 'Around this note', () => this.setState({ graph: Object.assign({}, g, { mode: 'local', sel: null }) })), seg(g.mode, 'whole', 'Whole box', () => this.setState({ graph: Object.assign({}, g, { mode: 'whole', sel: null }) }))],
+      showDepth: g.mode === 'local', depths: [seg(g.depth, 1, '1 step', () => this.setState({ graph: Object.assign({}, g, { depth: 1 }) })), seg(g.depth, 2, '2 steps', () => this.setState({ graph: Object.assign({}, g, { depth: 2 }) }))],
+      centerId: center, centerTitle: T(byId[center].title, 60), count: gr.count,
+      selId: sel, selTitle: (sn.title || '').trim() || 'Untitled', selExcerpt: T(SB.plain(sn.body).replace(/\n+/g, ' '), 180), selStats: `${lc} link${lc === 1 ? '' : 's'} out · ${bc} in`, selIsland: !lc && !bc,
+      canCenter: g.mode === 'local' && sel !== center, open: () => this.go(sel), recenter: () => this.setState({ cur: sel, graph: Object.assign({}, g, { sel: null }) }), clear: () => this.setState({ graph: Object.assign({}, g, { sel: null }) }),
+      islands: islandList.slice(0, 8).map(n => ({ id: n.id, title: T(n.title, 44), pick: () => this.setState({ cur: n.id, graph: Object.assign({}, g, { mode: 'local', sel: null }) }) })), hasIslands: islandList.length > 0, islandCount: islandList.length
+    } };
+  }
+  vLit(s, d) {
+    const lt = s.lit, len = lt.text.trim().length;
+    const setL = k => e => { const v = e.target.value; this.setState(st => ({ lit: Object.assign({}, st.lit, { [k]: v }) })); };
+    const quote = /^\s*["“'‘]/.test(lt.text) || /["“][^"”]{40,}["”]?/.test(lt.text);
+    const can = !!lt.src && len > 0 && len <= 600;
+    const warn = len > 280 ? 'Too long for a literature note. Keep only what you\'ll need, in your words.' : quote ? 'Looks like a quote. Rephrase it, or keep the quote short and note the page.' : (len > 0 && lt.src && !lt.page.trim()) ? 'Add the page so you can find it again.' : '';
+    const litGroups = d.sources.filter(x => d.lit.some(l => l.src === x.id)).map(x => ({
+      key: x.id, title: x.title, author: x.author, year: x.year,
+      add: () => { this.setState({ lit: Object.assign({}, s.lit, { src: x.id }) }); if (this._litTop) this._litTop.scrollTop = 0; },
+      notes: d.lit.filter(l => l.src === x.id).map(l => ({ id: l.id, text: l.text, pageText: l.page ? `p. ${l.page}` : '', develop: () => { const fid = 'f' + Date.now(); this.upd(dd => { dd.fleeting.unshift({ id: fid, text: `From ${l.id}: ${l.text}`, origin: 'Literature note', ts: Date.now() }); }); this.nav({ view: 'inbox', proc: blankProc(fid, l.src) }); } }))
+    }));
+    const orphans = d.lit.filter(l => !d.sources.some(x => x.id === l.src));
+    return { LT: {
+      hasSources: d.sources.length > 0, noSources: !d.sources.length, goSources: () => this.nav({ view: 'sources' }), ref: this.litTopRef,
+      src: lt.src, text: lt.text, page: lt.page, onSrc: setL('src'), onText: setL('text'), onPage: setL('page'),
+      count: `${len} / 280`, countColor: len > 280 ? 'var(--accent)' : 'var(--muted)', warn, hasWarn: !!warn, warnColor: len > 280 || quote ? 'var(--accent)' : 'var(--muted)',
+      disabled: !can, opacity: can ? 1 : .35,
+      save: () => { if (!can) return; this.upd(dd => { const max = dd.lit.reduce((m, l) => Math.max(m, +String(l.id).replace(/\D/g, '') || 0), 0); dd.lit.push({ id: 'L-' + (max + 1), src: lt.src, text: lt.text.trim(), page: lt.page.trim() }); }); this.setState({ lit: { src: lt.src, text: '', page: '' } }); this.toast('Literature note saved.'); },
+      empty: !d.lit.length, hasOrphans: orphans.length > 0, orphanText: `${orphans.length} literature note${orphans.length > 1 ? 's' : ''} belong to a deleted source.`
+    }, litGroups };
+  }
+  vMisc(s, d, notes, byId) {
+    const T = SB.trunc;
+    // sources
+    const srcRows = d.sources.map(x => { const lc = d.lit.filter(l => l.src === x.id).length, cc = notes.filter(m => m.source === x.id).length; return { key: x.id, title: x.title, author: x.author, year: x.year || '—', kind: x.kind, litCount: lc, citeCount: cc, meta: `${x.author} · ${x.year || 'n.d.'} · ${lc} lit · ${cc} cited`, go: () => this.nav({ view: 'lit', lit: { src: x.id, text: '', page: '' } }), remove: e => { e.stopPropagation(); this.setState({ confirm: { title: `Remove "${T(x.title, 40)}"?`, body: (lc || cc) ? `${lc} literature note${lc === 1 ? '' : 's'} will be deleted with it. ${cc} permanent note${cc === 1 ? '' : 's'} keep their text but lose the citation.` : 'Nothing references this source yet.', ok: 'Remove source', danger: true, run: () => { this.upd(dd => { dd.sources = dd.sources.filter(y => y.id !== x.id); dd.lit = dd.lit.filter(l => l.src !== x.id); dd.notes.forEach(m => { if (m.source === x.id) { m.source = ''; m.page = ''; } }); }); this.setState({ confirm: null }); } } }); } }; });
+    const sd = s.srcDraft, setSd = k => e => { const v = e.target.value; this.setState(st => ({ srcDraft: Object.assign({}, st.srcDraft, { [k]: v, err: '' }) })); };
+    const srcDraft = { title: sd.title, author: sd.author, year: sd.year, kind: sd.kind, err: sd.err, hasErr: !!sd.err, onTitle: setSd('title'), onAuthor: setSd('author'), onYear: setSd('year'), onKind: setSd('kind'),
+      save: () => { const t = sd.title.trim(); if (!t) return this.setState({ srcDraft: Object.assign({}, sd, { err: 'A source needs a title.' }) }); if (sd.year.trim() && !/^\d{3,4}$/.test(sd.year.trim())) return this.setState({ srcDraft: Object.assign({}, sd, { err: 'Year should be a number, like 2017.' }) }); if (d.sources.some(x => x.title.toLowerCase() === t.toLowerCase() && x.author.toLowerCase() === (sd.author.trim() || 'Unknown').toLowerCase())) return this.setState({ srcDraft: Object.assign({}, sd, { err: 'That source is already in your list.' }) }); this.upd(dd => { dd.sources.push({ id: 's' + Date.now(), title: t, author: sd.author.trim() || 'Unknown', year: sd.year.trim(), kind: sd.kind }); }); this.setState({ srcDraft: { title: '', author: '', year: '', kind: 'Book', err: '' } }); this.toast('Source added. Take literature notes as you read it.'); } };
+    // index
+    const idxRows = d.index.map(e => { const live = e.ids.filter(i => byId[i]).sort(SB.cmpId); return { key: e.term, term: e.term, notes: live.map(i => ({ id: i, title: T(byId[i].title, 60), go: () => this.go(i), unpin: ev => { ev.stopPropagation(); this.upd(dd => { const en = dd.index.find(x => x.term === e.term); en.ids = en.ids.filter(x => x !== i); }); } })), empty: !live.length, warnMany: live.length > 4, remove: () => { const run = () => { this.upd(dd => { dd.index = dd.index.filter(x => x.term !== e.term); }); this.setState({ confirm: null }); }; if (live.length) this.setState({ confirm: { title: `Remove "${e.term}"?`, body: `The notes stay; only this entry point goes. ${live.length} note${live.length > 1 ? 's' : ''} may become unreachable from the index.`, ok: 'Remove entry', danger: true, run } }); else run(); } }; });
+    const termDraft = s.termDraft, termErr = s.termErr;
+    const addTerm = () => { const t = termDraft.trim(); if (!t) return; if (d.index.some(e => e.term.toLowerCase() === t.toLowerCase())) return this.setState({ termErr: `"${t}" is already an entry.` }); this.upd(dd => { dd.index.push({ term: t, ids: [] }); dd.index.sort((a, b) => a.term.localeCompare(b.term)); }); this.setState({ termDraft: '', termErr: '' }); };
+    // projects
+    const cp = d.projects.find(p => p.id === s.proj) || d.projects[0];
+    const projList = d.projects.map(p => { const on = cp && p.id === cp.id; const c = p.items.filter(i => i.t === 'n').length; return { key: p.id, kind: p.kind, title: p.title || 'Untitled project', count: c, bg: on ? 'rgba(var(--glass),.72)' : 'transparent', shadow: on ? '0 1px 2px rgba(var(--shadow-rgb),.06)' : 'none', go: () => this.vt({ proj: p.id }) }; });
+    let PR = { has: false, none: true, rows: [], opts: [] };
+    if (cp) {
+      const edit = fn => this.upd(dd => { const p = dd.projects.find(x => x.id === cp.id); if (p) fn(p); });
+      const rows = []; let prevNote = null, bridged = false, gaps = 0;
+      cp.items.forEach((it, k) => {
+        if (it.t === 'b') { rows.push({ isNote: false, isBridge: true, isGap: false, isGone: false, key: 'b' + k, text: it.text, onText: e => { const v = e.target.value; edit(p => { p.items[k].text = v; }); }, remove: () => edit(p => { p.items.splice(k, 1); }) }); bridged = true; return; }
+        const n = byId[it.id];
+        if (!n) { rows.push({ isNote: false, isBridge: false, isGap: false, isGone: true, key: 'x' + k, id: it.id, remove: () => edit(p => { p.items.splice(k, 1); }) }); return; }
+        if (prevNote && !bridged && !SB.connected(prevNote, it.id, byId)) { gaps++; const at = k; rows.push({ isNote: false, isBridge: false, isGap: true, isGone: false, key: 'g' + k, gapText: `Nothing connects ${prevNote} and ${it.id} yet.`, addBridge: () => edit(p => { p.items.splice(at, 0, { t: 'b', text: '' }); }) }); }
+        const ps = SB.plain(n.body).split(/\n\s*\n/).filter(x => x.trim());
+        rows.push({ isNote: true, isBridge: false, isGap: false, isGone: false, key: 'n' + k, id: n.id, title: (n.title || '').trim() || 'Untitled', paras: ps.map(t => ({ t })), go: () => this.go(n.id), up: () => edit(p => { if (k > 0) { const t = p.items[k - 1]; p.items[k - 1] = p.items[k]; p.items[k] = t; } }), down: () => edit(p => { if (k < p.items.length - 1) { const t = p.items[k + 1]; p.items[k + 1] = p.items[k]; p.items[k] = t; } }), remove: () => edit(p => { p.items.splice(k, 1); }) });
+        prevNote = it.id; bridged = false;
+      });
+      const words = cp.items.reduce((m, it) => m + ((it.t === 'b' ? it.text : (byId[it.id] ? byId[it.id].body : '')) || '').split(/\s+/).filter(Boolean).length, 0);
+      const kinds = ['Essay', 'Article', 'Talk', 'Workshop', 'Thesis chapter', 'Book chapter'];
+      const fname = `${(cp.title || 'draft').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'draft'}.md`;
+      PR = { has: true, none: false, title: cp.title, kind: cp.kind, rows, empty: !cp.items.length, count: cp.items.filter(i => i.t === 'n').length,
+        meta: `${cp.items.filter(i => i.t === 'n').length} notes · ~${words} words` + (gaps ? ` · ${gaps} gap${gaps > 1 ? 's' : ''} to bridge` : ''),
+        onTitle: e => { const v = e.target.value.replace(/\n/g, ' '); edit(p => { p.title = v; }); }, kinds: kinds.map(k => ({ k })), onKind: e => { const v = e.target.value; edit(p => { p.kind = v; }); },
+        opts: notes.filter(x => !cp.items.some(i => i.t === 'n' && i.id === x.id)).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 44)}` })),
+        add: e => { const v = e.target.value; if (v) edit(p => { p.items.push({ t: 'n', id: v }); }); }, addBridgeEnd: () => edit(p => { p.items.push({ t: 'b', text: '' }); }),
+        exportMd: () => this.saveOut(fname, SB.projectMarkdown(cp, d), 'text/markdown', 'Draft saved as Markdown.'),
+        copyMd: () => { const md = SB.projectMarkdown(cp, d); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).then(() => this.toast('Draft copied as Markdown.'), () => this.toast('Clipboard blocked. Use Export instead.')); else this.toast('Clipboard unavailable. Use Export instead.'); },
+        del: () => this.setState({ confirm: { title: `Delete "${T(cp.title, 40)}"?`, body: 'The notes stay in your slip-box. Only this draft and its bridges are removed.', ok: 'Delete project', danger: true, run: () => { this.upd(dd => { dd.projects = dd.projects.filter(p => p.id !== cp.id); }); this.setState({ confirm: null, proj: null }); } } })
+      };
+    }
+    const addProject = () => { const t = s.projDraft.trim(); if (!t) return; const id = 'p' + Date.now(); this.upd(dd => { dd.projects.push({ id, kind: 'Essay', title: t, items: [] }); }); this.setState({ projDraft: '', proj: id }); };
+    // capture home (narrow windows)
+    const hr = new Date().getHours(), part = hr < 12 ? 'morning' : hr < 18 ? 'afternoon' : 'evening';
+    const lastN = [...notes].sort((a, b) => (b.visited || 0) - (a.visited || 0))[0];
+    const first = (s.profile.name || '').trim().split(' ')[0];
+    const C = { greeting: first ? `Good ${part}, ${first}` : `Good ${part}`, text: s.capText, onText: e => this.setState({ capText: e.target.value }), save: () => this.saveCap(), canSave: !!s.capText.trim(), canSaveNot: !s.capText.trim(), saveOpacity: s.capText.trim() ? 1 : .35,
+      inboxCount: d.fleeting.length, hasInbox: d.fleeting.length > 0, inboxText: d.fleeting.length ? `${d.fleeting.length} slip${d.fleeting.length > 1 ? 's' : ''} waiting` : 'Inbox is clear', process: () => this.nav({ view: 'inbox' }),
+      recent: d.fleeting.slice(0, 3).map(f => ({ key: f.id, text: f.text, when: SB.ago(f.ts) })), hasRecent: d.fleeting.length > 0,
+      hasLast: !!lastN, lastId: lastN ? lastN.id : '', lastTitle: lastN ? T(lastN.title, 60) : '', openLast: () => lastN && this.go(lastN.id) };
+    return { srcRows, srcDraft, srcEmpty: !d.sources.length, idxRows, idxEmpty: !d.index.length, termDraft, termErr, hasTermErr: !!termErr, onTerm: e => this.setState({ termDraft: e.target.value, termErr: '' }), onTermKey: e => { if (e.key === 'Enter') addTerm(); }, addTerm, projList, PR, projDraft: s.projDraft, onProjDraft: e => this.setState({ projDraft: e.target.value }), onProjKey: e => { if (e.key === 'Enter') addProject(); }, addProject, projEmpty: !d.projects.length, C };
+  }
+  vOverlays(s, d, notes, byId, curId, mobile, rv) {
+    const T = SB.trunc;
+    const cap = { open: s.cap, text: s.capText, ref: this.capRef, close: () => this.setState({ cap: false }), stop: e => e.stopPropagation(), onText: e => this.setState({ capText: e.target.value }), save: () => this.saveCap(), onKey: e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); this.saveCap(); } }, hint: `${IS_MAC ? '⌘' : 'Ctrl+'}↵ save · esc close` };
+    // palette
+    let pal = { open: false };
+    if (s.pal.open) {
+      const q = s.pal.q.trim().toLowerCase(), res = [];
+      const close = fn => () => { this.setState({ pal: { open: false, q: '', sel: 0 } }); fn(); };
+      const cmds = [['New fleeting note', 'N', () => this.openCap()], ['Toggle focus mode', 'F', () => { if (curId) this.nav({ view: 'note', cur: curId, focus: !s.focus }); }], ['Random note', '', () => this.random()], ['Process inbox', '', () => this.nav({ view: 'inbox' })], ['Review the box', '', () => this.nav({ view: 'review' })], ['Open graph', '', () => this.nav({ view: 'graph' })], ['Projects', '', () => this.nav({ view: 'projects' })], ['Settings & data', '', () => this.setState({ settings: true })], [s.dark ? 'Switch to light mode' : 'Switch to dark mode', '', () => this.toggleDark()]];
+      const push = (group, kind, label, sub, fn) => res.push({ group, kind, label, sub, run: close(fn) });
+      if (!q) {
+        [...notes].sort((a, b) => (b.visited || 0) - (a.visited || 0)).slice(0, 5).forEach(n => push('Recent', n.id, T(n.title, 70), '', () => this.go(n.id)));
+        cmds.forEach(([l, k, f]) => push('Commands', k || '›', l, '', f));
+      } else {
+        const scored = notes.map(n => { const t = (n.title || '').toLowerCase(), b = (n.body || '').toLowerCase(); const sc = n.id === q ? 0 : n.id.startsWith(q) ? 1 : t.includes(q) ? 2 : b.includes(q) ? 3 : 9; return { n, sc, bi: b.indexOf(q) }; }).filter(x => x.sc < 9).sort((a, b) => a.sc - b.sc || SB.cmpId(a.n.id, b.n.id)).slice(0, 8);
+        scored.forEach(({ n, sc, bi }) => push('Notes', n.id, T(n.title, 70), sc === 3 ? '…' + SB.plain(n.body).slice(Math.max(0, bi - 30), bi + 60).replace(/\n+/g, ' ') + '…' : '', () => this.go(n.id)));
+        d.sources.filter(x => (x.title + ' ' + x.author).toLowerCase().includes(q)).slice(0, 3).forEach(x => push('Sources', 'SRC', T(x.title, 60), x.author + (x.year ? ' · ' + x.year : ''), () => this.nav({ view: 'lit', lit: { src: x.id, text: '', page: '' } })));
+        d.lit.filter(l => l.text.toLowerCase().includes(q)).slice(0, 3).forEach(l => push('Literature', l.id, T(l.text, 70), '', () => this.nav({ view: 'lit' })));
+        d.index.filter(e => e.term.toLowerCase().includes(q)).slice(0, 3).forEach(e => push('Index', '#', e.term, `${e.ids.filter(i => byId[i]).length} notes`, () => this.nav({ view: 'index' })));
+        cmds.filter(([l]) => l.toLowerCase().includes(q)).forEach(([l, k, f]) => push('Commands', k || '›', l, '', f));
+      }
+      const sel = Math.max(0, Math.min(s.pal.sel, res.length - 1));
+      const looksId = SB.isValidId(q) && !byId[q];
+      pal = { open: true, q: s.pal.q, ref: this.palRef, close: () => this.setState({ pal: { open: false, q: '', sel: 0 } }), stop: e => e.stopPropagation(),
+        onQ: e => this.setState({ pal: { open: true, q: e.target.value, sel: 0 } }),
+        onKey: e => { if (e.key === 'ArrowDown') { e.preventDefault(); this.setState({ pal: Object.assign({}, s.pal, { sel: Math.min(sel + 1, res.length - 1) }) }); } else if (e.key === 'ArrowUp') { e.preventDefault(); this.setState({ pal: Object.assign({}, s.pal, { sel: Math.max(sel - 1, 0) }) }); } else if (e.key === 'Enter') { e.preventDefault(); if (res[sel]) res[sel].run(); } },
+        items: res.map((r, i) => Object.assign(r, { showGroup: i === 0 || res[i - 1].group !== r.group, bg: i === sel ? 'rgba(var(--ink-rgb),.06)' : 'transparent', hasSub: !!r.sub, hover: () => { if (s.pal.sel !== i) this.setState({ pal: Object.assign({}, s.pal, { sel: i }) }); } })),
+        empty: !res.length, emptyText: looksId ? `No note ${q} yet. IDs are given when you file a note behind its neighbour.` : `Nothing matches "${s.pal.q.trim()}".` };
+    }
+    // split
+    const sp = s.split;
+    const SP = sp ? { open: true, id: sp.id, newId: sp.newId, a: sp.a, b: sp.b, title: sp.title, onA: e => this.setState({ split: Object.assign({}, sp, { a: e.target.value }) }), onB: e => this.setState({ split: Object.assign({}, sp, { b: e.target.value }) }), onTitle: e => this.setState({ split: Object.assign({}, sp, { title: e.target.value }) }), ok: () => this.doSplit(), cancel: () => this.setState({ split: null }), stop: e => e.stopPropagation(), disabled: !(sp.b.trim() && sp.title.trim() && sp.a.trim()), opacity: (sp.b.trim() && sp.title.trim() && sp.a.trim()) ? 1 : .35 } : { open: false };
+    // confirm
+    const cf = s.confirm;
+    const CF = cf ? { open: true, title: cf.title, body: cf.body, ok: cf.ok, okBg: cf.danger ? 'var(--accent)' : 'var(--ink)', okColor: cf.danger ? 'var(--on-accent)' : 'var(--paper)', needsText: !!cf.requireText, requireText: cf.requireText || '', typed: cf.typed || '', onTyped: e => this.setState({ confirm: Object.assign({}, cf, { typed: e.target.value }) }), disabled: !!cf.requireText && (cf.typed || '').trim().toLowerCase() !== cf.requireText, opacity: (!cf.requireText || (cf.typed || '').trim().toLowerCase() === cf.requireText) ? 1 : .35, run: () => { if (cf.requireText && (cf.typed || '').trim().toLowerCase() !== cf.requireText) return; cf.run(); }, cancel: () => this.setState({ confirm: null }), stop: e => e.stopPropagation() } : { open: false };
+    // settings
+    const coachDefs = [['strong', 'Strong', 'Checklist and a question on every note'], ['light', 'Light', 'Checklist only'], ['off', 'Off', 'Just the tools']];
+    const b = bridge();
+    const themeDefs = [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']];
+    const ST = s.settings ? {
+      appearance: themeDefs.map(([v, l]) => ({ key: v, label: l, on: s.theme === v, bg: s.theme === v ? 'var(--ink)' : 'transparent', color: s.theme === v ? 'var(--paper)' : 'var(--ink-3)', pick: () => this.setTheme(v) })), open: true, close: () => this.setState({ settings: false, importErr: '' }), stop: e => e.stopPropagation(), name: s.profile.name,
+      where: s.dataPath ? 'Your notes are saved on this computer, in one file.' : 'Your notes are saved in this browser.', dataPath: s.dataPath, canReveal: !!(b && b.reveal), reveal: () => b && b.reveal(),
+      onName: e => { const v = e.target.value; this.setState(st => ({ profile: Object.assign({}, st.profile, { name: v }) })); },
+      coach: coachDefs.map(([v, l, sub]) => ({ key: v, label: l, sub, bg: s.prefs.coach === v ? 'var(--ink)' : 'rgba(var(--glass),.6)', color: s.prefs.coach === v ? 'var(--paper)' : 'var(--ink)', subColor: s.prefs.coach === v ? 'rgba(var(--paper-rgb-3),.75)' : 'var(--muted)', pick: () => this.setState({ prefs: Object.assign({}, s.prefs, { coach: v }) }) })),
+      stats: `${notes.length} note${notes.length === 1 ? '' : 's'} · ${d.fleeting.length} in inbox · ${d.sources.length} source${d.sources.length === 1 ? '' : 's'} · ${d.lit.length} literature note${d.lit.length === 1 ? '' : 's'}`,
+      exportJson: () => this.exportJson(), exportMd: () => this.exportMd(), onImport: e => this.importFile(e), importErr: s.importErr, hasImportErr: !!s.importErr,
+      sample: () => { if (!d.notes.length && !d.fleeting.length && !d.sources.length) { this.loadSample(); return; } this.setState({ confirm: { title: 'Replace with the sample slip-box?', body: 'This replaces your notes, slips, sources, index and projects with the sample about cognitive diversity and design process. Download a backup first if you want to keep them.', ok: 'Load sample', danger: true, requireText: 'replace', run: () => this.loadSample() } }); },
+      wipe: () => this.setState({ confirm: { title: 'Delete every note?', body: 'This clears notes, slips, sources, literature notes, index and projects. It can\'t be undone. Download a backup first.', ok: 'Delete everything', danger: true, requireText: 'delete', run: () => { this.setState({ d: SB.EMPTY(), cur: null, proc: null, proj: null, confirm: null, settings: false, view: 'note' }); this.toast('Your slip-box is empty.'); } } })
+    } : { open: false };
+    const TO = s.toast ? { open: true, msg: s.toast.msg, hasAction: !!s.toast.fn && !!s.toast.label, label: s.toast.label, run: () => { const f = s.toast.fn; this.setState({ toast: null }); if (f) f(); }, close: () => this.setState({ toast: null }), bottom: mobile && !s.focus ? '86px' : '22px' } : { open: false };
+    const tabDefs = [['capture', 'Capture', () => this.nav({ view: 'capture' })], ['inbox', 'Inbox', () => this.nav({ view: 'inbox' })], ['note', 'Box', () => this.nav({ view: 'note', cur: curId })], ['search', 'Search', () => this.setState({ pal: { open: true, q: '', sel: 0 } })], ['more', 'More', () => this.setState({ navOpen: true })]];
+    const tabs = tabDefs.map(([k, l, fn]) => { const on = s.view === k || (k === 'more' && ['review', 'graph', 'lit', 'sources', 'index', 'projects'].includes(s.view)); const badge = k === 'inbox' ? d.fleeting.length : k === 'more' ? rv.total : 0; return { key: k, label: l, glyph: GLYPH[k], color: on ? 'var(--ink)' : 'var(--muted)', weight: on ? 700 : 500, bg: on ? 'rgba(var(--glass),.7)' : 'transparent', hasBadge: badge > 0, badge, badgeBg: k === 'inbox' ? 'var(--hl)' : 'rgba(var(--accent-rgb),.14)', go: fn }; });
+    return { cap, pal, SP, CF, ST, TO, tabs, exitFocus: () => this.setFocus(false) };
+  }
+  renderVals() {
+    const s = this.state;
+    if (!s.ready || !s.d) return { booting: true };
+    const w = s.w, mobile = w < 640, narrow = w < 900, stack = w < 1180;
+    const d = s.d, all = d.notes;
+    const notes = all.filter(n => !n.deleted).sort((a, b) => SB.cmpId(a.id, b.id));
+    const byId = {}; notes.forEach(n => { byId[n.id] = n; });
+    const curId = byId[s.cur] ? s.cur : (notes[0] && notes[0].id);
+    const focus = s.focus && s.view === 'note' && !!curId;
+    const rv = SB.buildReview(notes, d.index);
+    const T = SB.trunc;
+    const rail = !narrow && !focus && !!s.prefs.sideCollapsed;
+    const L = {
+      mobile, narrow, tablet: narrow && !mobile && !focus, showTabs: mobile && !focus, navOverlay: narrow && s.navOpen, rail, canCollapse: !narrow,
+      mainCols: (narrow || focus) ? 'minmax(0,1fr)' : rail ? '60px minmax(0,1fr)' : '252px minmax(0,1fr)',
+      pad: mobile ? '8px' : narrow ? '10px' : '14px',
+      sideDisplay: focus || rail ? 'none' : (narrow && !s.navOpen ? 'none' : 'flex'), sidePos: narrow ? 'fixed' : 'relative', sideInset: narrow ? '10px' : 'auto', sideW: narrow ? 'min(300px, calc(100vw - 40px))' : 'auto', sideBg: narrow ? 'rgba(var(--side-rgb-2),.95)' : 'rgba(var(--side-rgb),.5)',
+      noteCols: (stack || focus) ? 'minmax(0,1fr)' : 'minmax(0,1fr) 300px', twoCols: stack ? 'minmax(0,1fr)' : '320px minmax(0,1fr)', graphCols: stack ? 'minmax(0,1fr)' : 'minmax(0,1fr) 300px',
+      scrollOuter: stack ? 'auto' : 'hidden', panelOverflow: stack ? 'visible' : 'auto', rows: stack ? 'max-content' : 'minmax(0,1fr)', // wide: one row that fills the window, so panels reach the bottom
+      articlePad: focus ? (mobile ? '44px 22px 90px' : '88px 40px 140px') : mobile ? '22px 18px 28px' : narrow ? '28px 28px 32px' : '40px 56px 36px',
+      articleMax: focus ? '720px' : '680px', bodySize: focus && !mobile ? '19.5px' : mobile ? '17px' : '18px', titleSize: mobile ? '26px' : focus ? '36px' : '32px',
+      pagePad: mobile ? '22px 18px 28px' : narrow ? '28px 28px 32px' : '40px 56px 36px', h1Size: mobile ? '26px' : '30px',
+      graphMinH: mobile ? '380px' : stack ? '480px' : '0px', graphFlex: stack ? 'none' : '1',
+      srcCols: mobile ? 'minmax(0,1fr) 28px' : 'minmax(0,2.2fr) minmax(0,1.3fr) 52px 44px 48px 28px', srcHead: !mobile, srcMeta: mobile,
+      splitCols: mobile ? 'minmax(0,1fr)' : 'minmax(0,1fr) minmax(0,1fr)',
+      modalAlign: mobile ? 'flex-end' : 'flex-start', modalPad: mobile ? '0' : '11vh 16px 16px', modalRadius: mobile ? '22px 22px 0 0' : '20px', modalMaxH: mobile ? '88vh' : '78vh',
+      headerPad: mobile ? '10px 12px 10px 16px' : '12px 18px 12px 26px', hideOnMobile: mobile ? 'none' : 'inline-flex', mod: MOD,
+      titleBar: TITLE_BAR, padTop: TITLE_BAR ? '38px' : (mobile ? '8px' : narrow ? '10px' : '14px'), sideTop: narrow ? (TITLE_BAR ? '40px' : '10px') : 'auto',
+      viewKey: s.view + (s.view === 'note' ? ':' + curId + (focus ? ':f' : '') : s.view === 'projects' ? ':' + s.proj : '')
+    };
+    const views = { capture: 'Capture', note: 'Slip-box', inbox: 'Inbox', review: 'Review', graph: 'Graph', lit: 'Literature notes', sources: 'Sources', index: 'Index', projects: 'Projects' };
+    const navDefs = [['inbox', 'Inbox', d.fleeting.length || '', 'y'], ['review', 'Review', rv.total || '', 'r'], ['note', 'Slip-box', notes.length], ['graph', 'Graph', ''], ['lit', 'Literature notes', d.lit.length], ['sources', 'Sources', d.sources.length], ['index', 'Index', d.index.length], ['projects', 'Projects', d.projects.length]];
+    const NAV_GLYPH = { inbox: '▱', review: '✓', note: '▤', graph: '◎', lit: '¶', sources: '§', index: '#', projects: '✎' };
+    const nav = navDefs.map(([key, label, count, hl]) => { const on = s.view === key; return { key, label, count, glyph: NAV_GLYPH[key], tip: count ? `${label} (${count})` : label, hasDot: !!(hl && count), dotBg: hl === 'y' ? 'var(--gold)' : 'var(--accent)', railBg: on ? 'rgba(var(--glass),.75)' : 'transparent', railColor: on ? 'var(--ink)' : 'var(--ink-4)', bg: on ? 'rgba(var(--glass),.72)' : 'transparent', shadow: on ? '0 1px 2px rgba(var(--shadow-rgb),.06)' : 'none', weight: on ? 600 : 400, badgeBg: hl === 'y' && count ? 'var(--hl)' : hl === 'r' && count ? 'rgba(var(--accent-rgb),.1)' : 'transparent', badgeColor: hl === 'r' && count ? 'var(--accent)' : hl === 'y' && count ? 'var(--ink)' : 'var(--muted)', go: () => this.nav(key === 'note' ? { view: 'note', cur: curId } : { view: key }) }; });
+    const tree = notes.map(n => { const on = s.view === 'note' && curId === n.id; return { id: n.id, title: (n.title || '').trim() || 'Untitled', pad: (8 + (SB.segs(n.id).length - 1) * 11) + 'px', bg: on ? 'rgba(var(--glass),.75)' : 'transparent', idColor: on ? 'var(--accent)' : 'var(--muted)', weight: on ? 600 : 400, go: () => this.go(n.id) }; });
+    const sourceOpts = d.sources.map(x => ({ id: x.id, label: `${x.author} — ${T(x.title, 38)}` }));
+    const name = (s.profile.name || '').trim() || 'You';
+    const initials = name.split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
+    const syncText = s.sync === 'error' ? 'Couldn\'t save' : s.sync === 'saving' ? 'Saving…' : 'Saved on this computer';
+    const b = bridge();
+    const me = { name, initials, syncText, syncColor: s.sync === 'error' ? 'var(--accent)' : s.sync === 'saving' ? 'var(--faint)' : 'var(--green)', menu: s.acct, toggle: () => this.setState({ acct: !s.acct }), settings: () => this.setState({ settings: true, acct: false, navOpen: false, importErr: '' }), exportJson: () => this.exportJson(), canReveal: !!(b && b.reveal), reveal: () => { this.setState({ acct: false }); if (b) b.reveal(); }, themeLabel: s.dark ? 'Light mode' : 'Dark mode', toggleTheme: () => this.toggleDark() };
+    const banner = s.sync === 'error' ? { show: true, text: this._readOnly ? 'Couldn\'t open your slip-box file, so changes won\'t be saved. Check the file and restart Slipbox.' : 'Couldn\'t save your last change to disk. Download a backup so nothing is lost.', bg: 'rgba(var(--accent-rgb),.08)', border: 'rgba(var(--accent-rgb),.25)', color: 'var(--accent-ink)', hasAction: true, label: 'Download a backup', run: () => this.exportJson() } : { show: false };
+
+    return Object.assign({ booting: false, L, nav, tree, treeEmpty: !notes.length, sourceOpts, me, banner, viewTitle: views[s.view] || 'Slipbox',
+      openNav: () => this.setState({ navOpen: true }), closeNav: () => this.setState({ navOpen: false }), toggleSide: () => this.toggleSide(), openPal: () => this.setState({ pal: { open: true, q: '', sel: 0 }, navOpen: false, acct: false }), openCap: () => this.openCap(), randomNote: () => this.random(),
+      is: { capture: s.view === 'capture', note: s.view === 'note', inbox: s.view === 'inbox', review: s.view === 'review', graph: s.view === 'graph', lit: s.view === 'lit', sources: s.view === 'sources', index: s.view === 'index', projects: s.view === 'projects' }
+    },
+    // Only build the view model for the screen that's showing; the others cost a full pass over the box on every keystroke.
+    s.view === 'note' && this.vNote(s, d, notes, all, byId, curId, focus, L), s.view === 'inbox' && this.vInbox(s, d, notes, byId, mobile), s.view === 'review' && this.vReview(s, d, notes, byId, rv), s.view === 'graph' && this.vGraph(s, notes, byId, curId, mobile), s.view === 'lit' && this.vLit(s, d), ['sources', 'index', 'projects', 'capture'].includes(s.view) && this.vMisc(s, d, notes, byId), this.vOverlays(s, d, notes, byId, curId, mobile, rv));
+  }
+  render() { return <Shell v={this.renderVals()} />; }
+}
