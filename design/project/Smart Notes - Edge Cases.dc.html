@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"><style>body{margin:0;background:#EDE8DE;font-family:'Hanken Grotesk',system-ui,sans-serif;color:#1F1D1A}a{color:#B23A22;text-decoration:none}a:hover{color:#8C2B17}</style></helmet>
+<div style="min-height:100vh;padding:48px 20px 80px;box-sizing:border-box;background:radial-gradient(50% 40% at 10% 0%,oklch(0.86 0.07 55 / .55),transparent),radial-gradient(45% 45% at 100% 40%,oklch(0.87 0.05 165 / .45),transparent),#EDE8DE">
+  <div style="max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:28px">
+    <header style="display:flex;flex-direction:column;gap:10px">
+      <span style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Slipbox · Edge cases</span>
+      <h1 style="margin:0;font:500 40px/1.1 'Newsreader';letter-spacing:-.01em;text-wrap:pretty">What can go wrong, and what we do about it</h1>
+      <p style="margin:0;font-size:14.5px;line-height:1.55;color:#4A463F;max-width:640px;text-wrap:pretty">Every case below is tagged. <b>Handled</b> means the prototype already does it. <b>Backend</b> means it needs server work once accounts are real. <b>Decide</b> means it's a product call we haven't made yet.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:4px">
+        <sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span style="display:inline-flex;align-items:center;gap:6px;font:600 11px 'Hanken Grotesk';padding:4px 9px;border-radius:12px;background:{{ l.bg }};color:{{ l.fg }}">{{ l.label }} · {{ l.count }}</span></sc-for>
+      </div>
+    </header>
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+      <section style="background:rgba(253,251,247,.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 14px 36px rgba(60,45,20,.07);border-radius:18px;padding:22px 24px;display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;align-items:baseline;gap:12px;padding-bottom:10px;border-bottom:1px solid rgba(31,29,26,.08)"><span style="font:600 12px 'JetBrains Mono';color:#B23A22">{{ g.n }}</span><h2 style="margin:0;font:500 22px 'Newsreader'">{{ g.title }}</h2></div>
+        <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="5">
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:12px 0;border-bottom:1px solid rgba(31,29,26,.05)">
+            <div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font:600 14px/1.35 'Hanken Grotesk'">{{ it.c }}</span><span style="font:400 15px/1.5 'Newsreader';color:#4A463F;text-wrap:pretty">{{ it.h }}</span></div>
+            <span style="align-self:start;font:600 10.5px 'Hanken Grotesk';letter-spacing:.04em;padding:3px 8px;border-radius:10px;white-space:nowrap;background:{{ it.bg }};color:{{ it.fg }}">{{ it.s }}</span>
+          </div>
+        </sc-for>
+      </section>
+    </sc-for>
+    <p style="margin:0;font-size:13px;color:#5E5A52">Prototype: <a href="Smart Notes v2.dc.html">Smart Notes v2</a></p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const S = { H: ['Handled', 'rgba(94,140,106,.14)', '#2F5A3C'], B: ['Backend', 'rgba(47,74,99,.12)', '#2F4A63'], D: ['Decide', 'rgba(178,58,34,.1)', '#8C2B17'] };
+const G = [
+  ['Accounts, sync & data', [
+    ['Empty or malformed email at sign-in', 'Inline error under the field; Continue stays put. Emails are lower-cased so Ana@ and ana@ are one account.', 'H'],
+    ['Magic link expired, already used, or opened on another device', 'Show "This link has expired" with a one-tap resend; links are single-use and expire after 15 minutes.', 'B'],
+    ['Resend spam', 'Prototype shows "Sent again". Server should rate-limit to one link a minute per address.', 'B'],
+    ['Same person signs in with Google and with an email link', 'Treat a verified email as the identity and merge into one account, or ask. Needs a call.', 'D'],
+    ['Brand-new account', 'Empty slip-box with a three-step start (capture, read, write note 1) instead of blank panels. Every view has its own empty state.', 'H'],
+    ['Sample account', 'Isolated from real accounts and kept in this browser only. Never synced.', 'H'],
+    ['Offline', 'Banner explains changes are kept on the device; status shows "Offline · on this device". Edits queue until reconnect.', 'H'],
+    ['Same note edited on two devices', 'Options: last write wins per field, or keep both versions and ask. Bodies are prose, so silently dropping one is costly.', 'D'],
+    ['Save fails (storage full, quota)', 'Red banner, "Couldn\'t save" status, one-click backup download.', 'H'],
+    ['Sign out with unsynced changes', 'Warns and suggests a backup before signing out.', 'H'],
+    ['Session expires mid-edit', 'Keep the draft locally, re-authenticate in place, then sync. Never lose the open note.', 'B'],
+    ['Delete all notes / delete account', 'Explains what goes, requires typing "delete". A 30-day grace period for account deletion is a policy call.', 'D'],
+    ['Import a bad file', 'Rejects non-JSON, files without notes, invalid or duplicate Luhmann IDs, and files over 10 MB, each with a specific message. Confirms before replacing.', 'H']
+  ]],
+  ['Luhmann IDs & the sequence', [
+    ['IDs must never change or be reused', 'Deleting a note leaves a tombstone. The ID stays reserved, so 2a2 never becomes something else.', 'H'],
+    ['More than 26 branches under one note', 'Letters continue z → aa → ab, sorted by value, not alphabetically.', 'H'],
+    ['Two devices file behind the same note at once', 'Both would compute the same next ID. The server must assign the final ID; the client shows a provisional one until confirmed.', 'B'],
+    ['A new note is abandoned empty', 'Discarded when you navigate away, and its ID is freed (it was never filed).', 'H'],
+    ['Deleting a note that has notes after it', 'Confirm explains how many follow it and link to it. Children keep their IDs; the tree simply skips the gap.', 'H'],
+    ['Wanting to move a note elsewhere in the sequence', 'Luhmann never moved slips. Proposal: don\'t support moving; suggest a link plus a new note instead.', 'D']
+  ]],
+  ['Notes & links', [
+    ['Link to itself, or the same link twice', 'Not offered in pickers and ignored if typed inline.', 'H'],
+    ['Link points to a deleted note', 'Shown struck through as "Deleted note" with an explanation; removable.', 'H'],
+    ['Inline [[id]] to a note that doesn\'t exist', 'Rendered struck through with a tooltip; not added to links.', 'H'],
+    ['Inline [[id]] to a real note', 'Added to the links list (without a reason) when you press Done, so it shows up in Review.', 'H'],
+    ['Very long titles, URLs, unbroken words', 'Wrap anywhere in note, inbox and draft; truncated with an ellipsis in lists.', 'H'],
+    ['Accidental delete', 'Five-second Undo in the toast.', 'H'],
+    ['Pasting rich text or images', 'Currently plain text only. Decide whether notes allow images or stay text-only by principle.', 'D'],
+    ['Thousands of notes', 'Sequence list and graph need virtualisation; search needs an index rather than a scan.', 'B']
+  ]],
+  ['Inbox & capture', [
+    ['Empty capture', 'Not saved; the sheet just closes.', 'H'],
+    ['Slips left too long', 'Flagged "going stale" after four days, in line with the book\'s day-or-two rule.', 'H'],
+    ['Slip copied straight into the permanent note', 'Detected; filing is blocked with a prompt to rephrase.', 'H'],
+    ['The very first permanent note', 'There\'s nothing to link to, so the link step is skipped instead of blocking.', 'H'],
+    ['Voice capture unsupported or mic blocked', 'Button disabled with an explanation, or a toast explaining how to allow the mic.', 'H'],
+    ['Capturing from other apps', 'Share sheet, browser extension and email-in would feed the same inbox.', 'D']
+  ]],
+  ['Literature notes & sources', [
+    ['No sources yet', 'Literature view asks you to add what you\'re reading first.', 'H'],
+    ['Literature note too long, a pasted quote, or no page', 'Live counter (280), quote detection and a gentle nudge to add the page.', 'H'],
+    ['Duplicate source or bad year', 'Inline validation before adding.', 'H'],
+    ['Deleting a source that\'s in use', 'Confirm states how many literature notes go with it and how many permanent notes lose their citation.', 'H'],
+    ['ISBN/DOI lookup, BibTeX or Zotero import', 'Not in scope for the prototype.', 'D']
+  ]],
+  ['Index, review, graph & projects', [
+    ['Duplicate index keyword', 'Case-insensitive check with an inline error.', 'H'],
+    ['Index entry pointing at too many notes', 'Warning after four: point at one entry note and let it link the rest.', 'H'],
+    ['Removing an entry', 'Warns that notes may become unreachable; the notes themselves stay.', 'H'],
+    ['Fixing items in Review', 'Items you\'re editing stay put (marked ✓) instead of disappearing under your cursor.', 'H'],
+    ['Graph with one node, islands, or crowding', 'Lonely-note message, dashed islands, labels hidden on small screens except for the selection.', 'H'],
+    ['A note in a draft is later deleted', 'Placeholder in the draft with a Remove action.', 'H'],
+    ['Draft notes are edited afterwards', 'The draft is live (always the latest text). A snapshot when exporting is a product call.', 'D'],
+    ['Export or clipboard blocked by the browser', 'Toast explains and offers the other route.', 'H']
+  ]],
+  ['Layout, input & accessibility', [
+    ['Screen sizes', 'Three panels at 1180px and up; context drops under the note below 1180px; navigation becomes a drawer below 900px; tab bar and capture-first home below 640px. Modals become bottom sheets on phones.', 'H'],
+    ['Focus mode', 'Hides navigation and context, widens the page and enlarges the type; F toggles, Esc exits, a checklist pill stays in the header.', 'H'],
+    ['Shortcuts while typing', 'N, F and / are ignored in fields; ⌘K and Esc work everywhere.', 'H'],
+    ['Browsers without backdrop blur', 'Panels are translucent enough to stay readable without it.', 'H'],
+    ['iOS zooming into small inputs', 'Main fields are 16px+; a pass over secondary inputs is still needed.', 'D'],
+    ['Reduced motion and screen readers', 'Respect prefers-reduced-motion; add labels and roles to icon buttons and the graph. Partially done.', 'D']
+  ]]
+];
+class Component extends DCLogic {
+  renderVals() {
+    const count = { H: 0, B: 0, D: 0 };
+    const groups = G.map(([title, items], i) => ({ n: String(i + 1).padStart(2, '0'), title, items: items.map(([c, h, s]) => { count[s]++; return { c, h, s: S[s][0], bg: S[s][1], fg: S[s][2] }; }) }));
+    const legend = ['H', 'B', 'D'].map(k => ({ label: S[k][0], count: count[k], bg: S[k][1], fg: S[k][2] }));
+    return { groups, legend };
+  }
+}
+</script>
+</body>
+</html>

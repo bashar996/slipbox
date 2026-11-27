@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><script src="./slipbox-core.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>html,body{margin:0;height:100%;background:#EDE8DE}body{font-family:'Hanken Grotesk',system-ui,sans-serif;color:#1F1D1A;-webkit-font-smoothing:antialiased}a{color:#B23A22;text-decoration:none;cursor:pointer}a:hover{color:#8C2B17}textarea,input,select,button{font-family:inherit;color:inherit}button:disabled{cursor:not-allowed}textarea::placeholder,input::placeholder{color:#8F897E}*::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-thumb{background:rgba(31,29,26,.12);border-radius:8px}:focus-visible{outline:2px solid rgba(178,58,34,.55);outline-offset:2px}@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes vtIn{from{opacity:0;transform:translateY(8px) scale(.995)}to{opacity:1;transform:none}}@keyframes vtOut{to{opacity:0;transform:translateY(-4px)}}::view-transition-group(main){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.75,.2,1)}::view-transition-old(main){animation:vtOut .18s ease both}::view-transition-new(main){animation:vtIn .34s cubic-bezier(.2,.75,.2,1) .04s both}::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}button,a,select,input,textarea,[style*="cursor: pointer"]{transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .2s ease,opacity .2s ease,transform .12s ease}button:active:not(:disabled){transform:scale(.97)}@media (prefers-reduced-motion:reduce){*,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(178,58,34,.35)}50%{box-shadow:0 0 0 8px rgba(178,58,34,0)}}</style></helmet>
+<sc-if value="{{ booting }}" hint-placeholder-val="{{ false }}"><div style="height:100vh;background:#EDE8DE"></div></sc-if>
+
+<sc-if value="{{ signedOut }}" hint-placeholder-val="{{ false }}">
+  <div style="position:relative;min-height:100vh;display:grid;place-items:center;padding:24px 16px;box-sizing:border-box;background:#EDE8DE;overflow:hidden">
+    <div style="position:fixed;inset:0;pointer-events:none;overflow:hidden">
+      <div style="position:absolute;width:680px;height:680px;left:-180px;top:-220px;border-radius:50%;background:radial-gradient(closest-side,oklch(0.86 0.07 55 / .8),transparent)"></div>
+      <div style="position:absolute;width:760px;height:760px;right:-240px;top:16%;border-radius:50%;background:radial-gradient(closest-side,oklch(0.87 0.05 165 / .6),transparent)"></div>
+      <div style="position:absolute;width:600px;height:600px;left:36%;bottom:-300px;border-radius:50%;background:radial-gradient(closest-side,oklch(0.85 0.06 28 / .5),transparent)"></div>
+    </div>
+    <div style="position:relative;width:100%;max-width:420px;box-sizing:border-box;padding:{{ A.pad }};display:flex;flex-direction:column;gap:22px;background:rgba(253,251,247,.8);backdrop-filter:blur(28px) saturate(150%);-webkit-backdrop-filter:blur(28px) saturate(150%);border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 30px 80px rgba(60,45,20,.14);border-radius:24px;animation:rise .4s ease both">
+      <div style="display:flex;align-items:center;gap:8px"><div style="width:22px;height:16px;border:1.5px solid #1F1D1A;border-radius:3px;border-top-width:4px;box-sizing:border-box"></div><span style="font:600 15px 'Hanken Grotesk'">Slipbox</span></div>
+      <div style="display:flex;flex-direction:column;gap:10px"><h1 style="margin:0;font:500 34px/1.1 'Newsreader';letter-spacing:-.01em;text-wrap:pretty">Write notes you can think with.</h1><p style="margin:0;font-size:14px;line-height:1.55;color:#5E5A52;text-wrap:pretty">A slip-box built on Sönke Ahrens' <i style="font-family:'Newsreader';font-size:15px">How to Take Smart Notes</i>: capture, elaborate, connect, then write from what you already have.</p></div>
+      <sc-if value="{{ A.isEmail }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label style="font:600 12px 'Hanken Grotesk';color:#4A463F" for="auth-email">Email</label>
+          <input id="auth-email" type="email" autocomplete="email" value="{{ A.email }}" onChange="{{ A.onEmail }}" onKeyDown="{{ A.onKey }}" placeholder="you@example.com" style="background:#fff;border:1px solid {{ A.inputBorder }};border-radius:10px;padding:12px 14px;font-size:16px;outline:0">
+          <sc-if value="{{ A.hasErr }}"><span style="font-size:12.5px;color:#B23A22">{{ A.err }}</span></sc-if>
+          <button onClick="{{ A.submit }}" style="min-height:46px;background:#1F1D1A;color:#F3EFE6;border:0;border-radius:10px;font:600 14px 'Hanken Grotesk';cursor:pointer" style-hover="background:#33302B">Continue with email</button>
+          <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#6B665D;margin:4px 0"><div style="flex:1;height:1px;background:rgba(31,29,26,.1)"></div>or<div style="flex:1;height:1px;background:rgba(31,29,26,.1)"></div></div>
+          <button onClick="{{ A.google }}" style="min-height:46px;background:rgba(255,255,255,.7);border:1px solid #DDD6C8;border-radius:10px;font:600 14px 'Hanken Grotesk';cursor:pointer" style-hover="background:#fff">Continue with Google</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ A.isSent }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:12px;animation:rise .3s ease both">
+          <div style="font:500 22px/1.25 'Newsreader'">Check your inbox</div>
+          <p style="margin:0;font-size:14px;line-height:1.55;color:#4A463F">We sent a sign-in link to <b>{{ A.email }}</b>. It works once and expires in 15 minutes.</p>
+          <button onClick="{{ A.openLink }}" style="min-height:46px;background:#1F1D1A;color:#F3EFE6;border:0;border-radius:10px;font:600 14px 'Hanken Grotesk';cursor:pointer">Open the link <span style="font-weight:400;opacity:.7">(prototype)</span></button>
+          <div style="display:flex;justify-content:space-between;font-size:13px"><a onClick="{{ A.back }}" style="color:#5E5A52">Use a different email</a><a onClick="{{ A.resend }}">{{ A.resendLabel }}</a></div>
+        </div>
+      </sc-if>
+      <div style="border-top:1px solid rgba(31,29,26,.08);padding-top:16px;font-size:13px;color:#5E5A52">Just looking? <a onClick="{{ A.demo }}" style="font-weight:600">Explore a sample slip-box →</a></div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ signedIn }}" hint-placeholder-val="{{ false }}">
+<div style="position:relative;height:100vh;display:grid;grid-template-columns:{{ L.mainCols }};gap:{{ L.pad }};padding:{{ L.pad }};box-sizing:border-box;background:#EDE8DE;overflow:hidden">
+  <div style="position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden">
+    <div style="position:absolute;width:680px;height:680px;left:-180px;top:-220px;border-radius:50%;background:radial-gradient(closest-side,oklch(0.86 0.07 55 / .8),transparent)"></div>
+    <div style="position:absolute;width:760px;height:760px;right:-240px;top:16%;border-radius:50%;background:radial-gradient(closest-side,oklch(0.87 0.05 165 / .6),transparent)"></div>
+    <div style="position:absolute;width:600px;height:600px;left:36%;bottom:-300px;border-radius:50%;background:radial-gradient(closest-side,oklch(0.85 0.06 28 / .5),transparent)"></div>
+  </div>
+  <sc-if value="{{ L.navOverlay }}" hint-placeholder-val="{{ false }}"><div onClick="{{ closeNav }}" style="position:fixed;inset:0;z-index:25;background:rgba(31,29,26,.2);animation:fade .2s ease both"></div></sc-if>
+
+  <aside style="display:{{ L.sideDisplay }};position:{{ L.sidePos }};top:{{ L.sideInset }};left:{{ L.sideInset }};bottom:{{ L.sideInset }};width:{{ L.sideW }};z-index:30;flex-direction:column;gap:16px;padding:16px 12px 12px;box-sizing:border-box;overflow:auto;border-radius:18px;background:{{ L.sideBg }};backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);border:1px solid rgba(255,255,255,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 12px 32px rgba(60,45,20,.07)">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 6px 0 8px"><div style="display:flex;align-items:center;gap:8px"><div style="width:22px;height:16px;border:1.5px solid #1F1D1A;border-radius:3px;border-top-width:4px;box-sizing:border-box"></div><span style="font:600 15px 'Hanken Grotesk'">Slipbox</span></div><sc-if value="{{ L.narrow }}"><button onClick="{{ closeNav }}" aria-label="Close menu" style="min-width:40px;min-height:40px;background:transparent;border:0;font-size:18px;cursor:pointer;color:#5E5A52">×</button></sc-if><sc-if value="{{ L.canCollapse }}"><button onClick="{{ toggleSide }}" title="Collapse sidebar  [" aria-label="Collapse sidebar" style="width:30px;height:30px;display:grid;place-items:center;background:transparent;border:1px solid transparent;border-radius:8px;cursor:pointer;color:#5E5A52;font-size:13px" style-hover="background:rgba(255,255,255,.6);border-color:rgba(255,255,255,.8)">«</button></sc-if></div>
+    <button onClick="{{ openPal }}" style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7);border-radius:10px;padding:9px 11px;font:400 13px 'Hanken Grotesk';color:#6B665D;cursor:pointer;text-align:left" style-hover="background:rgba(255,255,255,.8)"><span style="font-size:14px">⌕</span><span style="flex:1">Search or jump to ID</span><span style="font:500 10.5px 'JetBrains Mono';border:1px solid rgba(31,29,26,.15);border-radius:4px;padding:1px 5px">⌘K</span></button>
+    <button onClick="{{ openCap }}" style="display:flex;align-items:center;justify-content:space-between;background:#1F1D1A;color:#F3EFE6;border:0;border-radius:10px;padding:11px 12px;font:600 13px 'Hanken Grotesk';cursor:pointer;box-shadow:0 6px 16px rgba(31,29,26,.18)" style-hover="background:#33302B"><span>+ Fleeting note</span><span style="font:500 10.5px 'JetBrains Mono';opacity:.75;border:1px solid rgba(243,239,230,.35);border-radius:4px;padding:1px 5px">N</span></button>
+    <nav style="display:flex;flex-direction:column;gap:1px;font-size:13.5px">
+      <sc-for list="{{ nav }}" as="it" hint-placeholder-count="8">
+        <div onClick="{{ it.go }}" style="display:flex;justify-content:space-between;align-items:center;padding:8px 9px;border-radius:8px;cursor:pointer;background:{{ it.bg }};font-weight:{{ it.weight }};box-shadow:{{ it.shadow }}" style-hover="background:rgba(255,255,255,.5)"><span>{{ it.label }}</span><span style="font:600 11px 'JetBrains Mono';background:{{ it.badgeBg }};color:{{ it.badgeColor }};padding:2px 6px;border-radius:4px">{{ it.count }}</span></div>
+      </sc-for>
+    </nav>
+    <div style="border-top:1px solid rgba(31,29,26,.08);padding-top:12px;display:flex;flex-direction:column;gap:1px;font-size:13px;flex:1;min-height:80px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 9px 8px"><span style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Sequence</span><a onClick="{{ randomNote }}" style="font-size:12px;color:#5E5A52" title="Open a random note">Random ↻</a></div>
+      <sc-for list="{{ tree }}" as="t" hint-placeholder-count="10">
+        <div onClick="{{ t.go }}" style="display:flex;gap:9px;align-items:baseline;padding:5px 8px 5px {{ t.pad }};border-radius:6px;cursor:pointer;background:{{ t.bg }};font-weight:{{ t.weight }}" style-hover="background:rgba(255,255,255,.5)"><span style="font:500 11px 'JetBrains Mono';color:{{ t.idColor }};flex:none;min-width:30px">{{ t.id }}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.title }}</span></div>
+      </sc-for>
+      <sc-if value="{{ treeEmpty }}"><span style="padding:0 9px;font-size:12.5px;color:#6B665D">Your first permanent note will appear here as <span style="font-family:'JetBrains Mono'">1</span>.</span></sc-if>
+    </div>
+    <div style="position:relative">
+      <sc-if value="{{ me.menu }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:5;background:rgba(253,251,247,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 40px rgba(40,30,10,.16);border-radius:14px;padding:6px;display:flex;flex-direction:column;font-size:13.5px;animation:rise .18s ease both">
+          <div style="padding:8px 10px 10px;border-bottom:1px solid rgba(31,29,26,.08);margin-bottom:4px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">{{ me.name }}</span><span style="font-size:12px;color:#5E5A52;overflow:hidden;text-overflow:ellipsis">{{ me.email }}</span></div>
+          <div onClick="{{ me.settings }}" style="padding:9px 10px;border-radius:8px;cursor:pointer" style-hover="background:rgba(31,29,26,.05)">Settings &amp; data</div>
+          <div onClick="{{ me.exportJson }}" style="padding:9px 10px;border-radius:8px;cursor:pointer" style-hover="background:rgba(31,29,26,.05)">Download a backup</div>
+          <div onClick="{{ me.signOut }}" style="padding:9px 10px;border-radius:8px;cursor:pointer;color:#B23A22" style-hover="background:rgba(178,58,34,.06)">Sign out</div>
+        </div>
+      </sc-if>
+      <button onClick="{{ me.toggle }}" style="width:100%;display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.6);cursor:pointer;text-align:left" style-hover="background:rgba(255,255,255,.65)">
+        <span style="flex:none;width:30px;height:30px;border-radius:50%;background:#1F1D1A;color:#F3EFE6;display:grid;place-items:center;font:600 12px 'Hanken Grotesk'">{{ me.initials }}</span>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font:600 13px 'Hanken Grotesk';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ me.name }}</span><span style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#5E5A52"><span style="width:6px;height:6px;border-radius:50%;background:{{ me.syncColor }}"></span>{{ me.syncText }}</span></span>
+        <span style="color:#6B665D;font-size:12px">⋯</span>
+      </button>
+    </div>
+  </aside>
+
+  <sc-if value="{{ L.rail }}" hint-placeholder-val="{{ false }}">
+    <aside style="position:relative;z-index:30;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;box-sizing:border-box;border-radius:18px;background:rgba(240,235,225,.5);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);border:1px solid rgba(255,255,255,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 12px 32px rgba(60,45,20,.07);overflow:auto">
+      <button onClick="{{ toggleSide }}" title="Expand sidebar  [" aria-label="Expand sidebar" style="width:40px;height:40px;flex:none;display:grid;place-items:center;background:transparent;border:0;border-radius:10px;cursor:pointer" style-hover="background:rgba(255,255,255,.6)"><div style="width:20px;height:15px;border:1.5px solid #1F1D1A;border-radius:3px;border-top-width:4px;box-sizing:border-box"></div></button>
+      <button onClick="{{ openPal }}" title="Search  ⌘K" aria-label="Search" style="width:40px;height:40px;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.7);border-radius:10px;cursor:pointer;font-size:15px;color:#4A463F" style-hover="background:rgba(255,255,255,.8)">⌕</button>
+      <button onClick="{{ openCap }}" title="Fleeting note  N" aria-label="New fleeting note" style="width:40px;height:40px;flex:none;border-radius:12px;background:#1F1D1A;color:#F3EFE6;border:0;font-size:19px;cursor:pointer;box-shadow:0 6px 16px rgba(31,29,26,.18)" style-hover="background:#33302B">+</button>
+      <div style="width:28px;height:1px;flex:none;background:rgba(31,29,26,.1);margin:6px 0"></div>
+      <sc-for list="{{ nav }}" as="it" hint-placeholder-count="8">
+        <button onClick="{{ it.go }}" title="{{ it.tip }}" aria-label="{{ it.label }}" style="position:relative;width:40px;height:40px;flex:none;display:grid;place-items:center;border:0;border-radius:10px;background:{{ it.railBg }};color:{{ it.railColor }};font-size:15px;cursor:pointer" style-hover="background:rgba(255,255,255,.6)">{{ it.glyph }}<sc-if value="{{ it.hasDot }}"><span style="position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:{{ it.dotBg }};box-shadow:0 0 0 2px rgba(240,235,225,.9)"></span></sc-if></button>
+      </sc-for>
+      <div style="flex:1"></div>
+      <button onClick="{{ me.settings }}" title="{{ me.name }} · {{ me.syncText }}" aria-label="Account and settings" style="position:relative;width:34px;height:34px;flex:none;border-radius:50%;background:#1F1D1A;color:#F3EFE6;border:0;font:600 12px 'Hanken Grotesk';cursor:pointer">{{ me.initials }}<span style="position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:{{ me.syncColor }};border:2px solid #F0EBE1;box-sizing:border-box"></span></button>
+    </aside>
+  </sc-if>
+
+  <div style="position:relative;z-index:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:{{ L.pad }};view-transition-name:main">
+    <sc-if value="{{ L.tablet }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px;border-radius:14px;background:rgba(247,243,235,.58);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);border:1px solid rgba(255,255,255,.62)">
+        <button onClick="{{ openNav }}" aria-label="Open menu" style="min-width:44px;min-height:44px;background:transparent;border:0;font-size:18px;cursor:pointer">☰</button>
+        <span style="font:600 14px 'Hanken Grotesk'">{{ viewTitle }}</span>
+        <div style="display:flex;gap:4px"><button onClick="{{ openPal }}" aria-label="Search" style="min-width:44px;min-height:44px;background:transparent;border:0;font-size:17px;cursor:pointer">⌕</button><button onClick="{{ openCap }}" aria-label="New fleeting note" style="min-width:44px;min-height:44px;border-radius:12px;background:#1F1D1A;color:#F3EFE6;border:0;font-size:20px;cursor:pointer">+</button></div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ banner.show }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 14px;border-radius:12px;font-size:13px;background:{{ banner.bg }};border:1px solid {{ banner.border }};color:{{ banner.color }}"><span>{{ banner.text }}</span><sc-if value="{{ banner.hasAction }}"><a onClick="{{ banner.run }}" style="font-weight:600">{{ banner.label }}</a></sc-if></div>
+    </sc-if>
+    <!-- NOTE: empty box -->
+    <sc-if value="{{ is.note }}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{ N.empty }}" hint-placeholder-val="{{ false }}">
+        <main style="flex:1;min-height:0;overflow:auto;background:rgba(253,251,247,.84);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 44px rgba(60,45,20,.09);border-radius:20px">
+          <div style="padding:{{ L.pagePad }};max-width:640px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;gap:26px;animation:rise .35s ease both">
+            <div style="display:flex;flex-direction:column;gap:10px;padding-top:4vh"><span style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Your slip-box is empty</span><h1 style="margin:0;font:500 {{ L.h1Size }}/1.15 'Newsreader';text-wrap:pretty">Every slip-box starts with one note. The connections come later, on their own.</h1></div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div onClick="{{ N.capture }}" style="display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:16px;border-radius:14px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);cursor:pointer" style-hover="background:rgba(255,255,255,.85)"><span style="width:28px;height:28px;border-radius:50%;border:1.5px solid #1F1D1A;display:grid;place-items:center;font:600 12px 'JetBrains Mono'">1</span><span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:600;font-size:14.5px">Catch a fleeting thought</span><span style="font-size:13px;line-height:1.45;color:#5E5A52">Anything that occurs to you. Press N anywhere. You'll process it later.</span></span></div>
+              <div onClick="{{ N.read }}" style="display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:16px;border-radius:14px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);cursor:pointer" style-hover="background:rgba(255,255,255,.85)"><span style="width:28px;height:28px;border-radius:50%;border:1.5px solid #1F1D1A;display:grid;place-items:center;font:600 12px 'JetBrains Mono'">2</span><span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:600;font-size:14.5px">Read with a pen in hand</span><span style="font-size:13px;line-height:1.45;color:#5E5A52">Add a source, then keep brief literature notes in your own words, with the page.</span></span></div>
+              <div onClick="{{ N.start }}" style="display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:16px;border-radius:14px;background:#1F1D1A;color:#F3EFE6;cursor:pointer;box-shadow:0 10px 24px rgba(31,29,26,.18)"><span style="width:28px;height:28px;border-radius:50%;border:1.5px solid #F3EFE6;display:grid;place-items:center;font:600 12px 'JetBrains Mono'">3</span><span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:600;font-size:14.5px">Write permanent note 1</span><span style="font-size:13px;line-height:1.45;color:rgba(243,239,230,.75)">One idea, in full sentences, as if for someone who hasn't read what you read.</span></span></div>
+            </div>
+            <sc-if value="{{ N.hasInbox }}"><a onClick="{{ N.process }}" style="font-size:13.5px;font-weight:600">{{ N.inboxText }} — process them →</a></sc-if>
+          </div>
+        </main>
+      </sc-if>
+
+      <!-- NOTE VIEW -->
+      <sc-if value="{{ N.has }}" hint-placeholder-val="{{ true }}">
+        <div style="flex:1;min-height:0;display:grid;grid-template-columns:{{ L.noteCols }};gap:14px;overflow:{{ L.scrollOuter }};align-content:start;grid-auto-rows:{{ L.rows }}">
+          <main style="min-height:0;min-width:0;overflow:{{ L.panelOverflow }};display:flex;flex-direction:column;background:rgba(253,251,247,.86);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 44px rgba(60,45,20,.09);border-radius:20px;transition:box-shadow .3s">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:{{ L.headerPad }};border-bottom:1px solid rgba(31,29,26,.07);font-size:12.5px;color:#6B665D;position:sticky;top:0;background:rgba(253,251,247,.74);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:2;border-radius:20px 20px 0 0">
+              <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;min-width:0"><span>Slip-box</span><sc-for list="{{ N.crumbs }}" as="c" hint-placeholder-count="2"><span style="display:flex;gap:7px"><span>/</span><a onClick="{{ c.go }}" style="color:#5E5A52"><span style="font-family:'JetBrains Mono';font-size:11.5px">{{ c.id }}</span> <span style="display:{{ L.hideOnMobile }}">{{ c.short }}</span></a></span></sc-for></div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <sc-if value="{{ N.showPill }}"><span style="font:600 11px 'JetBrains Mono';padding:4px 8px;border-radius:12px;background:rgba(31,29,26,.06);color:#4A463F" title="Before-you-file checklist">{{ N.doneText }}</span></sc-if>
+                <span style="display:{{ L.hideOnMobile }};font:600 10px 'Hanken Grotesk';letter-spacing:.07em;text-transform:uppercase;border:1px solid #1F1D1A;color:#1F1D1A;padding:3px 7px;border-radius:4px">Permanent</span>
+                <span style="display:{{ L.hideOnMobile }}">{{ N.ago }}</span>
+                <button onClick="{{ N.toggleFocus }}" title="Focus mode (F)" style="background:transparent;border:1px solid rgba(31,29,26,.18);border-radius:8px;padding:6px 10px;min-height:32px;font:500 12.5px 'Hanken Grotesk';color:#4A463F;cursor:pointer" style-hover="background:rgba(31,29,26,.05)">{{ N.focusLabel }}</button>
+                <button onClick="{{ N.toggleEdit }}" style="background:{{ N.editBg }};color:{{ N.editColor }};border:1px solid #1F1D1A;border-radius:8px;padding:6px 12px;min-height:32px;font:600 12.5px 'Hanken Grotesk';cursor:pointer">{{ N.editLabel }}</button>
+              </div>
+            </div>
+            <article style="padding:{{ L.articlePad }};display:flex;flex-direction:column;gap:18px;width:100%;max-width:{{ L.articleMax }};margin:0 auto;box-sizing:border-box;animation:rise .35s ease both">
+              <sc-if value="{{ N.hasPrompt }}" hint-placeholder-val="{{ false }}"><div style="font:italic 400 15px/1.4 'Newsreader';color:#5E5A52;border-left:2px solid #B23A22;padding-left:12px">Answering: {{ N.prompt }}</div></sc-if>
+              <div style="font:600 14px 'JetBrains Mono';color:#B23A22">{{ N.id }}</div>
+              <sc-if value="{{ N.editing }}" hint-placeholder-val="{{ false }}">
+                <textarea ref="{{ N.titleRef }}" value="{{ N.title }}" onChange="{{ N.onTitle }}" placeholder="State the idea as a claim" rows="1" style="field-sizing:content;resize:none;border:0;outline:0;background:transparent;padding:0;margin:0;font:500 {{ L.titleSize }}/1.15 'Newsreader';letter-spacing:-.01em"></textarea>
+                <textarea value="{{ N.body }}" onChange="{{ N.onBody }}" placeholder="Explain it in your own words, as if to someone who hasn't read the source. Type [[2a]] to link inline." style="field-sizing:content;min-height:220px;resize:none;border:0;outline:0;background:rgba(246,241,230,.5);border-radius:10px;padding:12px 14px;margin:0 -14px;font:400 {{ L.bodySize }}/1.6 'Newsreader'"></textarea>
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:#5E5A52"><span style="font:500 11px 'JetBrains Mono';background:#DCE4EC;color:#2F4A63;padding:2px 6px;border-radius:4px">SRC</span><select value="{{ N.source }}" onChange="{{ N.onSource }}" style="background:rgba(255,255,255,.7);border:1px solid #DDD6C8;border-radius:6px;padding:6px 8px;font-size:13px;max-width:min(320px,100%);min-width:0"><option value="">No source: my own thinking</option><sc-for list="{{ sourceOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select><input value="{{ N.page }}" onChange="{{ N.onPage }}" placeholder="p." style="width:56px;background:rgba(255,255,255,.7);border:1px solid #DDD6C8;border-radius:6px;padding:6px 8px;font-size:13px"></div>
+              </sc-if>
+              <sc-if value="{{ N.reading }}" hint-placeholder-val="{{ true }}">
+                <h1 onClick="{{ N.startEdit }}" style="margin:0;font:500 {{ L.titleSize }}/1.15 'Newsreader';letter-spacing:-.01em;text-wrap:pretty;cursor:text;overflow-wrap:anywhere">{{ N.titleShown }}</h1>
+                <div onClick="{{ N.startEdit }}" style="display:flex;flex-direction:column;gap:14px;cursor:text">
+                  <sc-for list="{{ N.paras }}" as="p" hint-placeholder-count="2">
+                    <p style="margin:0;font:400 {{ L.bodySize }}/1.62 'Newsreader';text-wrap:pretty;overflow-wrap:anywhere"><sc-for list="{{ p.segs }}" as="sg" hint-placeholder-count="1"><sc-if value="{{ sg.isLink }}"><a onClick="{{ sg.go }}" title="{{ sg.tip }}" style="font-family:'JetBrains Mono';font-size:.78em;font-weight:600;background:rgba(178,58,34,.07);padding:1px 5px;border-radius:4px">→ {{ sg.id }}</a></sc-if><sc-if value="{{ sg.isBroken }}"><span title="{{ sg.tip }}" style="font-family:'JetBrains Mono';font-size:.78em;color:#8F897E;text-decoration:line-through;background:rgba(31,29,26,.05);padding:1px 5px;border-radius:4px">→ {{ sg.id }}</span></sc-if><sc-if value="{{ sg.isText }}"><span>{{ sg.text }}</span></sc-if></sc-for></p>
+                  </sc-for>
+                  <sc-if value="{{ N.noBody }}"><p style="margin:0;font:italic 400 17px/1.5 'Newsreader';color:#8F897E">No explanation yet. Click to write one.</p></sc-if>
+                </div>
+                <sc-if value="{{ N.hasSource }}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:#5E5A52;padding-top:2px"><span style="font:500 11px 'JetBrains Mono';background:#DCE4EC;color:#2F4A63;padding:2px 6px;border-radius:4px">SRC</span><span>{{ N.srcAuthor }}, <i>{{ N.srcTitle }}</i> ({{ N.srcYear }}){{ N.srcPage }}</span></div></sc-if>
+              </sc-if>
+
+              <sc-if value="{{ N.showChecks }}" hint-placeholder-val="{{ true }}">
+                <div style="margin-top:14px;border-radius:14px;background:rgba(244,238,226,.72);border:1px solid rgba(225,217,201,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.7);padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font:600 13px 'Hanken Grotesk'">{{ N.checkTitle }}</span><span style="font:500 12px 'JetBrains Mono';color:#5E5A52">{{ N.doneText }}</span></div>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 24px;font-size:13.5px">
+                    <sc-for list="{{ N.checks }}" as="ck" hint-placeholder-count="5">
+                      <div onClick="{{ ck.onClick }}" style="display:flex;gap:10px;align-items:flex-start;cursor:{{ ck.cursor }}">
+                        <span style="flex:none;width:17px;height:17px;margin-top:1px;border-radius:5px;box-sizing:border-box;display:grid;place-items:center;font-size:11px;background:{{ ck.boxBg }};color:#F3EFE6;border:1.5px solid {{ ck.boxBorder }};transition:background .15s">{{ ck.mark }}</span>
+                        <span style="display:flex;flex-direction:column;gap:2px"><span>{{ ck.label }}</span><sc-if value="{{ ck.hasSub }}"><span style="font-size:12px;color:{{ ck.subColor }}">{{ ck.sub }}<sc-if value="{{ ck.hasAction }}"> · <a onClick="{{ ck.onAction }}" style="font-weight:600">{{ ck.actionLabel }}</a></sc-if></span></sc-if></span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ N.showPrompt }}" hint-placeholder-val="{{ true }}">
+                    <div style="border-top:1px solid rgba(31,29,26,.08);padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                      <span style="font:italic 400 16px/1.4 'Newsreader';color:#4A463F;flex:1;min-width:200px">{{ N.prompt2 }}</span>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap"><button onClick="{{ N.nextPrompt }}" style="background:transparent;border:1px solid rgba(31,29,26,.18);border-radius:8px;padding:7px 10px;min-height:34px;font:500 12.5px 'Hanken Grotesk';color:#5E5A52;cursor:pointer">Another question</button><button onClick="{{ N.answer }}" style="background:#1F1D1A;color:#F3EFE6;border:0;border-radius:8px;padding:7px 12px;min-height:34px;font:600 12.5px 'Hanken Grotesk';cursor:pointer">Answer as <span style="font-family:'JetBrains Mono'">{{ N.continueId }}</span></button></div>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+            </article>
+          </main>
+
+          <sc-if value="{{ N.notFocus }}" hint-placeholder-val="{{ true }}">
+          <aside style="min-height:0;overflow:{{ L.panelOverflow }};padding:20px 18px;display:flex;flex-direction:column;gap:22px;font-size:13px;box-sizing:border-box;background:rgba(247,243,235,.55);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);border:1px solid rgba(255,255,255,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 12px 32px rgba(60,45,20,.07);border-radius:18px">
+            <section style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">In the sequence</span><a onClick="{{ N.inGraph }}" style="font-size:12px">See in graph</a></div>
+              <sc-for list="{{ N.seq }}" as="q" hint-placeholder-count="2">
+                <div onClick="{{ q.go }}" style="display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:baseline;padding:4px 6px;margin:0 -6px;border-radius:6px;cursor:pointer" style-hover="background:rgba(255,255,255,.55)"><span style="font:500 11.5px 'JetBrains Mono';color:#6B665D">{{ q.arrow }} {{ q.id }}</span><span>{{ q.title }}</span></div>
+              </sc-for>
+              <button onClick="{{ N.continueNote }}" style="align-self:flex-start;margin-top:4px;background:rgba(255,255,255,.4);border:1px dashed #B23A22;color:#B23A22;border-radius:8px;padding:7px 11px;min-height:34px;font:500 12.5px 'Hanken Grotesk';cursor:pointer" style-hover="background:rgba(178,58,34,.06)">+ Continue the thought as <span style="font-family:'JetBrains Mono'">{{ N.continueId }}</span></button>
+            </section>
+            <section style="display:flex;flex-direction:column;gap:10px">
+              <div style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Links out · {{ N.linkCount }}</div>
+              <sc-for list="{{ N.links }}" as="l" hint-placeholder-count="2">
+                <div style="background:rgba(255,255,255,.58);border:1px solid {{ l.border }};border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px">
+                  <div style="display:flex;gap:8px;align-items:baseline"><a onClick="{{ l.go }}" style="font:600 11.5px 'JetBrains Mono';flex:none;color:{{ l.idColor }}">{{ l.id }}</a><a onClick="{{ l.go }}" style="font-weight:600;color:#1F1D1A;flex:1;text-decoration:{{ l.titleDeco }}">{{ l.title }}</a><button onClick="{{ l.remove }}" title="Remove link" aria-label="Remove link" style="background:transparent;border:0;color:#8F897E;cursor:pointer;padding:0 2px;font-size:15px">×</button></div>
+                  <sc-if value="{{ l.live }}"><textarea value="{{ l.reason }}" onChange="{{ l.setReason }}" placeholder="Why is this link interesting?" rows="1" style="field-sizing:content;resize:none;border:0;outline:0;background:transparent;padding:0;font:italic 400 14px/1.35 'Newsreader';color:#4A463F"></textarea></sc-if>
+                  <sc-if value="{{ l.gone }}"><span style="font-size:12px;color:#6B665D">The note this pointed to was deleted.</span></sc-if>
+                </div>
+              </sc-for>
+              <select value="" onChange="{{ N.addLink }}" style="background:rgba(255,255,255,.45);border:1px dashed rgba(31,29,26,.25);border-radius:8px;padding:8px 9px;font-size:12.5px;color:#5E5A52;cursor:pointer;min-width:0"><option value="">+ Link to another note…</option><sc-for list="{{ N.linkOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+            </section>
+            <section style="display:flex;flex-direction:column;gap:8px">
+              <div style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Backlinks · {{ N.backCount }}</div>
+              <sc-for list="{{ N.backs }}" as="b" hint-placeholder-count="1">
+                <div onClick="{{ b.go }}" style="display:flex;flex-direction:column;gap:2px;padding:4px 6px;margin:0 -6px;border-radius:6px;cursor:pointer" style-hover="background:rgba(255,255,255,.55)"><div style="display:flex;gap:8px"><span style="font:500 11.5px 'JetBrains Mono';color:#6B665D">{{ b.id }}</span><span>{{ b.title }}</span></div><sc-if value="{{ b.hasReason }}"><span style="font:italic 400 13px/1.35 'Newsreader';color:#5E5A52;padding-left:2px">{{ b.reason }}</span></sc-if></div>
+              </sc-for>
+              <sc-if value="{{ N.noBacks }}"><span style="color:#6B665D">Nothing points here yet.</span></sc-if>
+            </section>
+            <section style="display:flex;flex-direction:column;gap:8px">
+              <div style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Index entries</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <sc-for list="{{ N.entries }}" as="e" hint-placeholder-count="2"><span onClick="{{ e.go }}" style="border:1px solid rgba(31,29,26,.14);background:rgba(255,255,255,.45);border-radius:14px;padding:3px 10px;cursor:pointer">{{ e.term }}</span></sc-for>
+                <sc-if value="{{ N.noIndex }}"><a onClick="{{ N.goIndex }}" style="font-size:12.5px">Create your first index entry →</a></sc-if>
+                <select value="" onChange="{{ N.addEntry }}" style="background:transparent;border:1px dashed rgba(31,29,26,.25);border-radius:14px;padding:3px 8px;font-size:12px;color:#5E5A52;cursor:pointer"><option value="">+ Add</option><sc-for list="{{ N.entryOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.term }}">{{ o.term }}</option></sc-for></select>
+              </div>
+            </section>
+            <section style="display:flex;flex-direction:column;gap:8px">
+              <div style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Used in</div>
+              <sc-for list="{{ N.used }}" as="u" hint-placeholder-count="1"><div onClick="{{ u.go }}" style="cursor:pointer">{{ u.kind }}: <i style="font-family:'Newsreader';font-size:14px">{{ u.title }}</i></div></sc-for>
+              <select value="" onChange="{{ N.addProj }}" style="align-self:flex-start;background:transparent;border:1px dashed rgba(31,29,26,.25);border-radius:8px;padding:5px 8px;font-size:12px;color:#5E5A52;cursor:pointer;max-width:100%"><option value="">+ Add to a project…</option><sc-for list="{{ N.projOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.id }}">{{ o.title }}</option></sc-for></select>
+            </section>
+            <section style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid rgba(31,29,26,.08);padding-top:14px;margin-top:auto">
+              <button onClick="{{ N.split }}" style="background:transparent;border:1px solid rgba(31,29,26,.16);border-radius:8px;padding:6px 10px;font:500 12px 'Hanken Grotesk';color:#4A463F;cursor:pointer">Split note</button>
+              <button onClick="{{ N.del }}" style="background:transparent;border:1px solid rgba(178,58,34,.3);border-radius:8px;padding:6px 10px;font:500 12px 'Hanken Grotesk';color:#B23A22;cursor:pointer">Delete</button>
+            </section>
+          </aside>
+          </sc-if>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <!-- INBOX -->
+    <sc-if value="{{ is.inbox }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;min-height:0;display:grid;grid-template-columns:{{ L.twoCols }};gap:14px;overflow:{{ L.scrollOuter }};align-content:start;grid-auto-rows:{{ L.rows }}">
+        <aside style="display:{{ P.listDisplay }};min-height:0;overflow:{{ L.panelOverflow }};padding:20px 16px;flex-direction:column;gap:10px;box-sizing:border-box;background:rgba(247,243,235,.55);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);border:1px solid rgba(255,255,255,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 12px 32px rgba(60,45,20,.07);border-radius:18px">
+          <div style="display:flex;flex-direction:column;gap:4px;padding:0 4px 8px"><span style="font:600 15px 'Hanken Grotesk'">Inbox</span><span style="font-size:12.5px;line-height:1.45;color:#5E5A52">Fleeting notes are reminders, not knowledge. Process each within a day or two, or let it go.</span></div>
+          <sc-for list="{{ fleet }}" as="f" hint-placeholder-count="5">
+            <div onClick="{{ f.pick }}" style="background:{{ f.bg }};border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;cursor:pointer;box-shadow:{{ f.ring }};transition:box-shadow .2s ease,background-color .2s ease,transform .2s ease;animation:rise .4s cubic-bezier(.2,.75,.2,1) both;animation-delay:{{ f.delay }}" style-hover="transform:translateY(-1px)"><div style="font:400 15px/1.35 'Newsreader';overflow-wrap:anywhere">{{ f.text }}</div><div style="display:flex;justify-content:space-between;gap:8px;font:500 11px 'JetBrains Mono';color:#5E5A52"><span>{{ f.origin }}</span><span style="color:{{ f.agoColor }}">{{ f.agoText }}</span></div></div>
+          </sc-for>
+          <sc-if value="{{ inboxEmpty }}"><div style="display:flex;flex-direction:column;gap:6px;padding:8px 4px"><span style="font:italic 400 17px/1.4 'Newsreader';color:#4A463F">Inbox zero.</span><span style="font-size:12.5px;color:#5E5A52">Go read something. Press N when a thought arrives.</span></div></sc-if>
+        </aside>
+        <main style="min-height:0;overflow:{{ L.panelOverflow }};background:rgba(253,251,247,.84);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 44px rgba(60,45,20,.09);border-radius:20px">
+          <sc-if value="{{ P.none }}" hint-placeholder-val="{{ false }}"><div style="min-height:280px;display:grid;place-items:center;padding:40px;text-align:center;font:italic 400 18px/1.5 'Newsreader';color:#5E5A52">Pick a slip to process it.</div></sc-if>
+          <sc-if value="{{ P.active }}" hint-placeholder-val="{{ true }}">
+            <div style="padding:{{ L.pagePad }};max-width:760px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;gap:26px;animation:rise .3s ease both">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:10px"><sc-if value="{{ P.mobileBack }}"><button onClick="{{ P.back }}" style="min-height:40px;background:transparent;border:0;font:600 13px 'Hanken Grotesk';color:#5E5A52;cursor:pointer;padding:0 4px">‹ Inbox</button></sc-if><span style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Processing {{ P.pos }} of {{ P.total }}</span></div><button onClick="{{ P.discard }}" style="background:transparent;border:1px solid rgba(31,29,26,.16);border-radius:8px;padding:7px 11px;min-height:34px;font:500 12.5px 'Hanken Grotesk';color:#5E5A52;cursor:pointer">Discard: not useful</button></div>
+              <div style="background:#F2E3A6;border-radius:6px;padding:14px 16px;font:400 17px/1.4 'Newsreader';box-shadow:0 6px 18px rgba(120,90,20,.10);overflow-wrap:anywhere">{{ P.slip }}</div>
+              <div style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px">
+                <div style="width:26px;height:26px;border-radius:50%;background:{{ P.s1bg }};color:{{ P.s1fg }};border:1.5px solid #1F1D1A;box-sizing:border-box;display:grid;place-items:center;font:600 12px 'JetBrains Mono';transition:background .2s">1</div>
+                <div style="display:flex;flex-direction:column;gap:10px;min-width:0"><div style="font:500 22px/1.25 'Newsreader'">What's the idea, in your own words?</div><div style="font-size:13px;color:#5E5A52">Write it for someone who hasn't read the source. One idea per note.</div>
+                  <input value="{{ P.title }}" onChange="{{ P.onTitle }}" placeholder="State it as a claim" style="background:#fff;border:1px solid #DDD6C8;border-radius:10px;padding:11px 14px;font:500 18px 'Newsreader';outline:0;min-width:0">
+                  <textarea value="{{ P.body }}" onChange="{{ P.onBody }}" placeholder="Explain it. Why is it true? What does it change about what you already know?" style="field-sizing:content;min-height:110px;resize:none;background:#fff;border:1px solid #DDD6C8;border-radius:10px;padding:12px 14px;font:400 17px/1.55 'Newsreader';outline:0"></textarea>
+                  <sc-if value="{{ P.copied }}"><div style="font-size:12.5px;color:#B23A22">This repeats the slip word for word. Say it differently; that's where the understanding happens.</div></sc-if>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px">
+                <div style="width:26px;height:26px;border-radius:50%;background:{{ P.s2bg }};color:{{ P.s2fg }};border:1.5px solid #1F1D1A;box-sizing:border-box;display:grid;place-items:center;font:600 12px 'JetBrains Mono';transition:background .2s">2</div>
+                <div style="display:flex;flex-direction:column;gap:10px;min-width:0"><div style="font:500 22px/1.25 'Newsreader'">Which note does this follow?</div><div style="font-size:13px;color:#5E5A52">File it behind the note it builds on. It takes the next ID in that sequence, permanently.</div>
+                  <input value="{{ P.q }}" onChange="{{ P.onQ }}" placeholder="Search by ID or words…" style="background:rgba(255,255,255,.7);border:1px solid #DDD6C8;border-radius:8px;padding:9px 12px;font-size:14px;outline:0;min-width:0">
+                  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">
+                    <sc-for list="{{ P.cands }}" as="c" hint-placeholder-count="6">
+                      <div onClick="{{ c.pick }}" style="border:{{ c.border }};background:{{ c.bg }};border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;cursor:pointer"><span style="font:600 11.5px 'JetBrains Mono';color:#6B665D">after {{ c.id }}</span><span style="font-size:13.5px;line-height:1.3">{{ c.title }}</span><span style="font:600 12px 'JetBrains Mono';color:{{ c.becColor }}">becomes {{ c.becomes }}</span></div>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+              <sc-if value="{{ P.needLinks }}" hint-placeholder-val="{{ true }}">
+              <div style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px">
+                <div style="width:26px;height:26px;border-radius:50%;background:{{ P.s3bg }};color:{{ P.s3fg }};border:1.5px solid #1F1D1A;box-sizing:border-box;display:grid;place-items:center;font:600 12px 'JetBrains Mono';transition:background .2s">3</div>
+                <div style="display:flex;flex-direction:column;gap:10px;min-width:0"><div style="font:500 22px/1.25 'Newsreader'">What else does it connect to, and why?</div><div style="font-size:13px;color:#5E5A52">At least one link. A sentence on why it's interesting turns a link into a thought.</div>
+                  <sc-for list="{{ P.links }}" as="l" hint-placeholder-count="1">
+                    <div style="background:#fff;border:1px solid {{ l.border }};border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;gap:8px;align-items:baseline"><span style="font:600 11.5px 'JetBrains Mono';color:#B23A22">{{ l.id }}</span><span style="font-weight:600;font-size:13.5px;flex:1">{{ l.title }}</span><button onClick="{{ l.remove }}" aria-label="Remove link" style="background:transparent;border:0;color:#8F897E;cursor:pointer;font-size:15px">×</button></div><textarea value="{{ l.reason }}" onChange="{{ l.setReason }}" placeholder="Why is this link interesting?" rows="1" style="field-sizing:content;resize:none;border:0;outline:0;background:transparent;padding:0;font:italic 400 14.5px/1.35 'Newsreader'"></textarea></div>
+                  </sc-for>
+                  <select value="" onChange="{{ P.addLink }}" style="align-self:flex-start;max-width:100%;background:rgba(255,255,255,.6);border:1px dashed rgba(31,29,26,.25);border-radius:8px;padding:9px 10px;font-size:13px;color:#5E5A52;cursor:pointer"><option value="">+ Link to a note…</option><sc-for list="{{ P.linkOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+                </div>
+              </div>
+              </sc-if>
+              <sc-if value="{{ P.firstNote }}"><div style="font-size:13px;color:#5E5A52;padding-left:42px">This will be your first permanent note, so there's nothing to link to yet. That's fine.</div></sc-if>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid rgba(31,29,26,.08);padding-top:18px">
+                <span style="font-size:13px;color:{{ P.hintColor }}">{{ P.hint }}</span>
+                <button onClick="{{ P.file }}" disabled="{{ P.disabled }}" style="background:#1F1D1A;color:#F3EFE6;border:0;border-radius:10px;padding:11px 18px;min-height:44px;font:600 14px 'Hanken Grotesk';cursor:pointer;opacity:{{ P.btnOpacity }};transition:opacity .2s">File as <span style="font-family:'JetBrains Mono'">{{ P.newId }}</span></button>
+              </div>
+            </div>
+          </sc-if>
+        </main>
+      </div>
+    </sc-if>
+    <!-- CAPTURE (mobile home) -->
+    <sc-if value="{{ is.capture }}" hint-placeholder-val="{{ false }}">
+      <main style="flex:1;min-height:0;overflow:auto;background:rgba(253,251,247,.8);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 44px rgba(60,45,20,.09);border-radius:20px">
+        <div style="padding:26px 18px 24px;max-width:560px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;gap:18px;animation:rise .3s ease both">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">{{ C.greeting }}</span><span style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#5E5A52"><span style="width:6px;height:6px;border-radius:50%;background:{{ me.syncColor }}"></span>{{ me.syncText }}</span></div>
+          <h1 style="margin:0;font:500 28px/1.15 'Newsreader'">What just occurred to you?</h1>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <textarea value="{{ C.text }}" onChange="{{ C.onText }}" placeholder="Don't polish it. Just catch it." style="field-sizing:content;min-height:150px;resize:none;background:#F2E3A6;border:0;border-radius:8px;padding:16px;font:400 19px/1.45 'Newsreader';outline:0;box-shadow:0 8px 22px rgba(120,90,20,.12)"></textarea>
+            <div style="display:flex;gap:10px">
+              <button onClick="{{ C.toggleMic }}" disabled="{{ C.noMic }}" style="flex:1;min-height:52px;border-radius:12px;border:1px solid rgba(31,29,26,.14);background:{{ C.micBg }};color:{{ C.micColor }};font:600 14px 'Hanken Grotesk';cursor:pointer;animation:{{ C.micAnim }}">● {{ C.micLabel }}</button>
+              <button onClick="{{ C.save }}" disabled="{{ C.canSaveNot }}" style="flex:1.3;min-height:52px;border-radius:12px;border:0;background:#1F1D1A;color:#F3EFE6;font:600 15px 'Hanken Grotesk';cursor:pointer;opacity:{{ C.saveOpacity }}">Save to inbox</button>
+            </div>
+            <sc-if value="{{ C.noMic }}"><span style="font-size:12px;color:#6B665D">Voice capture isn't available in this browser.</span></sc-if>
+          </div>
+          <div onClick="{{ C.process }}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;min-height:52px;box-sizing:border-box;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.8);cursor:pointer"><span style="display:flex;align-items:center;gap:10px"><span style="font:600 12px 'JetBrains Mono';background:#F2E3A6;padding:2px 7px;border-radius:4px">{{ C.inboxCount }}</span><span style="font-weight:600;font-size:14px">{{ C.inboxText }}</span></span><span style="font-size:13px;color:#B23A22;font-weight:600">Process ›</span></div>
+          <sc-if value="{{ C.hasRecent }}">
+            <div style="display:flex;flex-direction:column;gap:8px"><span style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Recent slips</span>
+              <sc-for list="{{ C.recent }}" as="r" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:8px;background:rgba(247,237,196,.7)"><span style="font:400 15px/1.35 'Newsreader';overflow-wrap:anywhere">{{ r.text }}</span><span style="flex:none;font:500 11px 'JetBrains Mono';color:#5E5A52">{{ r.when }}</span></div></sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ C.hasLast }}"><div onClick="{{ C.openLast }}" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;border:1px solid rgba(31,29,26,.1);cursor:pointer"><span style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Jump back in</span><span style="display:flex;gap:10px;align-items:baseline"><span style="font:600 12px 'JetBrains Mono';color:#B23A22">{{ C.lastId }}</span><span style="font:500 16px/1.3 'Newsreader'">{{ C.lastTitle }}</span></span></div></sc-if>
+        </div>
+      </main>
+    </sc-if>
+
+    <!-- REVIEW -->
+    <sc-if value="{{ is.review }}" hint-placeholder-val="{{ false }}">
+      <main style="flex:1;min-height:0;overflow:auto;background:rgba(253,251,247,.84);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 44px rgba(60,45,20,.09);border-radius:20px">
+        <div style="padding:{{ L.pagePad }};max-width:800px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;gap:30px;animation:rise .3s ease both">
+          <div style="display:flex;flex-direction:column;gap:6px"><span style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">{{ R.summary }}</span><h1 style="margin:0;font:500 {{ L.h1Size }}/1.15 'Newsreader'">Review</h1><p style="margin:0;font-size:13.5px;line-height:1.5;color:#5E5A52;max-width:560px">A note's value is in its connections. Tend the box a little each day: give links their reasons, connect islands, make sure everything can be found.</p></div>
+          <sc-if value="{{ R.noNotes }}"><div style="font:italic 400 18px/1.5 'Newsreader';color:#5E5A52">Nothing to review until you've filed a few notes. <a onClick="{{ R.goInbox }}" style="font-style:normal;font-family:'Hanken Grotesk';font-size:14px;font-weight:600">Process your inbox →</a></div></sc-if>
+          <sc-if value="{{ R.clean }}"><div style="padding:18px 20px;border-radius:14px;background:rgba(94,140,106,.08);border:1px solid rgba(94,140,106,.25);font:italic 400 17px/1.45 'Newsreader';color:#2C2A26">The box is in good shape. Every link has a reason and every note can be found.</div></sc-if>
+
+          <sc-if value="{{ R.hasReasons }}">
+            <section style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(31,29,26,.08);padding-bottom:8px"><span style="font:500 19px 'Newsreader'">Links without a reason</span><span style="font:500 12px 'JetBrains Mono';color:#B23A22">{{ R.reasonCount }}</span></div>
+              <sc-for list="{{ R.reasons }}" as="x" hint-placeholder-count="2">
+                <div style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.8)">
+                  <div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13px"><a onClick="{{ x.go }}" style="font:600 11.5px 'JetBrains Mono'">{{ x.from }}</a><span style="color:#2C2A26">{{ x.fromTitle }}</span><span style="color:#8F897E">→</span><span style="font:600 11.5px 'JetBrains Mono';color:#6B665D">{{ x.to }}</span><span style="color:#2C2A26">{{ x.toTitle }}</span><span style="margin-left:auto;color:#5E8C6A;font-weight:700">{{ x.mark }}</span></div>
+                  <textarea value="{{ x.val }}" onChange="{{ x.onChange }}" placeholder="Why is this connection interesting?" rows="1" style="field-sizing:content;resize:none;background:rgba(246,241,230,.6);border:1px solid rgba(225,217,201,.8);border-radius:8px;padding:8px 10px;font:italic 400 15px/1.4 'Newsreader';outline:0"></textarea>
+                </div>
+              </sc-for>
+              <span style="font-size:12.5px;color:#6B665D">{{ R.reasonsMore }}</span>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{ R.hasIslands }}">
+            <section style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(31,29,26,.08);padding-bottom:8px"><span style="font:500 19px 'Newsreader'">Islands: no links in or out</span><span style="font:500 12px 'JetBrains Mono';color:#B23A22">{{ R.islandCount }}</span></div>
+              <sc-for list="{{ R.islands }}" as="x" hint-placeholder-count="2">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0"><a onClick="{{ x.go }}" style="display:flex;gap:10px;color:#1F1D1A;font-size:14px;min-width:0;flex:1"><span style="font:600 11.5px 'JetBrains Mono';color:#B23A22;min-width:34px">{{ x.id }}</span><span>{{ x.title }}</span></a><select value="" onChange="{{ x.add }}" style="max-width:240px;background:rgba(255,255,255,.6);border:1px dashed rgba(31,29,26,.25);border-radius:8px;padding:6px 8px;font-size:12.5px;color:#5E5A52;cursor:pointer"><option value="">+ Link to…</option><sc-for list="{{ x.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select></div>
+              </sc-for>
+              <span style="font-size:12.5px;color:#6B665D">{{ R.islandsMore }}</span>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{ R.hasUnreachable }}">
+            <section style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(31,29,26,.08);padding-bottom:8px"><span style="font:500 19px 'Newsreader'">Not reachable from the index</span><span style="font:500 12px 'JetBrains Mono';color:#B23A22">{{ R.unreachCount }}</span></div>
+              <sc-if value="{{ R.noIndex }}"><div style="font-size:13px;color:#5E5A52">You have no index entries yet. <a onClick="{{ R.goIndex }}" style="font-weight:600">Create one →</a></div></sc-if>
+              <sc-for list="{{ R.unreachable }}" as="x" hint-placeholder-count="2">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0"><a onClick="{{ x.go }}" style="display:flex;gap:10px;color:#1F1D1A;font-size:14px;min-width:0;flex:1"><span style="font:600 11.5px 'JetBrains Mono';color:#B23A22;min-width:34px">{{ x.id }}</span><span>{{ x.title }}</span></a><select value="" onChange="{{ x.add }}" style="max-width:240px;background:rgba(255,255,255,.6);border:1px dashed rgba(31,29,26,.25);border-radius:8px;padding:6px 8px;font-size:12.5px;color:#5E5A52;cursor:pointer"><option value="">+ Add to entry…</option><sc-for list="{{ x.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.term }}">{{ o.term }}</option></sc-for></select></div>
+              </sc-for>
+              <span style="font-size:12.5px;color:#6B665D">{{ R.unreachMore }}</span>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{ R.hasUnchecked }}">
+            <section style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(31,29,26,.08);padding-bottom:8px"><span style="font:500 19px 'Newsreader'">Not yet confirmed</span><span style="font:500 12px 'JetBrains Mono';color:#B23A22">{{ R.uncheckedCount }}</span></div>
+              <sc-for list="{{ R.unchecked }}" as="x" hint-placeholder-count="2">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0"><a onClick="{{ x.go }}" style="display:flex;gap:10px;color:#1F1D1A;font-size:14px;min-width:0;flex:1"><span style="font:600 11.5px 'JetBrains Mono';color:#B23A22;min-width:34px">{{ x.id }}</span><span>{{ x.title }}</span></a><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-if value="{{ x.needOwn }}"><button onClick="{{ x.markOwn }}" style="background:transparent;border:1px solid rgba(31,29,26,.16);border-radius:8px;padding:6px 10px;font:500 12px 'Hanken Grotesk';color:#4A463F;cursor:pointer">It's in my words</button></sc-if><sc-if value="{{ x.needOne }}"><button onClick="{{ x.markOne }}" style="background:transparent;border:1px solid rgba(31,29,26,.16);border-radius:8px;padding:6px 10px;font:500 12px 'Hanken Grotesk';color:#4A463F;cursor:pointer">It's one idea</button><button onClick="{{ x.split }}" style="background:transparent;border:1px solid rgba(178,58,34,.3);border-radius:8px;padding:6px 10px;font:500 12px 'Hanken Grotesk';color:#B23A22;cursor:pointer">Split it</button></sc-if></div></div>
+              </sc-for>
+              <span style="font-size:12.5px;color:#6B665D">{{ R.uncheckedMore }}</span>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{ R.hasResurface }}">
+            <section style="display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:16px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8)">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><span style="font:500 19px 'Newsreader'">Haven't seen these in a while</span><button onClick="{{ R.random }}" style="background:#1F1D1A;color:#F3EFE6;border:0;border-radius:8px;padding:7px 12px;font:600 12.5px 'Hanken Grotesk';cursor:pointer">Random note ↻</button></div>
+              <span style="font-size:13px;color:#5E5A52">Re-reading old notes next to new ones is where surprise connections come from.</span>
+              <sc-for list="{{ R.resurface }}" as="x" hint-placeholder-count="3">
+                <a onClick="{{ x.go }}" style="display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:baseline;color:#1F1D1A;padding:6px 0"><span style="font:600 11.5px 'JetBrains Mono';color:#B23A22">{{ x.id }}</span><span style="font:500 16px/1.3 'Newsreader'">{{ x.title }}</span><span style="font-size:12px;color:#6B665D;white-space:nowrap">{{ x.when }}</span></a>
+              </sc-for>
+            </section>
+          </sc-if>
+        </div>
+      </main>
+    </sc-if>
+
+    <!-- GRAPH -->
+    <sc-if value="{{ is.graph }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ G.none }}"><main style="flex:1;display:grid;place-items:center;padding:40px;text-align:center;background:rgba(253,251,247,.84);border-radius:20px;border:1px solid rgba(255,255,255,.78);font:italic 400 18px/1.5 'Newsreader';color:#5E5A52">Nothing to map yet. The graph grows as you file and link notes.</main></sc-if>
+      <sc-if value="{{ G.has }}" hint-placeholder-val="{{ true }}">
+        <div style="flex:1;min-height:0;display:grid;grid-template-columns:{{ L.graphCols }};gap:14px;overflow:{{ L.scrollOuter }};align-content:start;grid-auto-rows:{{ L.rows }}">
+          <main style="min-height:{{ L.graphMinH }};display:flex;flex-direction:column;background:rgba(253,251,247,.7);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 44px rgba(60,45,20,.09);border-radius:20px;overflow:hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid rgba(31,29,26,.07)">
+              <div style="display:flex;gap:2px;padding:3px;border-radius:10px;background:rgba(31,29,26,.05)"><sc-for list="{{ G.modes }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.pick }}" style="border:0;border-radius:8px;padding:6px 11px;min-height:32px;font:600 12.5px 'Hanken Grotesk';background:{{ m.bg }};color:{{ m.color }};cursor:pointer">{{ m.label }}</button></sc-for></div>
+              <sc-if value="{{ G.showDepth }}"><div style="display:flex;gap:2px;padding:3px;border-radius:10px;background:rgba(31,29,26,.05)"><sc-for list="{{ G.depths }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.pick }}" style="border:0;border-radius:8px;padding:6px 10px;min-height:32px;font:600 12px 'Hanken Grotesk';background:{{ m.bg }};color:{{ m.color }};cursor:pointer">{{ m.label }}</button></sc-for></div></sc-if>
+            </div>
+            <div onClick="{{ G.clear }}" style="position:relative;flex:{{ L.graphFlex }};min-height:{{ L.graphMinH }};margin:8px;background-image:radial-gradient(rgba(31,29,26,.10) 1px,transparent 1px);background-size:22px 22px;border-radius:14px">
+              <div style="position:absolute;inset:6% 7% 10%">
+                {{ G.edgesEl }}
+                <div style="position:absolute;inset:0;z-index:1;pointer-events:none">
+                  <sc-for list="{{ G.nodes }}" as="n" hint-placeholder-count="6">
+                    <sc-if value="{{ n.hasLabel }}"><span style="position:absolute;left:{{ n.left }};top:{{ n.top }};transform:{{ n.labelTf }};z-index:{{ n.labelZ }};width:max-content;max-width:{{ n.labelMax }};text-align:{{ n.labelAlign }};font:500 12px/1.25 'Newsreader';color:#2C2A26;background:{{ n.labelBg }};padding:2px 6px;border-radius:5px;box-shadow:0 1px 3px rgba(60,45,20,.08);transition:left .4s ease,top .4s ease">{{ n.label }}</span></sc-if>
+                  </sc-for>
+                </div>
+                <div style="position:absolute;inset:0;z-index:2;pointer-events:none">
+                  <sc-for list="{{ G.nodes }}" as="n" hint-placeholder-count="6">
+                    <div onClick="{{ n.pick }}" onDoubleClick="{{ n.open }}" title="{{ n.fullTitle }}" style="position:absolute;left:{{ n.left }};top:{{ n.top }};transform:{{ n.tf }};z-index:{{ n.z }};display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;pointer-events:auto;transition:left .4s ease,top .4s ease">
+                      <span style="width:{{ n.size }};height:{{ n.size }};border-radius:50%;background:{{ n.bg }};border:1.5px {{ n.bstyle }} {{ n.border }};box-sizing:border-box;box-shadow:0 0 0 3px rgba(253,251,247,.9),0 2px 6px rgba(60,45,20,.15)"></span>
+                      <span style="font:600 10.5px 'JetBrains Mono';color:{{ n.idColor }};background:rgba(253,251,247,.9);padding:0 4px;border-radius:3px">{{ n.id }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <sc-if value="{{ G.lonely }}"><div style="position:absolute;left:50%;bottom:18%;transform:translateX(-50%);font:italic 400 15px/1.4 'Newsreader';color:#5E5A52;text-align:center;max-width:280px">No connections yet. Link it to something, or continue the thought.</div></sc-if>
+            </div>
+          </main>
+          <aside style="min-height:0;overflow:{{ L.panelOverflow }};padding:20px 18px;display:flex;flex-direction:column;gap:20px;font-size:13px;box-sizing:border-box;background:rgba(247,243,235,.55);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);border:1px solid rgba(255,255,255,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 12px 32px rgba(60,45,20,.07);border-radius:18px">
+            <section style="display:flex;flex-direction:column;gap:8px">
+              <span style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Selected</span>
+              <div style="display:flex;gap:8px;align-items:baseline"><span style="font:600 12px 'JetBrains Mono';color:#B23A22">{{ G.selId }}</span><span style="font:500 17px/1.25 'Newsreader'">{{ G.selTitle }}</span></div>
+              <p style="margin:0;font:400 14px/1.5 'Newsreader';color:#4A463F">{{ G.selExcerpt }}</p>
+              <span style="font-size:12px;color:#6B665D">{{ G.selStats }}</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button onClick="{{ G.open }}" style="background:#1F1D1A;color:#F3EFE6;border:0;border-radius:8px;padding:7px 12px;min-height:34px;font:600 12.5px 'Hanken Grotesk';cursor:pointer">Open note</button><sc-if value="{{ G.canCenter }}"><button onClick="{{ G.recenter }}" style="background:transparent;border:1px solid rgba(31,29,26,.18);border-radius:8px;padding:7px 12px;min-height:34px;font:500 12.5px 'Hanken Grotesk';color:#4A463F;cursor:pointer">Center here</button></sc-if></div>
+              <span style="font-size:11.5px;color:#6B665D">Tip: double-click a node to open it.</span>
+            </section>
+            <section style="display:flex;flex-direction:column;gap:8px">
+              <span style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Legend</span>
+              <span style="display:flex;gap:10px;align-items:center"><span style="width:26px;height:1.5px;background:rgba(31,29,26,.5)"></span>Sequence (Folgezettel)</span>
+              <span style="display:flex;gap:10px;align-items:center"><span style="width:26px;border-top:1.5px dashed #B23A22"></span>Link with a reason</span>
+              <span style="display:flex;gap:10px;align-items:center"><span style="width:26px;border-top:1.5px dotted rgba(178,58,34,.5)"></span>Link without a reason</span>
+              <span style="display:flex;gap:10px;align-items:center"><span style="width:10px;height:10px;border-radius:50%;border:1.5px dashed #8F897E;margin:0 8px"></span>Island</span>
+            </section>
+            <sc-if value="{{ G.hasIslands }}">
+              <section style="display:flex;flex-direction:column;gap:6px">
+                <span style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Islands · {{ G.islandCount }}</span>
+                <sc-for list="{{ G.islands }}" as="x" hint-placeholder-count="2"><div onClick="{{ x.pick }}" style="display:flex;gap:8px;padding:4px 6px;margin:0 -6px;border-radius:6px;cursor:pointer" style-hover="background:rgba(255,255,255,.55)"><span style="font:500 11.5px 'JetBrains Mono';color:#6B665D">{{ x.id }}</span><span>{{ x.title }}</span></div></sc-for>
+              </section>
+            </sc-if>
+          </aside>
+        </div>
+      </sc-if>
+    </sc-if>
+    <!-- LITERATURE -->
+    <sc-if value="{{ is.lit }}" hint-placeholder-val="{{ false }}">
+      <main ref="{{ LT.ref }}" style="flex:1;min-height:0;overflow:auto;background:rgba(253,251,247,.84);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 44px rgba(60,45,20,.09);border-radius:20px">
+        <div style="padding:{{ L.pagePad }};max-width:820px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;gap:28px;animation:rise .3s ease both">
+          <div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font:500 {{ L.h1Size }}/1.15 'Newsreader'">Literature notes</h1><p style="margin:0;font-size:13.5px;line-height:1.5;color:#5E5A52;max-width:560px">Short, selective, in your own words, with the page. They stay with their source. The thinking happens when you develop them into permanent notes.</p></div>
+          <sc-if value="{{ LT.noSources }}"><div style="padding:16px 18px;border-radius:14px;background:rgba(220,228,236,.4);border:1px solid rgba(47,74,99,.15);font-size:13.5px;color:#2F4A63">Literature notes belong to a source. <a onClick="{{ LT.goSources }}" style="font-weight:600">Add what you're reading first →</a></div></sc-if>
+          <sc-if value="{{ LT.hasSources }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:rgba(220,228,236,.32);border:1px solid rgba(47,74,99,.14)">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:600 13px 'Hanken Grotesk';color:#2F4A63">While reading</span><select value="{{ LT.src }}" onChange="{{ LT.onSrc }}" style="max-width:100%;min-width:0;background:#fff;border:1px solid #DDD6C8;border-radius:8px;padding:7px 9px;font-size:13px"><option value="">Choose a source…</option><sc-for list="{{ sourceOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select></div>
+              <textarea value="{{ LT.text }}" onChange="{{ LT.onText }}" placeholder="What does the author say, in your words? Two or three sentences." style="field-sizing:content;min-height:72px;resize:none;background:#fff;border:1px solid #DDD6C8;border-radius:10px;padding:10px 12px;font:400 16px/1.5 'Newsreader';outline:0"></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+                <div style="display:flex;gap:10px;align-items:center"><input value="{{ LT.page }}" onChange="{{ LT.onPage }}" placeholder="Page" style="width:72px;background:#fff;border:1px solid #DDD6C8;border-radius:8px;padding:7px 9px;font-size:13px;outline:0"><span style="font:500 11.5px 'JetBrains Mono';color:{{ LT.countColor }}">{{ LT.count }}</span></div>
+                <button onClick="{{ LT.save }}" disabled="{{ LT.disabled }}" style="background:#1F1D1A;color:#F3EFE6;border:0;border-radius:8px;padding:8px 14px;min-height:38px;font:600 13px 'Hanken Grotesk';cursor:pointer;opacity:{{ LT.opacity }}">Save literature note</button>
+              </div>
+              <sc-if value="{{ LT.hasWarn }}"><span style="font-size:12.5px;color:{{ LT.warnColor }}">{{ LT.warn }}</span></sc-if>
+            </div>
+          </sc-if>
+          <sc-for list="{{ litGroups }}" as="g" hint-placeholder-count="3">
+            <section style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid rgba(31,29,26,.08);padding-bottom:8px"><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:italic 500 19px/1.25 'Newsreader'">{{ g.title }}</span><span style="font-size:12.5px;color:#5E5A52">{{ g.author }} · {{ g.year }}</span></div><button onClick="{{ g.add }}" style="background:transparent;border:1px solid rgba(31,29,26,.16);border-radius:8px;padding:5px 10px;font:500 12px 'Hanken Grotesk';color:#5E5A52;cursor:pointer">+ Note</button></div>
+              <sc-for list="{{ g.notes }}" as="l" hint-placeholder-count="2">
+                <div style="display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:6px 0"><span style="font:500 11.5px 'JetBrains Mono';color:#2F4A63">{{ l.id }}</span><span style="font:400 16px/1.5 'Newsreader'">{{ l.text }} <span style="font:500 11px 'JetBrains Mono';color:#6B665D">{{ l.pageText }}</span></span><a onClick="{{ l.develop }}" style="font-size:12.5px;font-weight:600;white-space:nowrap">Develop →</a></div>
+              </sc-for>
+            </section>
+          </sc-for>
+          <sc-if value="{{ LT.empty }}"><div style="font:italic 400 17px/1.5 'Newsreader';color:#5E5A52">No literature notes yet.</div></sc-if>
+          <sc-if value="{{ LT.hasOrphans }}"><div style="font-size:12.5px;color:#6B665D">{{ LT.orphanText }}</div></sc-if>
+        </div>
+      </main>
+    </sc-if>
+
+    <!-- SOURCES -->
+    <sc-if value="{{ is.sources }}" hint-placeholder-val="{{ false }}">
+      <main style="flex:1;min-height:0;overflow:auto;background:rgba(253,251,247,.84);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 44px rgba(60,45,20,.09);border-radius:20px">
+        <div style="padding:{{ L.pagePad }};max-width:920px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;gap:22px;animation:rise .3s ease both">
+          <div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font:500 {{ L.h1Size }}/1.15 'Newsreader'">Sources</h1><p style="margin:0;font-size:13.5px;line-height:1.5;color:#5E5A52">Your reference manager. Every literature note and permanent note can point back here.</p></div>
+          <div style="display:flex;flex-direction:column">
+            <sc-if value="{{ L.srcHead }}"><div style="display:grid;grid-template-columns:{{ L.srcCols }};gap:12px;padding:0 0 8px;font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D;border-bottom:1px solid rgba(31,29,26,.1)"><span>Title</span><span>Author</span><span>Year</span><span>Lit.</span><span>Cited</span><span></span></div></sc-if>
+            <sc-for list="{{ srcRows }}" as="r" hint-placeholder-count="6">
+              <div onClick="{{ r.go }}" style="display:grid;grid-template-columns:{{ L.srcCols }};gap:12px;padding:11px 0;align-items:baseline;border-bottom:1px solid rgba(31,29,26,.06);cursor:pointer" style-hover="background:rgba(255,255,255,.5)">
+                <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><i style="font:italic 400 16px/1.3 'Newsreader'">{{ r.title }}</i><span style="font-size:11.5px;color:#6B665D">{{ r.kind }}</span><sc-if value="{{ L.srcMeta }}"><span style="font-size:12px;color:#5E5A52">{{ r.meta }}</span></sc-if></span>
+                <sc-if value="{{ L.srcHead }}"><span style="font-size:13.5px">{{ r.author }}</span><span style="font:500 12px 'JetBrains Mono'">{{ r.year }}</span><span style="font:500 12px 'JetBrains Mono';color:#2F4A63">{{ r.litCount }}</span><span style="font:500 12px 'JetBrains Mono'">{{ r.citeCount }}</span></sc-if>
+                <button onClick="{{ r.remove }}" title="Remove source" aria-label="Remove source" style="background:transparent;border:0;color:#8F897E;cursor:pointer;font-size:15px;padding:0">×</button>
+              </div>
+            </sc-for>
+            <sc-if value="{{ srcEmpty }}"><div style="padding:14px 0;font:italic 400 17px/1.5 'Newsreader';color:#5E5A52">No sources yet. Add the book or paper you're reading.</div></sc-if>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(255,255,255,.5);border:1px dashed rgba(31,29,26,.2);border-radius:12px;padding:10px">
+              <input value="{{ srcDraft.title }}" onChange="{{ srcDraft.onTitle }}" placeholder="Title" style="flex:2;min-width:160px;background:#fff;border:1px solid #DDD6C8;border-radius:8px;padding:9px 10px;font-size:14px;outline:0">
+              <input value="{{ srcDraft.author }}" onChange="{{ srcDraft.onAuthor }}" placeholder="Author" style="flex:1;min-width:130px;background:#fff;border:1px solid #DDD6C8;border-radius:8px;padding:9px 10px;font-size:14px;outline:0">
+              <input value="{{ srcDraft.year }}" onChange="{{ srcDraft.onYear }}" placeholder="Year" inputmode="numeric" style="width:70px;background:#fff;border:1px solid #DDD6C8;border-radius:8px;padding:9px 10px;font-size:14px;outline:0">
+              <select value="{{ srcDraft.kind }}" onChange="{{ srcDraft.onKind }}" style="background:#fff;border:1px solid #DDD6C8;border-radius:8px;padding:9px 10px;font-size:14px"><option value="Book">Book</option><option value="Paper">Paper</option><option value="Article">Article</option><option value="Report">Report</option><option value="Talk">Talk</option><option value="Podcast">Podcast</option></select>
+              <button onClick="{{ srcDraft.save }}" style="background:#1F1D1A;color:#F3EFE6;border:0;border-radius:8px;padding:10px 14px;font:600 13px 'Hanken Grotesk';cursor:pointer">Add source</button>
+            </div>
+            <sc-if value="{{ srcDraft.hasErr }}"><span style="font-size:12.5px;color:#B23A22">{{ srcDraft.err }}</span></sc-if>
+          </div>
+        </div>
+      </main>
+    </sc-if>
+
+    <!-- INDEX -->
+    <sc-if value="{{ is.index }}" hint-placeholder-val="{{ false }}">
+      <main style="flex:1;min-height:0;overflow:auto;background:rgba(253,251,247,.84);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 44px rgba(60,45,20,.09);border-radius:20px">
+        <div style="padding:{{ L.pagePad }};max-width:780px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;gap:22px;animation:rise .3s ease both">
+          <div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font:500 {{ L.h1Size }}/1.15 'Newsreader'">Index</h1><p style="margin:0;font-size:13.5px;line-height:1.5;color:#5E5A52;max-width:540px">Entry points, not categories. A keyword points to one or two notes; the links and sequences do the rest.</p></div>
+          <div style="display:flex;flex-direction:column">
+            <sc-for list="{{ idxRows }}" as="e" hint-placeholder-count="5">
+              <div style="display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr) 24px;gap:14px;padding:12px 0;border-bottom:1px solid rgba(31,29,26,.07);align-items:baseline">
+                <span style="font:500 17px 'Newsreader'">{{ e.term }}</span>
+                <div style="display:flex;flex-direction:column;gap:5px;min-width:0">
+                  <sc-for list="{{ e.notes }}" as="n" hint-placeholder-count="2"><div style="display:flex;gap:10px;align-items:baseline"><a onClick="{{ n.go }}" style="display:flex;gap:10px;color:#1F1D1A;font-size:13.5px;flex:1;min-width:0"><span style="font:600 11.5px 'JetBrains Mono';color:#B23A22;min-width:34px">{{ n.id }}</span><span>{{ n.title }}</span></a><button onClick="{{ n.unpin }}" title="Remove from entry" style="background:transparent;border:0;color:#8F897E;cursor:pointer;font-size:13px">×</button></div></sc-for>
+                  <sc-if value="{{ e.empty }}"><span style="font-size:12.5px;color:#6B665D">No notes yet. Add one from a note's side panel.</span></sc-if>
+                  <sc-if value="{{ e.warnMany }}"><span style="font-size:12px;color:#B23A22">More than four notes here. Point to one entry note and let it link the rest.</span></sc-if>
+                </div>
+                <button onClick="{{ e.remove }}" title="Remove entry" aria-label="Remove entry" style="background:transparent;border:0;color:#8F897E;cursor:pointer;font-size:15px">×</button>
+              </div>
+            </sc-for>
+            <sc-if value="{{ idxEmpty }}"><div style="padding:14px 0;font:italic 400 17px/1.5 'Newsreader';color:#5E5A52">No entries yet. Add a keyword you'd think to look up.</div></sc-if>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:8px;flex-wrap:wrap"><input value="{{ termDraft }}" onChange="{{ onTerm }}" onKeyDown="{{ onTermKey }}" placeholder="New keyword…" style="flex:1;min-width:180px;max-width:320px;background:#fff;border:1px solid #DDD6C8;border-radius:8px;padding:9px 10px;font-size:14px;outline:0"><button onClick="{{ addTerm }}" style="background:#1F1D1A;color:#F3EFE6;border:0;border-radius:8px;padding:9px 14px;font:600 13px 'Hanken Grotesk';cursor:pointer">Add entry</button></div><sc-if value="{{ hasTermErr }}"><span style="font-size:12.5px;color:#B23A22">{{ termErr }}</span></sc-if></div>
+        </div>
+      </main>
+    </sc-if>
+
+    <!-- PROJECTS -->
+    <sc-if value="{{ is.projects }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;min-height:0;display:grid;grid-template-columns:{{ L.twoCols }};gap:14px;overflow:{{ L.scrollOuter }};align-content:start;grid-auto-rows:{{ L.rows }}">
+        <aside style="min-height:0;overflow:{{ L.panelOverflow }};padding:20px 14px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;background:rgba(247,243,235,.55);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);border:1px solid rgba(255,255,255,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 12px 32px rgba(60,45,20,.07);border-radius:18px">
+          <div style="display:flex;flex-direction:column;gap:4px;padding:0 6px 10px"><span style="font:600 15px 'Hanken Grotesk'">Projects</span><span style="font-size:12.5px;line-height:1.45;color:#5E5A52">Never start from a blank page. Pull notes in, put them in order, then bridge the gaps.</span></div>
+          <sc-for list="{{ projList }}" as="p" hint-placeholder-count="2">
+            <div onClick="{{ p.go }}" style="padding:10px;border-radius:10px;cursor:pointer;background:{{ p.bg }};box-shadow:{{ p.shadow }};display:flex;flex-direction:column;gap:3px" style-hover="background:rgba(255,255,255,.55)"><span style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.06em;text-transform:uppercase;color:#6B665D">{{ p.kind }} · {{ p.count }} notes</span><span style="font:500 16px/1.25 'Newsreader'">{{ p.title }}</span></div>
+          </sc-for>
+          <div style="display:flex;gap:6px;margin-top:8px"><input value="{{ projDraft }}" onChange="{{ onProjDraft }}" onKeyDown="{{ onProjKey }}" placeholder="New project title…" style="flex:1;min-width:0;background:rgba(255,255,255,.7);border:1px solid #DDD6C8;border-radius:8px;padding:8px 9px;font-size:13.5px;outline:0"><button onClick="{{ addProject }}" style="background:#1F1D1A;color:#F3EFE6;border:0;border-radius:8px;padding:8px 11px;font:600 12.5px 'Hanken Grotesk';cursor:pointer">Add</button></div>
+        </aside>
+        <main style="min-height:0;overflow:{{ L.panelOverflow }};background:rgba(253,251,247,.84);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 44px rgba(60,45,20,.09);border-radius:20px">
+          <sc-if value="{{ PR.none }}"><div style="min-height:280px;display:grid;place-items:center;padding:40px;text-align:center;font:italic 400 18px/1.5 'Newsreader';color:#5E5A52">Start a project when a cluster of notes wants to become something.</div></sc-if>
+          <sc-if value="{{ PR.has }}" hint-placeholder-val="{{ true }}">
+            <div style="padding:{{ L.pagePad }};max-width:720px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;gap:22px;animation:rise .3s ease both">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+                <div style="display:flex;gap:8px;align-items:center"><select value="{{ PR.kind }}" onChange="{{ PR.onKind }}" style="background:transparent;border:1px solid rgba(31,29,26,.14);border-radius:6px;padding:4px 6px;font:600 10.5px 'Hanken Grotesk';letter-spacing:.06em;text-transform:uppercase;color:#4A463F"><sc-for list="{{ PR.kinds }}" as="k" hint-placeholder-count="3"><option value="{{ k.k }}">{{ k.k }}</option></sc-for></select><span style="font-size:12px;color:#6B665D">{{ PR.meta }}</span></div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap"><button onClick="{{ PR.copyMd }}" style="background:transparent;border:1px solid rgba(31,29,26,.16);border-radius:8px;padding:6px 10px;font:500 12px 'Hanken Grotesk';color:#4A463F;cursor:pointer">Copy Markdown</button><button onClick="{{ PR.exportMd }}" style="background:#1F1D1A;color:#F3EFE6;border:0;border-radius:8px;padding:6px 11px;font:600 12px 'Hanken Grotesk';cursor:pointer">Export .md</button></div>
+              </div>
+              <textarea value="{{ PR.title }}" onChange="{{ PR.onTitle }}" placeholder="Working title" rows="1" style="field-sizing:content;resize:none;border:0;outline:0;background:transparent;padding:0;margin:0;font:500 {{ L.titleSize }}/1.15 'Newsreader';letter-spacing:-.01em"></textarea>
+              <sc-for list="{{ PR.rows }}" as="it" hint-placeholder-count="3">
+                <sc-if value="{{ it.isNote }}">
+                  <section style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start">
+                    <div style="display:flex;flex-direction:column;gap:8px;min-width:0"><div style="display:flex;gap:10px;align-items:baseline"><a onClick="{{ it.go }}" style="font:600 12px 'JetBrains Mono'">{{ it.id }}</a><span style="font:500 20px/1.25 'Newsreader'">{{ it.title }}</span></div><sc-for list="{{ it.paras }}" as="pp" hint-placeholder-count="1"><p style="margin:0;font:400 16.5px/1.62 'Newsreader';color:#2C2A26;text-wrap:pretty;overflow-wrap:anywhere">{{ pp.t }}</p></sc-for></div>
+                    <div style="display:flex;flex-direction:column;gap:2px;opacity:.75"><button onClick="{{ it.up }}" title="Move up" aria-label="Move up" style="width:30px;height:28px;background:rgba(255,255,255,.6);border:1px solid #DDD6C8;border-radius:6px;cursor:pointer;font-size:10px">▲</button><button onClick="{{ it.down }}" title="Move down" aria-label="Move down" style="width:30px;height:28px;background:rgba(255,255,255,.6);border:1px solid #DDD6C8;border-radius:6px;cursor:pointer;font-size:10px">▼</button><button onClick="{{ it.remove }}" title="Remove from draft" aria-label="Remove from draft" style="width:30px;height:28px;background:transparent;border:0;cursor:pointer;color:#8F897E">×</button></div>
+                  </section>
+                </sc-if>
+                <sc-if value="{{ it.isBridge }}">
+                  <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 12px;border-radius:10px;background:rgba(242,227,166,.28);border:1px dashed rgba(201,162,39,.45)">
+                    <div style="display:flex;flex-direction:column;gap:4px"><span style="font:600 10px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Bridge · draft text, not a note</span><textarea value="{{ it.text }}" onChange="{{ it.onText }}" placeholder="Write the sentence that gets the reader from one note to the next." style="field-sizing:content;min-height:44px;resize:none;border:0;outline:0;background:transparent;padding:0;font:400 16px/1.55 'Newsreader'"></textarea></div>
+                    <button onClick="{{ it.remove }}" aria-label="Remove bridge" style="background:transparent;border:0;cursor:pointer;color:#8F897E;font-size:15px">×</button>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ it.isGap }}">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:#B23A22"><span style="flex:1;min-width:30px;border-top:1px dashed rgba(178,58,34,.4)"></span><span>{{ it.gapText }}</span><a onClick="{{ it.addBridge }}" style="font-weight:600">Write a bridge</a><span style="flex:1;min-width:30px;border-top:1px dashed rgba(178,58,34,.4)"></span></div>
+                </sc-if>
+                <sc-if value="{{ it.isGone }}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;border:1px dashed rgba(31,29,26,.18);font-size:13px;color:#6B665D"><span><span style="font-family:'JetBrains Mono';text-decoration:line-through">{{ it.id }}</span> was deleted from the slip-box.</span><a onClick="{{ it.remove }}">Remove</a></div>
+                </sc-if>
+              </sc-for>
+              <sc-if value="{{ PR.empty }}"><div style="font:italic 400 17px/1.5 'Newsreader';color:#5E5A52">No notes yet. Pull some in below, or from any note's side panel.</div></sc-if>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid rgba(31,29,26,.08);padding-top:16px">
+                <select value="" onChange="{{ PR.add }}" style="max-width:100%;background:rgba(255,255,255,.6);border:1px dashed rgba(31,29,26,.25);border-radius:8px;padding:8px 10px;font-size:13px;color:#5E5A52;cursor:pointer"><option value="">+ Pull in a note…</option><sc-for list="{{ PR.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+                <button onClick="{{ PR.addBridgeEnd }}" style="background:transparent;border:1px dashed rgba(201,162,39,.6);border-radius:8px;padding:8px 10px;font:500 13px 'Hanken Grotesk';color:#4A463F;cursor:pointer">+ Bridge</button>
+                <button onClick="{{ PR.del }}" style="margin-left:auto;background:transparent;border:0;font:500 12.5px 'Hanken Grotesk';color:#B23A22;cursor:pointer">Delete project</button>
+              </div>
+            </div>
+          </sc-if>
+        </main>
+      </div>
+    </sc-if>
+
+    <!-- MOBILE TABS -->
+    <sc-if value="{{ L.showTabs }}" hint-placeholder-val="{{ false }}">
+      <nav style="flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-radius:18px;background:rgba(247,243,235,.7);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 8px 24px rgba(60,45,20,.08)">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+          <button onClick="{{ t.go }}" style="position:relative;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:12px;background:{{ t.bg }};color:{{ t.color }};font:{{ t.weight }} 10.5px 'Hanken Grotesk';cursor:pointer"><span style="font-size:17px;line-height:1">{{ t.glyph }}</span>{{ t.label }}<sc-if value="{{ t.hasBadge }}"><span style="position:absolute;top:5px;right:calc(50% - 22px);font:600 9.5px 'JetBrains Mono';background:{{ t.badgeBg }};color:#1F1D1A;padding:1px 4px;border-radius:6px">{{ t.badge }}</span></sc-if></button>
+        </sc-for>
+      </nav>
+    </sc-if>
+  </div>
+
+  <!-- CAPTURE MODAL -->
+  <sc-if value="{{ cap.open }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ cap.close }}" style="position:fixed;inset:0;z-index:50;background:rgba(31,29,26,.16);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:{{ L.modalAlign }};justify-content:center;padding:{{ L.modalPad }};animation:fade .15s ease both">
+      <div onClick="{{ cap.stop }}" style="width:100%;max-width:540px;box-sizing:border-box;background:rgba(253,251,247,.82);backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%);border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 30px 80px rgba(40,30,10,.25);border-radius:{{ L.modalRadius }};padding:18px;display:flex;flex-direction:column;gap:12px;animation:rise .2s ease both">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 13px 'Hanken Grotesk'">Fleeting note</span><span style="font-size:12px;color:#6B665D">Don't polish it. Just catch it.</span></div>
+        <textarea ref="{{ cap.ref }}" value="{{ cap.text }}" onChange="{{ cap.onText }}" onKeyDown="{{ cap.onKey }}" placeholder="What just occurred to you?" style="field-sizing:content;min-height:96px;max-height:50vh;resize:none;background:#F2E3A6;border:0;border-radius:6px;padding:14px 16px;font:400 18px/1.45 'Newsreader';outline:0;box-shadow:0 6px 18px rgba(120,90,20,.12)"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="font:500 11px 'JetBrains Mono';color:#6B665D">⌘↵ save · esc close</span><div style="display:flex;gap:8px"><button onClick="{{ C.toggleMic }}" disabled="{{ C.noMic }}" title="Dictate" style="background:{{ C.micBg }};color:{{ C.micColor }};border:1px solid rgba(31,29,26,.14);border-radius:10px;padding:9px 12px;font:600 13px 'Hanken Grotesk';cursor:pointer;animation:{{ C.micAnim }}">●</button><button onClick="{{ cap.save }}" style="background:#1F1D1A;color:#F3EFE6;border:0;border-radius:10px;padding:9px 16px;font:600 13px 'Hanken Grotesk';cursor:pointer">Save to inbox</button></div></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- PALETTE -->
+  <sc-if value="{{ pal.open }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ pal.close }}" style="position:fixed;inset:0;z-index:55;background:rgba(31,29,26,.16);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding:10vh 12px 12px;animation:fade .15s ease both">
+      <div onClick="{{ pal.stop }}" style="width:100%;max-width:620px;max-height:72vh;display:flex;flex-direction:column;background:rgba(253,251,247,.86);backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%);border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 30px 80px rgba(40,30,10,.25);border-radius:18px;overflow:hidden;animation:rise .18s ease both">
+        <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(31,29,26,.08)"><span style="font-size:16px;color:#6B665D">⌕</span><input ref="{{ pal.ref }}" value="{{ pal.q }}" onChange="{{ pal.onQ }}" onKeyDown="{{ pal.onKey }}" placeholder="Search notes, sources, index… or type an ID like 2a1" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 17px 'Hanken Grotesk'"><span style="font:500 10.5px 'JetBrains Mono';color:#6B665D;border:1px solid rgba(31,29,26,.15);border-radius:4px;padding:1px 5px">esc</span></div>
+        <div style="overflow:auto;padding:6px">
+          <sc-for list="{{ pal.items }}" as="r" hint-placeholder-count="6">
+            <div style="display:flex;flex-direction:column">
+              <sc-if value="{{ r.showGroup }}"><div style="font:600 10px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D;padding:10px 10px 4px">{{ r.group }}</div></sc-if>
+              <div onClick="{{ r.run }}" onMouseMove="{{ r.hover }}" style="display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 10px;border-radius:10px;cursor:pointer;background:{{ r.bg }}"><span style="font:600 11px 'JetBrains Mono';color:#B23A22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.kind }}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.label }}</span><sc-if value="{{ r.hasSub }}"><span style="font:italic 400 13px/1.35 'Newsreader';color:#5E5A52;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.sub }}</span></sc-if></span></div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ pal.empty }}"><div style="padding:22px 14px;font-size:13.5px;line-height:1.5;color:#5E5A52">{{ pal.emptyText }}</div></sc-if>
+        </div>
+        <div style="display:flex;gap:14px;padding:9px 16px;border-top:1px solid rgba(31,29,26,.08);font:500 11px 'JetBrains Mono';color:#6B665D"><span>↑↓ move</span><span>↵ open</span><span>N capture</span><span>F focus</span></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- SPLIT -->
+  <sc-if value="{{ SP.open }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ SP.cancel }}" style="position:fixed;inset:0;z-index:55;background:rgba(31,29,26,.18);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:{{ L.modalAlign }};justify-content:center;padding:{{ L.modalPad }};animation:fade .15s ease both">
+      <div onClick="{{ SP.stop }}" style="width:100%;max-width:860px;max-height:{{ L.modalMaxH }};overflow:auto;box-sizing:border-box;background:rgba(253,251,247,.9);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid rgba(255,255,255,.8);box-shadow:0 30px 80px rgba(40,30,10,.25);border-radius:{{ L.modalRadius }};padding:22px;display:flex;flex-direction:column;gap:16px;animation:rise .2s ease both">
+        <div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 22px/1.25 'Newsreader'">Split into two notes</span><span style="font-size:13px;color:#5E5A52">Keep one idea per note. The second becomes the next note in this sequence and links back.</span></div>
+        <div style="display:grid;grid-template-columns:{{ L.splitCols }};gap:14px">
+          <div style="display:flex;flex-direction:column;gap:8px"><span style="font:600 12px 'JetBrains Mono';color:#6B665D">{{ SP.id }} keeps</span><textarea value="{{ SP.a }}" onChange="{{ SP.onA }}" style="field-sizing:content;min-height:180px;resize:none;background:#fff;border:1px solid #DDD6C8;border-radius:10px;padding:12px;font:400 15.5px/1.55 'Newsreader';outline:0"></textarea></div>
+          <div style="display:flex;flex-direction:column;gap:8px"><span style="font:600 12px 'JetBrains Mono';color:#B23A22">{{ SP.newId }} new</span><input value="{{ SP.title }}" onChange="{{ SP.onTitle }}" placeholder="State the second idea as a claim" style="background:#fff;border:1px solid #DDD6C8;border-radius:10px;padding:10px 12px;font:500 16px 'Newsreader';outline:0"><textarea value="{{ SP.b }}" onChange="{{ SP.onB }}" placeholder="Move the second idea here." style="field-sizing:content;min-height:130px;resize:none;background:#fff;border:1px solid #DDD6C8;border-radius:10px;padding:12px;font:400 15.5px/1.55 'Newsreader';outline:0"></textarea></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px"><button onClick="{{ SP.cancel }}" style="background:transparent;border:1px solid rgba(31,29,26,.16);border-radius:10px;padding:10px 14px;font:500 13px 'Hanken Grotesk';color:#4A463F;cursor:pointer">Cancel</button><button onClick="{{ SP.ok }}" disabled="{{ SP.disabled }}" style="background:#1F1D1A;color:#F3EFE6;border:0;border-radius:10px;padding:10px 16px;font:600 13px 'Hanken Grotesk';cursor:pointer;opacity:{{ SP.opacity }}">Split</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- SETTINGS -->
+  <sc-if value="{{ ST.open }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ ST.close }}" style="position:fixed;inset:0;z-index:52;background:rgba(31,29,26,.18);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:{{ L.modalAlign }};justify-content:center;padding:{{ L.modalPad }};animation:fade .15s ease both">
+      <div onClick="{{ ST.stop }}" style="width:100%;max-width:580px;max-height:{{ L.modalMaxH }};overflow:auto;box-sizing:border-box;background:rgba(253,251,247,.92);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid rgba(255,255,255,.8);box-shadow:0 30px 80px rgba(40,30,10,.25);border-radius:{{ L.modalRadius }};padding:24px;display:flex;flex-direction:column;gap:22px;animation:rise .2s ease both">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font:500 24px 'Newsreader'">Settings</span><button onClick="{{ ST.close }}" aria-label="Close" style="min-width:40px;min-height:40px;background:transparent;border:0;font-size:18px;cursor:pointer;color:#5E5A52">×</button></div>
+        <section style="display:flex;flex-direction:column;gap:10px">
+          <span style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Account</span>
+          <label style="display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:#4A463F">Name<input value="{{ ST.name }}" onChange="{{ ST.onName }}" style="background:#fff;border:1px solid #DDD6C8;border-radius:8px;padding:9px 10px;font-size:14px;outline:0"></label>
+          <div style="display:flex;flex-direction:column;gap:2px;font-size:13.5px"><span>{{ ST.email }}</span><span style="font-size:12px;color:#6B665D">{{ ST.provider }}</span></div>
+        </section>
+        <section style="display:flex;flex-direction:column;gap:10px">
+          <span style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Method coaching</span>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
+            <sc-for list="{{ ST.coach }}" as="c" hint-placeholder-count="3"><button onClick="{{ c.pick }}" style="text-align:left;display:flex;flex-direction:column;gap:3px;padding:11px 12px;border-radius:10px;border:1px solid rgba(31,29,26,.12);background:{{ c.bg }};color:{{ c.color }};cursor:pointer"><span style="font:600 13.5px 'Hanken Grotesk'">{{ c.label }}</span><span style="font-size:12px;line-height:1.35;color:{{ c.subColor }}">{{ c.sub }}</span></button></sc-for>
+          </div>
+        </section>
+        <section style="display:flex;flex-direction:column;gap:10px">
+          <span style="font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:#6B665D">Your data</span>
+          <span style="font-size:13px;color:#4A463F">{{ ST.stats }}</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button onClick="{{ ST.exportJson }}" style="background:#1F1D1A;color:#F3EFE6;border:0;border-radius:8px;padding:9px 13px;font:600 12.5px 'Hanken Grotesk';cursor:pointer">Download backup (.json)</button>
+            <button onClick="{{ ST.exportMd }}" style="background:transparent;border:1px solid rgba(31,29,26,.16);border-radius:8px;padding:9px 13px;font:500 12.5px 'Hanken Grotesk';color:#4A463F;cursor:pointer">Export as Markdown</button>
+            <label style="display:inline-flex;align-items:center;background:transparent;border:1px solid rgba(31,29,26,.16);border-radius:8px;padding:9px 13px;font:500 12.5px 'Hanken Grotesk';color:#4A463F;cursor:pointer">Import backup…<input type="file" accept="application/json,.json" onChange="{{ ST.onImport }}" style="display:none"></label>
+          </div>
+          <sc-if value="{{ ST.hasImportErr }}"><span style="font-size:12.5px;color:#B23A22">{{ ST.importErr }}</span></sc-if>
+        </section>
+        <section style="display:flex;flex-direction:column;gap:10px;border-top:1px solid rgba(31,29,26,.08);padding-top:16px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button onClick="{{ ST.signOut }}" style="background:transparent;border:1px solid rgba(31,29,26,.16);border-radius:8px;padding:9px 13px;font:500 12.5px 'Hanken Grotesk';color:#4A463F;cursor:pointer">Sign out</button>
+            <button onClick="{{ ST.wipe }}" style="background:transparent;border:1px solid rgba(178,58,34,.3);border-radius:8px;padding:9px 13px;font:500 12.5px 'Hanken Grotesk';color:#B23A22;cursor:pointer">Delete all notes</button>
+            <button onClick="{{ ST.delAccount }}" style="background:transparent;border:1px solid rgba(178,58,34,.3);border-radius:8px;padding:9px 13px;font:500 12.5px 'Hanken Grotesk';color:#B23A22;cursor:pointer">Delete account</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- CONFIRM -->
+  <sc-if value="{{ CF.open }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ CF.cancel }}" style="position:fixed;inset:0;z-index:60;background:rgba(31,29,26,.22);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;animation:fade .15s ease both">
+      <div onClick="{{ CF.stop }}" role="alertdialog" style="width:100%;max-width:420px;box-sizing:border-box;background:rgba(253,251,247,.95);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid rgba(255,255,255,.8);box-shadow:0 30px 80px rgba(40,30,10,.28);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px;animation:rise .18s ease both">
+        <span style="font:500 21px/1.25 'Newsreader'">{{ CF.title }}</span>
+        <p style="margin:0;font-size:13.5px;line-height:1.55;color:#4A463F">{{ CF.body }}</p>
+        <sc-if value="{{ CF.needsText }}"><label style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#4A463F">Type <b>{{ CF.requireText }}</b> to confirm<input value="{{ CF.typed }}" onChange="{{ CF.onTyped }}" style="background:#fff;border:1px solid #DDD6C8;border-radius:8px;padding:9px 10px;font-size:14px;outline:0"></label></sc-if>
+        <div style="display:flex;justify-content:flex-end;gap:8px"><button onClick="{{ CF.cancel }}" style="background:transparent;border:1px solid rgba(31,29,26,.16);border-radius:10px;padding:10px 14px;font:500 13px 'Hanken Grotesk';color:#4A463F;cursor:pointer">Cancel</button><button onClick="{{ CF.run }}" disabled="{{ CF.disabled }}" style="background:{{ CF.okBg }};color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 13px 'Hanken Grotesk';cursor:pointer;opacity:{{ CF.opacity }}">{{ CF.ok }}</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- TOAST -->
+  <sc-if value="{{ TO.open }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position:fixed;left:50%;bottom:{{ TO.bottom }};transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:11px 14px 11px 16px;border-radius:14px;background:rgba(31,29,26,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#F3EFE6;font-size:13.5px;box-shadow:0 14px 34px rgba(31,29,26,.28);animation:rise .2s ease both"><span>{{ TO.msg }}</span><sc-if value="{{ TO.hasAction }}"><button onClick="{{ TO.run }}" style="background:transparent;border:0;color:#F2E3A6;font:600 13px 'Hanken Grotesk';cursor:pointer;white-space:nowrap;padding:0">{{ TO.label }}</button></sc-if><button onClick="{{ TO.close }}" aria-label="Dismiss" style="background:transparent;border:0;color:rgba(243,239,230,.6);cursor:pointer;font-size:14px;padding:0">×</button></div>
+  </sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const SESSION = 'slipbox.session.v2', DATA = 'slipbox.v2.';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const nameFrom = email => { const p = (email.split('@')[0] || 'you').split(/[._\-+]/)[0]; return p.charAt(0).toUpperCase() + p.slice(1); };
+const blankProc = (fid, source) => ({ fid, title: '', body: '', parent: null, links: [], q: '', source: source || '' });
+const GLYPH = { capture: '✎', inbox: '▱', note: '▤', search: '⌕', more: '≡' };
+
+class Component extends DCLogic {
+  state = { ready: false, user: null, auth: { step: 'email', email: '', err: '', resent: false }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', listening: false, proc: null, w: typeof window !== 'undefined' ? window.innerWidth : 1400, navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', err: '' }, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, split: null, acct: false, settings: false, confirm: null, toast: null, sync: 'synced', online: true, importErr: '', revTouched: {} };
+  palRef = el => { if (el) setTimeout(() => el.focus(), 0); };
+  capRef = el => { if (el) setTimeout(() => el.focus(), 0); };
+  titleRef = el => { if (el && !el.value) setTimeout(() => el.focus(), 0); };
+  litTopRef = el => { this._litTop = el; };
+
+  componentDidMount() {
+    const start = () => { if (!window.SB) { this._boot = setTimeout(start, 30); return; } this.boot(); };
+    start();
+    this.onResize = () => this.setState({ w: window.innerWidth });
+    this.onOnline = () => this.setState({ online: navigator.onLine });
+    this.onKey = e => this.handleKey(e);
+    window.addEventListener('resize', this.onResize); window.addEventListener('online', this.onOnline); window.addEventListener('offline', this.onOnline); window.addEventListener('keydown', this.onKey);
+  }
+  componentWillUnmount() { clearTimeout(this._boot); clearTimeout(this._sv); clearTimeout(this._tt); window.removeEventListener('resize', this.onResize); window.removeEventListener('online', this.onOnline); window.removeEventListener('offline', this.onOnline); window.removeEventListener('keydown', this.onKey); this.stopMic(); }
+  boot() { let u = null; try { u = JSON.parse(localStorage.getItem(SESSION) || 'null'); } catch (e) {} if (u && u.email) this.loadUser(u); else this.setState({ ready: true, online: navigator.onLine }); }
+  loadUser(user) {
+    const SB = window.SB; let v = null;
+    try { v = JSON.parse(localStorage.getItem(DATA + user.email) || 'null'); } catch (e) {}
+    let d, cur = null, view = 'note', prefs = { coach: 'strong' };
+    if (v && v.d) { d = SB.migrate(v.d); cur = v.cur; view = v.view || 'note'; prefs = Object.assign(prefs, v.prefs || {}); } else { d = user.demo ? SB.SEED() : SB.EMPTY(); if (user.demo) cur = '2a1'; }
+    const live = d.notes.filter(n => !n.deleted).sort((a, b) => SB.cmpId(a.id, b.id));
+    if (!live.some(n => n.id === cur)) cur = live[0] ? live[0].id : null;
+    if (view === 'capture' && window.innerWidth >= 640) view = 'note';
+    if (!v && window.innerWidth < 640) view = 'capture';
+    this._last = null;
+    this.setState({ ready: true, user, d, cur, view, prefs, proc: null, editing: false, focus: false, proj: d.projects[0] ? d.projects[0].id : null, online: navigator.onLine, sync: 'synced', acct: false, settings: false });
+  }
+  signIn(email, opts) {
+    opts = opts || {}; email = email.trim().toLowerCase();
+    const user = { email, name: opts.name || nameFrom(email), demo: !!opts.demo, provider: opts.provider || 'email' };
+    try { localStorage.setItem(SESSION, JSON.stringify(user)); } catch (e) {}
+    this.setState({ auth: { step: 'email', email: '', err: '', resent: false } });
+    this.loadUser(user);
+  }
+  signOut() { try { localStorage.removeItem(SESSION); } catch (e) {} this.stopMic(); this._last = null; this.setState({ user: null, d: null, acct: false, settings: false, confirm: null, navOpen: false, pal: { open: false, q: '', sel: 0 }, auth: { step: 'email', email: '', err: '', resent: false } }); }
+  componentDidUpdate() {
+    const s = this.state; if (!s.user || !s.d) return;
+    const l = this._last;
+    if (l && l.d === s.d && l.cur === s.cur && l.view === s.view && l.prefs === s.prefs) return;
+    this._last = { d: s.d, cur: s.cur, view: s.view, prefs: s.prefs };
+    if (!l) return;
+    try { localStorage.setItem(DATA + s.user.email, JSON.stringify(this._last)); } catch (e) { if (s.sync !== 'error') this.setState({ sync: 'error' }); return; }
+    if (s.sync !== 'saving') this.setState({ sync: 'saving' });
+    clearTimeout(this._sv); this._sv = setTimeout(() => this.setState({ sync: 'synced' }), 700);
+  }
+  handleKey(e) {
+    const s = this.state; if (!s.user || !s.d) return;
+    const tag = e.target && e.target.tagName, typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); this.setState(st => ({ pal: { open: !st.pal.open, q: '', sel: 0 } })); return; }
+    if (e.key === 'Escape') {
+      if (s.pal.open) return this.setState({ pal: { open: false, q: '', sel: 0 } });
+      if (s.confirm) return this.setState({ confirm: null });
+      if (s.split) return this.setState({ split: null });
+      if (s.cap) return this.setState({ cap: false });
+      if (s.settings) return this.setState({ settings: false });
+      if (s.acct) return this.setState({ acct: false });
+      if (s.navOpen) return this.setState({ navOpen: false });
+      if (s.focus) return this.setFocus(false);
+      return;
+    }
+    if (typing || e.metaKey || e.ctrlKey || e.altKey || s.pal.open || s.cap || s.confirm || s.split || s.settings) return;
+    if (e.key === 'n' || e.key === 'N') { e.preventDefault(); this.openCap(); }
+    else if (e.key === '[' && s.w >= 900) { e.preventDefault(); this.toggleSide(); }
+    else if (e.key === '/') { e.preventDefault(); this.setState({ pal: { open: true, q: '', sel: 0 } }); }
+    else if ((e.key === 'f' || e.key === 'F') && s.view === 'note' && s.cur) { e.preventDefault(); this.setFocus(); }
+  }
+  vt(patch) {
+    const doc = typeof document !== 'undefined' ? document : null;
+    const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (doc && doc.startViewTransition && !reduce && !this._vtBusy) { this._vtBusy = true; const t = doc.startViewTransition(() => new Promise(r => this.setState(patch, r))); const done = () => { this._vtBusy = false; }; if (t && t.finished) t.finished.then(done, done); else done(); }
+    else this.setState(patch);
+  }
+  toggleSide() { this.vt(st => ({ prefs: Object.assign({}, st.prefs, { sideCollapsed: !st.prefs.sideCollapsed }), acct: false })); }
+  setFocus(v) { this.vt(st => ({ focus: typeof v === 'boolean' ? v : !st.focus })); }
+  toast(msg, label, fn) { clearTimeout(this._tt); this.setState({ toast: { msg, label: label || '', fn: fn || null } }); this._tt = setTimeout(() => this.setState({ toast: null }), 5200); }
+  upd(fn) { const SB = window.SB; this.setState(s => { const d = SB.clone(s.d); fn(d); return { d }; }); }
+  updNote(id, fn) { this.upd(d => { const n = d.notes.find(x => x.id === id); if (n) { fn(n); n.edited = Date.now(); } }); }
+  nav(patch) {
+    const SB = window.SB;
+    this.vt(s => {
+      let d = s.d; const out = Object.assign({ navOpen: false, acct: false }, patch);
+      if (patch.view && patch.view !== 'note') out.focus = false;
+      if (patch.view && patch.view !== 'review') out.revTouched = {};
+      if (s.view === 'note' && s.cur && !(patch.view === 'note' && patch.cur === s.cur)) { const n = d.notes.find(x => x.id === s.cur); if (n && !n.deleted && !n.title.trim() && !n.body.trim() && !n.links.length) { d = SB.clone(d); d.notes = d.notes.filter(x => x.id !== s.cur); } }
+      if (patch.view === 'note' && patch.cur) { if (d === s.d) d = SB.clone(d); const t = d.notes.find(x => x.id === patch.cur); if (t) t.visited = Date.now(); }
+      if (d !== s.d) out.d = d;
+      if (patch.view === 'inbox' && !('proc' in patch) && !s.proc && s.w >= 1180 && d.fleeting.length) out.proc = blankProc(d.fleeting[0].id);
+      return out;
+    });
+  }
+  go(id) { this.nav({ view: 'note', cur: id, editing: false }); }
+  openCap() { if (this.state.w < 640) this.nav({ view: 'capture' }); else this.setState({ cap: true, capText: '', navOpen: false, acct: false }); }
+  saveCap() {
+    const t = this.state.capText.trim(); this.stopMic();
+    if (!t) { this.setState({ cap: false }); return; }
+    this.upd(d => { d.fleeting.unshift({ id: 'f' + Date.now(), text: t, origin: this.state.w < 640 ? 'Mobile' : 'Desktop', ts: Date.now() }); });
+    this.setState({ cap: false, capText: '' }); this.toast('Saved to inbox. Process it within a day or two.');
+  }
+  toggleMic() {
+    if (this.state.listening) { this.stopMic(); return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { this.toast('Voice capture isn\'t supported in this browser. Type it instead.'); return; }
+    try {
+      const rec = new SR(); this._rec = rec; const base = this.state.capText ? this.state.capText.trim() + ' ' : '';
+      rec.lang = navigator.language || 'en-US'; rec.interimResults = true; rec.continuous = false;
+      rec.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; this.setState({ capText: base + t }); };
+      rec.onerror = ev => { this.setState({ listening: false }); this.toast(ev && ev.error === 'not-allowed' ? 'Microphone access was blocked. Allow it in your browser settings.' : 'Couldn\'t hear anything. Try again.'); };
+      rec.onend = () => this.setState({ listening: false });
+      rec.start(); this.setState({ listening: true });
+    } catch (e) { this.setState({ listening: false }); this.toast('Microphone unavailable.'); }
+  }
+  stopMic() { try { if (this._rec) this._rec.stop(); } catch (e) {} this._rec = null; if (this.state && this.state.listening) this.setState({ listening: false }); }
+  create(id, extra) {
+    const SB = window.SB;
+    this.setState(s => {
+      const d = SB.clone(s.d);
+      if (s.view === 'note' && s.cur) { const n = d.notes.find(x => x.id === s.cur); if (n && !n.deleted && !n.title.trim() && !n.body.trim() && !n.links.length) d.notes = d.notes.filter(x => x.id !== s.cur); }
+      if (d.notes.some(x => x.id === id)) id = SB.nextChild(SB.parentOf(id), d.notes);
+      const now = Date.now(); d.notes.push(SB.mk(Object.assign({ id, created: now, edited: now, visited: now }, extra || {})));
+      return { d, view: 'note', cur: id, editing: true, navOpen: false, acct: false };
+    });
+  }
+  finishEdit(id) {
+    this.updNote(id, n => { const live = this.state.d.notes.filter(x => !x.deleted); [...(n.body || '').matchAll(/\[\[([0-9a-z]+)\]\]/g)].map(m => m[1]).forEach(t => { if (t !== n.id && live.some(x => x.id === t) && !n.links.some(l => l.to === t)) n.links.push({ to: t, reason: '' }); }); delete n.prompt; n.title = n.title.trim(); });
+    this.setState({ editing: false });
+  }
+  random() { const SB = window.SB; const live = this.state.d.notes.filter(n => !n.deleted && n.id !== this.state.cur); if (!live.length) { this.toast('You need a few more notes for that.'); return; } this.go(live[Math.floor(Math.random() * live.length)].id); }
+  askDelete(n, kids, backs) {
+    const bits = []; if (kids) bits.push(`${kids} note${kids > 1 ? 's follow' : ' follows'} it in the sequence`); if (backs) bits.push(`${backs} note${backs > 1 ? 's link' : ' links'} to it`);
+    this.setState({ confirm: { title: `Delete ${n.id}?`, body: (bits.length ? bits.join(' and ') + '. ' : '') + `The ID ${n.id} stays reserved so the sequence never shifts; links to it will show as deleted.`, ok: 'Delete note', danger: true, run: () => this.doDelete(n.id) } });
+  }
+  doDelete(id) {
+    const SB = window.SB;
+    this.setState(s => { const d = SB.clone(s.d); const n = d.notes.find(x => x.id === id); if (n) { n.deleted = true; n.deletedAt = Date.now(); } const live = d.notes.filter(x => !x.deleted).sort((a, b) => SB.cmpId(a.id, b.id)); const p = live.find(x => x.id === SB.parentOf(id)) || live[0]; return { d, cur: p ? p.id : null, confirm: null, editing: false, focus: false }; });
+    this.toast(`Deleted ${id}.`, 'Undo', () => { this.upd(d => { const n = d.notes.find(x => x.id === id); if (n) { delete n.deleted; delete n.deletedAt; } }); this.go(id); });
+  }
+  openSplit(n) {
+    const SB = window.SB; const ps = (n.body || '').split(/\n\s*\n/).filter(x => x.trim());
+    const a = ps.length > 1 ? ps.slice(0, -1).join('\n\n') : (n.body || ''), b = ps.length > 1 ? ps[ps.length - 1] : '';
+    this.setState({ split: { id: n.id, newId: SB.nextChild(n.id, this.state.d.notes), a, b, title: '' } });
+  }
+  doSplit() {
+    const SB = window.SB, sp = this.state.split; if (!sp || !sp.b.trim() || !sp.title.trim()) return;
+    this.upd(d => { const n = d.notes.find(x => x.id === sp.id); n.body = sp.a.trim(); n.oneIdea = true; n.edited = Date.now(); const id = SB.nextChild(sp.id, d.notes); const now = Date.now(); d.notes.push(SB.mk({ id, title: sp.title.trim(), body: sp.b.trim(), source: n.source, page: n.page, ownWords: n.ownWords, oneIdea: true, links: [{ to: sp.id, reason: `Split from ${sp.id}.` }], created: now, edited: now, visited: now })); });
+    const newId = sp.newId; this.setState({ split: null }); this.toast(`Split into ${sp.id} and ${newId}.`, `Open ${newId}`, () => this.go(newId));
+  }
+  confirmSignOut() { const s = this.state; if (s.sync === 'error' || !s.online) this.setState({ acct: false, confirm: { title: 'Sign out?', body: s.online ? 'Your last changes couldn\'t be saved. Download a backup first, or they may be lost.' : 'You\'re offline. Changes made since you lost connection haven\'t synced yet and may be lost.', ok: 'Sign out anyway', danger: true, run: () => this.signOut() } }); else this.signOut(); }
+  exportJson() { const SB = window.SB, s = this.state; const ok = SB.download(`slipbox-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'slipbox', version: 2, exportedAt: new Date().toISOString(), d: s.d }, null, 2), 'application/json'); this.setState({ acct: false }); this.toast(ok ? 'Backup downloaded.' : 'Download blocked by the browser.'); }
+  exportMd() { const SB = window.SB; const ok = SB.download('slipbox.md', SB.boxMarkdown(this.state.d), 'text/markdown'); this.toast(ok ? 'Markdown downloaded.' : 'Download blocked by the browser.'); }
+  importFile(e) {
+    const SB = window.SB, f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (f.size > 10 * 1024 * 1024) { this.setState({ importErr: 'That file is over 10 MB. Is it the right one?' }); return; }
+    const r = new FileReader();
+    r.onload = () => { let obj; try { obj = JSON.parse(r.result); } catch (err) { this.setState({ importErr: 'That file isn\'t valid JSON.' }); return; } const res = SB.validateImport(obj); if (res.error) { this.setState({ importErr: res.error }); return; } const cnt = res.d.notes.filter(n => !n.deleted).length; this.setState({ importErr: '', confirm: { title: 'Replace your slip-box?', body: `This replaces everything with ${cnt} notes, ${res.d.fleeting.length} slips and ${res.d.sources.length} sources from ${f.name}. Download a backup first if you're unsure.`, ok: 'Replace', danger: true, run: () => { const live = res.d.notes.filter(n => !n.deleted).sort((a, b) => SB.cmpId(a.id, b.id)); this.setState({ d: res.d, cur: live[0] ? live[0].id : null, proj: res.d.projects[0] ? res.d.projects[0].id : null, proc: null, confirm: null, settings: false, view: 'note' }); this.toast('Imported.'); } } }); };
+    r.onerror = () => this.setState({ importErr: 'Couldn\'t read that file.' });
+    r.readAsText(f);
+  }
+
+  vNote(s, d, notes, all, byId, curId, focus, L) {
+    const SB = window.SB, T = SB.trunc, n = byId[curId];
+    if (!n) return { N: { has: false, empty: true, start: () => this.create('1'), capture: () => this.openCap(), read: () => this.nav({ view: d.sources.length ? 'lit' : 'sources' }), process: () => this.nav({ view: 'inbox' }), hasInbox: d.fleeting.length > 0, inboxText: `${d.fleeting.length} slip${d.fleeting.length === 1 ? '' : 's'} waiting in your inbox` } };
+    const editing = s.editing || (!n.title && !n.body);
+    const crumbs = SB.lineage(n.id).slice(1).reverse().filter(id => byId[id]).map(id => ({ id, short: T(byId[id].title, 22), go: () => this.go(id) }));
+    const paras = (n.body || '').split(/\n\s*\n/).filter(x => x.trim()).map(par => ({ segs: par.split(/(\[\[[0-9a-z]+\]\])/).filter(Boolean).map(t => { const m = t.match(/^\[\[([0-9a-z]+)\]\]$/); if (!m) return { isText: true, isLink: false, isBroken: false, text: t }; const ok = !!byId[m[1]]; return { isText: false, isLink: ok, isBroken: !ok, id: m[1], tip: ok ? byId[m[1]].title : 'No note with this ID', go: e => { e.stopPropagation(); if (ok) this.go(m[1]); } }; }) }));
+    const src = d.sources.find(x => x.id === n.source);
+    const real = n.links.filter(l => byId[l.to]).length, missing = n.links.filter(l => byId[l.to] && !l.reason.trim()).length;
+    const reach = SB.reachable(n.id, d.index);
+    const raw = [
+      { label: 'Written in your own words', done: !!n.ownWords, toggle: () => this.updNote(n.id, x => { x.ownWords = !x.ownWords; }), sub: 'Tick when it isn\'t a paraphrase of the source' },
+      { label: 'One idea only', done: !!n.oneIdea, toggle: () => this.updNote(n.id, x => { x.oneIdea = !x.oneIdea; }), sub: 'If you wrote "and also", split it', action: 'Split it', act: () => this.openSplit(n) },
+      { label: 'Linked to at least one note', done: real > 0, sub: 'Add a link in the side panel' },
+      { label: 'Every link says why', done: real > 0 && missing === 0, sub: missing ? `${missing} link${missing > 1 ? 's' : ''} without a reason` : 'Add a link first' },
+      { label: 'Reachable from the index', done: reach, sub: 'Add it, or a note above it, to an index entry' }
+    ];
+    const checks = raw.map(c => ({ label: c.label, mark: c.done ? '✓' : '', boxBg: c.done ? '#1F1D1A' : 'transparent', boxBorder: c.done ? '#1F1D1A' : (c.toggle ? '#6B665D' : '#B23A22'), hasSub: !c.done, sub: c.sub, subColor: c.toggle ? '#6B665D' : '#B23A22', cursor: c.toggle ? 'pointer' : 'default', onClick: c.toggle || (() => {}), hasAction: !c.done && !!c.act, actionLabel: c.action || '', onAction: e => { e.stopPropagation(); if (c.act) c.act(); } }));
+    const doneCount = raw.filter(c => c.done).length;
+    const continueId = SB.nextChild(n.id, all);
+    const kids = notes.filter(x => SB.parentOf(x.id) === n.id), sibs = notes.filter(x => x.id !== '' && SB.parentOf(x.id) === SB.parentOf(n.id)), si = sibs.findIndex(x => x.id === n.id);
+    const seq = []; const par = byId[SB.parentOf(n.id)];
+    if (par) seq.push({ arrow: '↑', id: par.id, title: T(par.title, 52), go: () => this.go(par.id) });
+    kids.forEach(k => seq.push({ arrow: '↳', id: k.id, title: T(k.title, 52), go: () => this.go(k.id) }));
+    const nx = sibs[si + 1]; if (nx) seq.push({ arrow: '↓', id: nx.id, title: T(nx.title, 52), go: () => this.go(nx.id) });
+    const backs = notes.filter(x => x.links.some(l => l.to === n.id)).map(x => { const r = x.links.find(l => l.to === n.id).reason; return { id: x.id, title: T(x.title, 46), reason: r, hasReason: !!r, go: () => this.go(x.id) }; });
+    const coach = s.prefs.coach, prompt = SB.PROMPTS[s.q % SB.PROMPTS.length];
+    return { N: {
+      has: true, empty: false, id: n.id, title: n.title, body: n.body, source: n.source || '', page: n.page || '', titleRef: this.titleRef,
+      titleShown: (n.title || '').trim() || 'Untitled', editing, reading: !editing, focus, notFocus: !focus,
+      editLabel: editing ? 'Done' : 'Edit', editBg: editing ? '#1F1D1A' : 'transparent', editColor: editing ? '#F3EFE6' : '#1F1D1A',
+      toggleEdit: () => editing ? this.finishEdit(n.id) : this.setState({ editing: true }), startEdit: () => this.setState({ editing: true }),
+      focusLabel: focus ? 'Exit focus' : 'Focus', toggleFocus: () => this.setFocus(!focus),
+      onTitle: e => { const v = e.target.value.replace(/\n/g, ' '); this.updNote(n.id, x => { x.title = v; }); },
+      onBody: e => { const v = e.target.value; this.updNote(n.id, x => { x.body = v; }); },
+      onSource: e => { const v = e.target.value; this.updNote(n.id, x => { x.source = v; }); },
+      onPage: e => { const v = e.target.value; this.updNote(n.id, x => { x.page = v; }); },
+      hasPrompt: !!n.prompt && editing, prompt: n.prompt || '',
+      crumbs, paras, noBody: !paras.length && !editing, ago: 'Edited ' + SB.ago(n.edited || Date.now()),
+      hasSource: !!src, srcAuthor: src ? src.author : '', srcTitle: src ? src.title : '', srcYear: src ? src.year : '', srcPage: n.page ? `, p. ${n.page}` : '',
+      checks, doneCount, doneText: `${doneCount}/5`, checkTitle: doneCount === 5 ? 'Filed. This note can stand on its own.' : 'Before you file it',
+      showChecks: coach !== 'off' && !focus, showPrompt: coach === 'strong' && !focus, showPill: focus && coach !== 'off',
+      prompt2: prompt, nextPrompt: () => this.setState({ q: s.q + 1 }), continueId,
+      answer: () => this.create(continueId, { prompt: `${prompt} (on ${n.id})` }), continueNote: () => this.create(continueId),
+      seq, hasSeq: seq.length > 0,
+      linkCount: n.links.length,
+      links: n.links.map((l, i) => { const t = byId[l.to]; const gone = !t; return { id: l.to, title: t ? T(t.title, 48) : (all.some(x => x.id === l.to) ? 'Deleted note' : 'Missing note'), reason: l.reason, live: !gone, gone, idColor: gone ? '#8F897E' : '#B23A22', titleDeco: gone ? 'line-through' : 'none', border: gone ? 'rgba(31,29,26,.12)' : l.reason.trim() ? 'rgba(255,255,255,.75)' : 'rgba(178,58,34,.45)', go: () => t && this.go(l.to), setReason: e => { const v = e.target.value; this.updNote(n.id, x => { x.links[i].reason = v; }); }, remove: () => this.updNote(n.id, x => { x.links.splice(i, 1); }) }; }),
+      linkOpts: notes.filter(x => x.id !== n.id && !n.links.some(l => l.to === x.id)).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 40)}` })),
+      addLink: e => { const v = e.target.value; if (v && v !== n.id) this.updNote(n.id, x => { if (!x.links.some(l => l.to === v)) x.links.push({ to: v, reason: '' }); }); },
+      backs, backCount: backs.length, noBacks: !backs.length,
+      entries: d.index.filter(e => e.ids.includes(n.id)).map(e => ({ term: e.term, go: () => this.nav({ view: 'index' }) })),
+      entryOpts: d.index.filter(e => !e.ids.includes(n.id)).map(e => ({ term: e.term })), noIndex: !d.index.length, goIndex: () => this.nav({ view: 'index' }),
+      addEntry: e => { const v = e.target.value; if (v) this.upd(dd => { const en = dd.index.find(x => x.term === v); if (en && !en.ids.includes(n.id)) en.ids.push(n.id); }); },
+      used: d.projects.filter(p => p.items.some(i => i.t === 'n' && i.id === n.id)).map(p => ({ kind: p.kind, title: p.title, go: () => this.nav({ view: 'projects', proj: p.id }) })),
+      projOpts: d.projects.filter(p => !p.items.some(i => i.t === 'n' && i.id === n.id)).map(p => ({ id: p.id, title: `${p.kind}: ${T(p.title, 34)}` })),
+      addProj: e => { const v = e.target.value; if (v) this.upd(dd => { const p = dd.projects.find(x => x.id === v); if (p) p.items.push({ t: 'n', id: n.id }); }); },
+      split: () => this.openSplit(n), del: () => this.askDelete(n, kids.length, backs.length), inGraph: () => this.nav({ view: 'graph', graph: { mode: 'local', depth: s.graph.depth, sel: null } })
+    } };
+  }
+  vInbox(s, d, notes, byId, mobile) {
+    const SB = window.SB, T = SB.trunc, pr = s.proc, slip = pr && d.fleeting.find(f => f.id === pr.fid);
+    const fleet = d.fleeting.map((f, fi) => { const delay = Math.min(fi, 8) * 35 + 'ms'; const days = Math.floor((Date.now() - f.ts) / SB.DAY), sel = !!slip && slip.id === f.id, stale = days >= 4; return { delay, text: f.text, origin: f.origin, agoText: (days < 1 ? 'today' : days === 1 ? 'yesterday' : `${days} days`) + (stale ? ' · going stale' : ''), agoColor: stale ? '#B23A22' : '#5E5A52', bg: sel ? '#F2E3A6' : 'rgba(247,237,196,.85)', ring: sel ? '0 0 0 2px #1F1D1A, 0 8px 20px rgba(120,90,20,.12)' : '0 1px 2px rgba(120,90,20,.06)', pick: () => this.setState({ proc: blankProc(f.id) }) }; });
+    const stacked = s.w < 1180;
+    let P = { none: !slip, active: !!slip, showList: !(stacked && slip), listDisplay: stacked && slip ? 'none' : 'flex', mobileBack: stacked && !!slip, back: () => this.setState({ proc: null }) };
+    if (slip) {
+      const setP = patch => this.setState(st => ({ proc: Object.assign({}, st.proc, typeof patch === 'function' ? patch(st.proc) : patch) }));
+      const q = (pr.q || '').toLowerCase().trim();
+      const pool = notes.filter(x => !q || x.id.startsWith(q) || (x.title || '').toLowerCase().includes(q));
+      const cands = pool.slice(0, q ? 9 : 8).map(x => { const sel = pr.parent === x.id; return { id: x.id, title: T(x.title, 56), becomes: SB.nextChild(x.id, d.notes), border: sel ? '2px solid #1F1D1A' : '1px solid #DDD6C8', bg: sel ? '#fff' : 'rgba(255,255,255,.5)', becColor: sel ? '#B23A22' : '#6B665D', pick: () => setP({ parent: x.id }) }; });
+      const topSel = pr.parent === '';
+      cands.push({ id: '—', title: notes.length ? 'Start a new line of thought' : 'Your first note', becomes: SB.nextChild('', d.notes), border: topSel ? '2px solid #1F1D1A' : '1px dashed #C9C1B1', bg: topSel ? '#fff' : 'transparent', becColor: topSel ? '#B23A22' : '#6B665D', pick: () => setP({ parent: '' }) });
+      const newId = pr.parent == null ? '…' : SB.nextChild(pr.parent, d.notes);
+      const ok1 = pr.title.trim() && pr.body.trim().length > 20, ok2 = pr.parent != null, needLinks = notes.length > 0, ok3 = !needLinks || pr.links.length > 0;
+      const st = slip.text.toLowerCase().replace(/^from l-\d+:\s*/, '').trim();
+      const copied = st.length > 12 && (pr.body.toLowerCase().includes(st) || pr.title.toLowerCase().trim() === st);
+      const hint = copied ? 'Rephrase before filing.' : !pr.title.trim() ? 'Start with a one-line claim.' : !ok1 ? 'Explain it in a few sentences.' : !ok2 ? 'Choose where it goes in the sequence.' : !ok3 ? 'Link it to at least one note.' : pr.links.some(l => !l.reason.trim()) ? 'Ready, though a link without a reason is easy to forget.' : 'Ready to file.';
+      const dot = on => on ? ['#1F1D1A', '#F3EFE6'] : ['transparent', '#1F1D1A'];
+      const can = !!(ok1 && ok2 && ok3 && !copied);
+      const pos = d.fleeting.indexOf(slip);
+      P = Object.assign(P, {
+        pos: pos + 1, total: d.fleeting.length, slip: slip.text, title: pr.title, body: pr.body, q: pr.q, copied,
+        onTitle: e => setP({ title: e.target.value }), onBody: e => setP({ body: e.target.value }), onQ: e => setP({ q: e.target.value }),
+        s1bg: dot(ok1)[0], s1fg: dot(ok1)[1], s2bg: dot(ok2)[0], s2fg: dot(ok2)[1], s3bg: dot(ok3 && needLinks)[0], s3fg: dot(ok3 && needLinks)[1],
+        cands, needLinks, firstNote: !needLinks,
+        links: pr.links.map((l, i) => ({ id: l.to, title: byId[l.to] ? T(byId[l.to].title, 50) : '', reason: l.reason, border: l.reason.trim() ? '#DDD6C8' : 'rgba(178,58,34,.45)', setReason: e => { const v = e.target.value; setP(p => ({ links: p.links.map((x, j) => j === i ? { to: x.to, reason: v } : x) })); }, remove: () => setP(p => ({ links: p.links.filter((_, j) => j !== i) })) })),
+        linkOpts: notes.filter(x => !pr.links.some(l => l.to === x.id)).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 44)}` })),
+        addLink: e => { const v = e.target.value; if (v) setP(p => ({ links: p.links.concat([{ to: v, reason: '' }]) })); },
+        newId, hint, hintColor: can ? '#2C2A26' : '#6B665D', disabled: !can, btnOpacity: can ? 1 : .35,
+        discard: () => { const fid = slip.id, copy = Object.assign({}, slip); this.upd(dd => { dd.fleeting = dd.fleeting.filter(f => f.id !== fid); }); const nextS = d.fleeting[pos + 1] || d.fleeting[pos - 1]; this.setState({ proc: nextS && !mobile ? blankProc(nextS.id) : null }); this.toast('Slip discarded.', 'Undo', () => this.upd(dd => { dd.fleeting.splice(Math.min(pos, dd.fleeting.length), 0, copy); })); },
+        file: () => {
+          if (!can) return; const id = newId, fid = slip.id;
+          this.upd(dd => { const now = Date.now(); dd.notes.push(SB.mk({ id, title: pr.title.trim(), body: pr.body.trim(), source: pr.source || '', links: pr.links, ownWords: true, oneIdea: false, created: now, edited: now, visited: now })); dd.fleeting = dd.fleeting.filter(f => f.id !== fid); });
+          const rest = d.fleeting.filter(f => f.id !== fid);
+          this.setState({ proc: null, view: 'note', cur: id, editing: false });
+          this.toast(`Filed as ${id}.`, rest.length ? `Next slip (${rest.length})` : '', rest.length ? () => this.nav({ view: 'inbox', proc: blankProc(rest[0].id) }) : null);
+        }
+      });
+    }
+    return { fleet, inboxEmpty: !d.fleeting.length, P };
+  }
+  vReview(s, d, notes, byId, rv) {
+    const SB = window.SB, T = SB.trunc, touched = s.revTouched;
+    const reasonList = [];
+    notes.forEach(n => n.links.forEach((l, i) => { const k = n.id + '>' + l.to; if (byId[l.to] && (!l.reason.trim() || touched[k])) reasonList.push({ n, l, i, k }); }));
+    const reasons = reasonList.slice(0, 6).map(({ n, l, k }) => ({ from: n.id, to: l.to, fromTitle: T(n.title, 64), toTitle: T(byId[l.to].title, 64), val: l.reason, done: !!l.reason.trim(), mark: l.reason.trim() ? '✓' : '', go: () => this.go(n.id), onChange: e => { const v = e.target.value; this.setState(st => ({ revTouched: Object.assign({}, st.revTouched, { [k]: true }) })); this.updNote(n.id, x => { const li = x.links.findIndex(y => y.to === l.to); if (li >= 0) x.links[li].reason = v; }); } }));
+    const lim = (arr, k) => arr.slice(0, k);
+    const islands = lim(rv.islands, 5).map(n => ({ id: n.id, title: T(n.title, 70), go: () => this.go(n.id), opts: notes.filter(x => x.id !== n.id).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 40)}` })), add: e => { const v = e.target.value; if (v) { this.updNote(n.id, x => { x.links.push({ to: v, reason: '' }); }); this.toast(`Linked ${n.id} → ${v}. Say why in the list above.`); } } }));
+    const unreachable = lim(rv.unreachable, 5).map(n => ({ id: n.id, title: T(n.title, 70), go: () => this.go(n.id), opts: d.index.map(e => ({ term: e.term })), add: e => { const v = e.target.value; if (v) this.upd(dd => { const en = dd.index.find(x => x.term === v); if (en && !en.ids.includes(n.id)) en.ids.push(n.id); }); } }));
+    const unchecked = lim(rv.unchecked, 5).map(n => ({ id: n.id, title: T(n.title, 70), go: () => this.go(n.id), needOwn: !n.ownWords, needOne: !n.oneIdea, markOwn: () => this.updNote(n.id, x => { x.ownWords = true; }), markOne: () => this.updNote(n.id, x => { x.oneIdea = true; }), split: () => { this.go(n.id); setTimeout(() => this.openSplit(this.state.d.notes.find(x => x.id === n.id)), 0); } }));
+    const more = (arr, k) => arr.length > k ? `+ ${arr.length - k} more` : '';
+    const resurface = rv.resurface.map(n => ({ id: n.id, title: T(n.title, 70), when: 'Last opened ' + SB.ago(n.visited || n.edited), go: () => this.go(n.id) }));
+    return { R: {
+      total: rv.total, noNotes: !notes.length, hasNotes: notes.length > 0, clean: notes.length > 0 && rv.total === 0, summary: rv.total ? `${rv.total} thing${rv.total > 1 ? 's' : ''} to tend to` : 'Nothing to tend to',
+      reasons, hasReasons: reasons.length > 0, reasonCount: rv.noReason.length, reasonsMore: more(reasonList, 6),
+      islands, hasIslands: islands.length > 0, islandCount: rv.islands.length, islandsMore: more(rv.islands, 5),
+      unreachable, hasUnreachable: unreachable.length > 0, unreachCount: rv.unreachable.length, unreachMore: more(rv.unreachable, 5), noIndex: !d.index.length, goIndex: () => this.nav({ view: 'index' }),
+      unchecked, hasUnchecked: unchecked.length > 0, uncheckedCount: rv.unchecked.length, uncheckedMore: more(rv.unchecked, 5),
+      resurface, hasResurface: resurface.length > 0, random: () => this.random(), goInbox: () => this.nav({ view: 'inbox' })
+    } };
+  }
+  vGraph(s, notes, byId, curId, mobile) {
+    const SB = window.SB, T = SB.trunc, g = s.graph;
+    if (!notes.length) return { G: { has: false, none: true } };
+    const center = curId, gr = SB.buildGraph(notes, g.mode, center, g.depth);
+    const sel = byId[g.sel] && gr.pos[g.sel] ? g.sel : center;
+    const touches = e => e.a === sel || e.b === sel;
+    const nodes = Object.entries(gr.pos).map(([id, p]) => {
+      const isC = g.mode === 'local' && id === center, isS = id === sel, isl = gr.island(id), root = g.mode === 'whole' && p.ring === 0;
+      const size = isC ? 18 : root ? 14 : 10;
+      // Canvas titles only where there's room: local 1-step (centre + ring), or an explicitly picked node. Everything else: ID + hover title + side panel.
+      const roomy = g.mode === 'local' && g.depth === 1 && !mobile;
+      const picked = !!g.sel && isS;
+      const showLabel = (roomy && (isC || p.ring === 1)) || picked;
+      const full = isS || isC;
+      const above = p.y < 50 && !isC, off = size / 2 + 8;
+      const side = p.x > 82 ? 'right' : p.x < 18 ? 'left' : 'mid';
+      const hx = side === 'right' ? 'calc(-100% + 14px)' : side === 'left' ? '-14px' : '-50%';
+      const labelTf = above ? `translate(${hx}, calc(-100% - ${off}px))` : `translate(${hx}, ${off + 16}px)`;
+      return { id, left: p.x + '%', top: p.y + '%', size: size + 'px', tf: `translate(-50%, -${size / 2}px)`, labelTf, labelZ: isS ? 2 : 1, labelBg: isS ? 'rgba(253,251,247,.96)' : 'rgba(253,251,247,.82)', labelMax: full ? '170px' : '120px', bg: isS && !isC ? '#B23A22' : isC ? '#1F1D1A' : isl ? 'rgba(253,251,247,.6)' : '#FBF9F4', border: isS ? '#B23A22' : isl ? '#8F897E' : '#1F1D1A', bstyle: isl ? 'dashed' : 'solid', label: showLabel ? T(byId[id].title, full ? (mobile ? 30 : 48) : 26) : '', labelAlign: side === 'right' ? 'right' : side === 'left' ? 'left' : 'center', fullTitle: `${id} · ${byId[id].title}`, hasLabel: showLabel, idColor: isS ? '#B23A22' : '#1F1D1A', z: isS || isC ? 3 : 2, pick: e => { e.stopPropagation(); this.setState({ graph: Object.assign({}, g, { sel: id }) }); }, open: e => { e.stopPropagation(); this.go(id); } };
+    });
+    const lines = gr.edges.map((e, i) => { const a = gr.pos[e.a], b = gr.pos[e.b], hot = touches(e); return React.createElement('line', { key: i, x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: e.type === 'seq' ? '#1F1D1A' : '#B23A22', strokeOpacity: hot ? .95 : e.type === 'seq' ? .38 : e.weak ? .35 : .62, strokeWidth: hot ? 2.2 : 1.3, strokeDasharray: e.type === 'seq' ? 'none' : e.weak ? '1.5 5' : '5 4', vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round' }); });
+    const edgesEl = React.createElement('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' } }, lines);
+    const sn = byId[sel];
+    const lc = sn.links.filter(l => byId[l.to]).length, bc = notes.filter(x => x.links.some(l => l.to === sel)).length;
+    const islandList = notes.filter(n => gr.island(n.id) || (!SB.buildGraph ? false : false)).filter(n => !n.links.some(l => byId[l.to]) && !notes.some(x => x.links.some(l => l.to === n.id)));
+    const seg = (cur, val, label, fn) => ({ label, bg: cur === val ? '#1F1D1A' : 'transparent', color: cur === val ? '#F3EFE6' : '#4A463F', pick: fn });
+    return { G: {
+      has: true, none: false, nodes, edgesEl, lonely: g.mode === 'local' && gr.count === 1,
+      modes: [seg(g.mode, 'local', 'Around this note', () => this.setState({ graph: Object.assign({}, g, { mode: 'local', sel: null }) })), seg(g.mode, 'whole', 'Whole box', () => this.setState({ graph: Object.assign({}, g, { mode: 'whole', sel: null }) }))],
+      showDepth: g.mode === 'local', depths: [seg(g.depth, 1, '1 step', () => this.setState({ graph: Object.assign({}, g, { depth: 1 }) })), seg(g.depth, 2, '2 steps', () => this.setState({ graph: Object.assign({}, g, { depth: 2 }) }))],
+      centerId: center, centerTitle: T(byId[center].title, 60), count: gr.count,
+      selId: sel, selTitle: (sn.title || '').trim() || 'Untitled', selExcerpt: T(SB.plain(sn.body).replace(/\n+/g, ' '), 180), selStats: `${lc} link${lc === 1 ? '' : 's'} out · ${bc} in`, selIsland: !lc && !bc,
+      canCenter: g.mode === 'local' && sel !== center, open: () => this.go(sel), recenter: () => this.setState({ cur: sel, graph: Object.assign({}, g, { sel: null }) }), clear: () => this.setState({ graph: Object.assign({}, g, { sel: null }) }),
+      islands: islandList.slice(0, 8).map(n => ({ id: n.id, title: T(n.title, 44), pick: () => this.setState({ cur: n.id, graph: Object.assign({}, g, { mode: 'local', sel: null }) }) })), hasIslands: islandList.length > 0, islandCount: islandList.length
+    } };
+  }
+  vLit(s, d) {
+    const SB = window.SB, T = SB.trunc, lt = s.lit, len = lt.text.trim().length;
+    const setL = k => e => { const v = e.target.value; this.setState(st => ({ lit: Object.assign({}, st.lit, { [k]: v }) })); };
+    const quote = /^\s*["“'‘]/.test(lt.text) || /["“][^"”]{40,}["”]?/.test(lt.text);
+    const can = !!lt.src && len > 0 && len <= 600;
+    const warn = len > 280 ? 'Too long for a literature note. Keep only what you\'ll need, in your words.' : quote ? 'Looks like a quote. Rephrase it, or keep the quote short and note the page.' : (len > 0 && lt.src && !lt.page.trim()) ? 'Add the page so you can find it again.' : '';
+    const litGroups = d.sources.filter(x => d.lit.some(l => l.src === x.id)).map(x => ({
+      title: x.title, author: x.author, year: x.year,
+      add: () => { this.setState({ lit: Object.assign({}, s.lit, { src: x.id }) }); if (this._litTop) this._litTop.scrollTop = 0; },
+      notes: d.lit.filter(l => l.src === x.id).map(l => ({ id: l.id, text: l.text, pageText: l.page ? `p. ${l.page}` : '', develop: () => { const fid = 'f' + Date.now(); this.upd(dd => { dd.fleeting.unshift({ id: fid, text: `From ${l.id}: ${l.text}`, origin: 'Literature note', ts: Date.now() }); }); this.nav({ view: 'inbox', proc: blankProc(fid, l.src) }); } }))
+    }));
+    const orphans = d.lit.filter(l => !d.sources.some(x => x.id === l.src));
+    return { LT: {
+      hasSources: d.sources.length > 0, noSources: !d.sources.length, goSources: () => this.nav({ view: 'sources' }), ref: this.litTopRef,
+      src: lt.src, text: lt.text, page: lt.page, onSrc: setL('src'), onText: setL('text'), onPage: setL('page'),
+      count: `${len} / 280`, countColor: len > 280 ? '#B23A22' : '#6B665D', warn, hasWarn: !!warn, warnColor: len > 280 || quote ? '#B23A22' : '#6B665D',
+      disabled: !can, opacity: can ? 1 : .35,
+      save: () => { if (!can) return; this.upd(dd => { const max = dd.lit.reduce((m, l) => Math.max(m, +String(l.id).replace(/\D/g, '') || 0), 0); dd.lit.push({ id: 'L-' + (max + 1), src: lt.src, text: lt.text.trim(), page: lt.page.trim() }); }); this.setState({ lit: { src: lt.src, text: '', page: '' } }); this.toast('Literature note saved.'); },
+      empty: !d.lit.length, hasOrphans: orphans.length > 0, orphanText: `${orphans.length} literature note${orphans.length > 1 ? 's' : ''} belong to a deleted source.`
+    }, litGroups };
+  }
+  vMisc(s, d, notes, byId) {
+    const SB = window.SB, T = SB.trunc;
+    // sources
+    const srcRows = d.sources.map(x => { const lc = d.lit.filter(l => l.src === x.id).length, cc = notes.filter(m => m.source === x.id).length; return { title: x.title, author: x.author, year: x.year || '—', kind: x.kind, litCount: lc, citeCount: cc, meta: `${x.author} · ${x.year || 'n.d.'} · ${lc} lit · ${cc} cited`, go: () => this.nav({ view: 'lit', lit: { src: x.id, text: '', page: '' } }), remove: e => { e.stopPropagation(); this.setState({ confirm: { title: `Remove "${T(x.title, 40)}"?`, body: (lc || cc) ? `${lc} literature note${lc === 1 ? '' : 's'} will be deleted with it. ${cc} permanent note${cc === 1 ? '' : 's'} keep their text but lose the citation.` : 'Nothing references this source yet.', ok: 'Remove source', danger: true, run: () => { this.upd(dd => { dd.sources = dd.sources.filter(y => y.id !== x.id); dd.lit = dd.lit.filter(l => l.src !== x.id); dd.notes.forEach(m => { if (m.source === x.id) { m.source = ''; m.page = ''; } }); }); this.setState({ confirm: null }); } } }); } }; });
+    const sd = s.srcDraft, setSd = k => e => { const v = e.target.value; this.setState(st => ({ srcDraft: Object.assign({}, st.srcDraft, { [k]: v, err: '' }) })); };
+    const srcDraft = { title: sd.title, author: sd.author, year: sd.year, kind: sd.kind, err: sd.err, hasErr: !!sd.err, onTitle: setSd('title'), onAuthor: setSd('author'), onYear: setSd('year'), onKind: setSd('kind'),
+      save: () => { const t = sd.title.trim(); if (!t) return this.setState({ srcDraft: Object.assign({}, sd, { err: 'A source needs a title.' }) }); if (sd.year.trim() && !/^\d{3,4}$/.test(sd.year.trim())) return this.setState({ srcDraft: Object.assign({}, sd, { err: 'Year should be a number, like 2017.' }) }); if (d.sources.some(x => x.title.toLowerCase() === t.toLowerCase() && x.author.toLowerCase() === (sd.author.trim() || 'Unknown').toLowerCase())) return this.setState({ srcDraft: Object.assign({}, sd, { err: 'That source is already in your list.' }) }); this.upd(dd => { dd.sources.push({ id: 's' + Date.now(), title: t, author: sd.author.trim() || 'Unknown', year: sd.year.trim(), kind: sd.kind }); }); this.setState({ srcDraft: { title: '', author: '', year: '', kind: 'Book', err: '' } }); this.toast('Source added. Take literature notes as you read it.'); } };
+    // index
+    const idxRows = d.index.map(e => { const live = e.ids.filter(i => byId[i]).sort(SB.cmpId); return { term: e.term, notes: live.map(i => ({ id: i, title: T(byId[i].title, 60), go: () => this.go(i), unpin: ev => { ev.stopPropagation(); this.upd(dd => { const en = dd.index.find(x => x.term === e.term); en.ids = en.ids.filter(x => x !== i); }); } })), empty: !live.length, warnMany: live.length > 4, remove: () => { const run = () => { this.upd(dd => { dd.index = dd.index.filter(x => x.term !== e.term); }); this.setState({ confirm: null }); }; if (live.length) this.setState({ confirm: { title: `Remove "${e.term}"?`, body: `The notes stay; only this entry point goes. ${live.length} note${live.length > 1 ? 's' : ''} may become unreachable from the index.`, ok: 'Remove entry', danger: true, run } }); else run(); } }; });
+    const termDraft = s.termDraft, termErr = s.termErr;
+    const addTerm = () => { const t = termDraft.trim(); if (!t) return; if (d.index.some(e => e.term.toLowerCase() === t.toLowerCase())) return this.setState({ termErr: `"${t}" is already an entry.` }); this.upd(dd => { dd.index.push({ term: t, ids: [] }); dd.index.sort((a, b) => a.term.localeCompare(b.term)); }); this.setState({ termDraft: '', termErr: '' }); };
+    // projects
+    const cp = d.projects.find(p => p.id === s.proj) || d.projects[0];
+    const projList = d.projects.map(p => { const on = cp && p.id === cp.id; const c = p.items.filter(i => i.t === 'n').length; return { kind: p.kind, title: p.title || 'Untitled project', count: c, bg: on ? 'rgba(255,255,255,.72)' : 'transparent', shadow: on ? '0 1px 2px rgba(60,45,20,.06)' : 'none', go: () => this.vt({ proj: p.id }) }; });
+    let PR = { has: false, none: true, rows: [], opts: [] };
+    if (cp) {
+      const edit = fn => this.upd(dd => { const p = dd.projects.find(x => x.id === cp.id); if (p) fn(p); });
+      const rows = []; let prevNote = null, bridged = false, gaps = 0;
+      cp.items.forEach((it, k) => {
+        if (it.t === 'b') { rows.push({ isNote: false, isBridge: true, isGap: false, isGone: false, key: 'b' + k, text: it.text, onText: e => { const v = e.target.value; edit(p => { p.items[k].text = v; }); }, remove: () => edit(p => { p.items.splice(k, 1); }) }); bridged = true; return; }
+        const n = byId[it.id];
+        if (!n) { rows.push({ isNote: false, isBridge: false, isGap: false, isGone: true, id: it.id, remove: () => edit(p => { p.items.splice(k, 1); }) }); return; }
+        if (prevNote && !bridged && !SB.connected(prevNote, it.id, byId)) { gaps++; const at = k; rows.push({ isNote: false, isBridge: false, isGap: true, isGone: false, gapText: `Nothing connects ${prevNote} and ${it.id} yet.`, addBridge: () => edit(p => { p.items.splice(at, 0, { t: 'b', text: '' }); }) }); }
+        const ps = SB.plain(n.body).split(/\n\s*\n/).filter(x => x.trim());
+        rows.push({ isNote: true, isBridge: false, isGap: false, isGone: false, id: n.id, title: (n.title || '').trim() || 'Untitled', paras: ps.map(t => ({ t })), go: () => this.go(n.id), up: () => edit(p => { if (k > 0) { const t = p.items[k - 1]; p.items[k - 1] = p.items[k]; p.items[k] = t; } }), down: () => edit(p => { if (k < p.items.length - 1) { const t = p.items[k + 1]; p.items[k + 1] = p.items[k]; p.items[k] = t; } }), remove: () => edit(p => { p.items.splice(k, 1); }) });
+        prevNote = it.id; bridged = false;
+      });
+      const words = cp.items.reduce((m, it) => m + ((it.t === 'b' ? it.text : (byId[it.id] ? byId[it.id].body : '')) || '').split(/\s+/).filter(Boolean).length, 0);
+      const kinds = ['Essay', 'Article', 'Talk', 'Workshop', 'Thesis chapter', 'Book chapter'];
+      PR = { has: true, none: false, title: cp.title, kind: cp.kind, rows, empty: !cp.items.length, count: cp.items.filter(i => i.t === 'n').length,
+        meta: `${cp.items.filter(i => i.t === 'n').length} notes · ~${words} words` + (gaps ? ` · ${gaps} gap${gaps > 1 ? 's' : ''} to bridge` : ''),
+        onTitle: e => { const v = e.target.value.replace(/\n/g, ' '); edit(p => { p.title = v; }); }, kinds: kinds.map(k => ({ k })), onKind: e => { const v = e.target.value; edit(p => { p.kind = v; }); },
+        opts: notes.filter(x => !cp.items.some(i => i.t === 'n' && i.id === x.id)).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 44)}` })),
+        add: e => { const v = e.target.value; if (v) edit(p => { p.items.push({ t: 'n', id: v }); }); }, addBridgeEnd: () => edit(p => { p.items.push({ t: 'b', text: '' }); }),
+        exportMd: () => { const ok = SB.download(`${(cp.title || 'draft').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'draft'}.md`, SB.projectMarkdown(cp, d), 'text/markdown'); this.toast(ok ? 'Draft downloaded as Markdown.' : 'Download blocked by the browser.'); },
+        copyMd: () => { const md = SB.projectMarkdown(cp, d); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).then(() => this.toast('Draft copied as Markdown.'), () => this.toast('Clipboard blocked. Use Download instead.')); else this.toast('Clipboard unavailable. Use Download instead.'); },
+        del: () => this.setState({ confirm: { title: `Delete "${T(cp.title, 40)}"?`, body: 'The notes stay in your slip-box. Only this draft and its bridges are removed.', ok: 'Delete project', danger: true, run: () => { this.upd(dd => { dd.projects = dd.projects.filter(p => p.id !== cp.id); }); this.setState({ confirm: null, proj: null }); } } })
+      };
+    }
+    const addProject = () => { const t = s.projDraft.trim(); if (!t) return; const id = 'p' + Date.now(); this.upd(dd => { dd.projects.push({ id, kind: 'Essay', title: t, items: [] }); }); this.setState({ projDraft: '', proj: id }); };
+    // capture home (mobile)
+    const hr = new Date().getHours(), part = hr < 12 ? 'morning' : hr < 18 ? 'afternoon' : 'evening';
+    const lastN = [...notes].sort((a, b) => (b.visited || 0) - (a.visited || 0))[0];
+    const mic = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    const C = { greeting: `Good ${part}, ${(s.user.name || '').split(' ')[0]}`, text: s.capText, onText: e => this.setState({ capText: e.target.value }), save: () => this.saveCap(), canSave: !!s.capText.trim(), canSaveNot: !s.capText.trim(), saveOpacity: s.capText.trim() ? 1 : .35,
+      micSupported: mic, noMic: !mic, micLabel: s.listening ? 'Listening… tap to stop' : 'Speak', micBg: s.listening ? '#B23A22' : 'rgba(255,255,255,.7)', micColor: s.listening ? '#fff' : '#1F1D1A', micAnim: s.listening ? 'pulse 1.4s ease infinite' : 'none', toggleMic: () => this.toggleMic(),
+      inboxCount: d.fleeting.length, hasInbox: d.fleeting.length > 0, inboxText: d.fleeting.length ? `${d.fleeting.length} slip${d.fleeting.length > 1 ? 's' : ''} waiting` : 'Inbox is clear', process: () => this.nav({ view: 'inbox' }),
+      recent: d.fleeting.slice(0, 3).map(f => ({ text: f.text, when: SB.ago(f.ts) })), hasRecent: d.fleeting.length > 0,
+      hasLast: !!lastN, lastId: lastN ? lastN.id : '', lastTitle: lastN ? T(lastN.title, 60) : '', openLast: () => lastN && this.go(lastN.id) };
+    return { srcRows, srcDraft, srcEmpty: !d.sources.length, idxRows, idxEmpty: !d.index.length, termDraft, termErr, hasTermErr: !!termErr, onTerm: e => this.setState({ termDraft: e.target.value, termErr: '' }), onTermKey: e => { if (e.key === 'Enter') addTerm(); }, addTerm, projList, PR, projDraft: s.projDraft, onProjDraft: e => this.setState({ projDraft: e.target.value }), onProjKey: e => { if (e.key === 'Enter') addProject(); }, addProject, projEmpty: !d.projects.length, C };
+  }
+  vOverlays(s, d, notes, byId, curId, mobile, rv) {
+    const SB = window.SB, T = SB.trunc;
+    const cap = { open: s.cap, text: s.capText, ref: this.capRef, close: () => { this.stopMic(); this.setState({ cap: false }); }, stop: e => e.stopPropagation(), onText: e => this.setState({ capText: e.target.value }), save: () => this.saveCap(), onKey: e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); this.saveCap(); } } };
+    // palette
+    let pal = { open: false };
+    if (s.pal.open) {
+      const q = s.pal.q.trim().toLowerCase(), res = [];
+      const close = fn => () => { this.setState({ pal: { open: false, q: '', sel: 0 } }); fn(); };
+      const cmds = [['New fleeting note', 'N', () => this.openCap()], ['Toggle focus mode', 'F', () => { if (curId) this.nav({ view: 'note', cur: curId, focus: !s.focus }); }], ['Random note', '', () => this.random()], ['Process inbox', '', () => this.nav({ view: 'inbox' })], ['Review the box', '', () => this.nav({ view: 'review' })], ['Open graph', '', () => this.nav({ view: 'graph' })], ['Projects', '', () => this.nav({ view: 'projects' })], ['Settings & data', '', () => this.setState({ settings: true })]];
+      const push = (group, kind, label, sub, fn) => res.push({ group, kind, label, sub, run: close(fn) });
+      if (!q) {
+        [...notes].sort((a, b) => (b.visited || 0) - (a.visited || 0)).slice(0, 5).forEach(n => push('Recent', n.id, T(n.title, 70), '', () => this.go(n.id)));
+        cmds.forEach(([l, k, f]) => push('Commands', k || '›', l, '', f));
+      } else {
+        const scored = notes.map(n => { const t = (n.title || '').toLowerCase(), b = (n.body || '').toLowerCase(); const sc = n.id === q ? 0 : n.id.startsWith(q) ? 1 : t.includes(q) ? 2 : b.includes(q) ? 3 : 9; return { n, sc, bi: b.indexOf(q) }; }).filter(x => x.sc < 9).sort((a, b) => a.sc - b.sc || SB.cmpId(a.n.id, b.n.id)).slice(0, 8);
+        scored.forEach(({ n, sc, bi }) => push('Notes', n.id, T(n.title, 70), sc === 3 ? '…' + SB.plain(n.body).slice(Math.max(0, bi - 30), bi + 60).replace(/\n+/g, ' ') + '…' : '', () => this.go(n.id)));
+        d.sources.filter(x => (x.title + ' ' + x.author).toLowerCase().includes(q)).slice(0, 3).forEach(x => push('Sources', 'SRC', T(x.title, 60), x.author + (x.year ? ' · ' + x.year : ''), () => this.nav({ view: 'lit', lit: { src: x.id, text: '', page: '' } })));
+        d.lit.filter(l => l.text.toLowerCase().includes(q)).slice(0, 3).forEach(l => push('Literature', l.id, T(l.text, 70), '', () => this.nav({ view: 'lit' })));
+        d.index.filter(e => e.term.toLowerCase().includes(q)).slice(0, 3).forEach(e => push('Index', '#', e.term, `${e.ids.filter(i => byId[i]).length} notes`, () => this.nav({ view: 'index' })));
+        cmds.filter(([l]) => l.toLowerCase().includes(q)).forEach(([l, k, f]) => push('Commands', k || '›', l, '', f));
+      }
+      const sel = Math.max(0, Math.min(s.pal.sel, res.length - 1));
+      const looksId = SB.isValidId(q) && !byId[q];
+      pal = { open: true, q: s.pal.q, ref: this.palRef, close: () => this.setState({ pal: { open: false, q: '', sel: 0 } }), stop: e => e.stopPropagation(),
+        onQ: e => this.setState({ pal: { open: true, q: e.target.value, sel: 0 } }),
+        onKey: e => { if (e.key === 'ArrowDown') { e.preventDefault(); this.setState({ pal: Object.assign({}, s.pal, { sel: Math.min(sel + 1, res.length - 1) }) }); } else if (e.key === 'ArrowUp') { e.preventDefault(); this.setState({ pal: Object.assign({}, s.pal, { sel: Math.max(sel - 1, 0) }) }); } else if (e.key === 'Enter') { e.preventDefault(); if (res[sel]) res[sel].run(); } },
+        items: res.map((r, i) => Object.assign(r, { showGroup: i === 0 || res[i - 1].group !== r.group, bg: i === sel ? 'rgba(31,29,26,.06)' : 'transparent', hasSub: !!r.sub, hover: () => { if (s.pal.sel !== i) this.setState({ pal: Object.assign({}, s.pal, { sel: i }) }); } })),
+        empty: !res.length, emptyText: looksId ? `No note ${q} yet. IDs are given when you file a note behind its neighbour.` : `Nothing matches "${s.pal.q.trim()}".` };
+    }
+    // split
+    const sp = s.split;
+    const SP = sp ? { open: true, id: sp.id, newId: sp.newId, a: sp.a, b: sp.b, title: sp.title, onA: e => this.setState({ split: Object.assign({}, sp, { a: e.target.value }) }), onB: e => this.setState({ split: Object.assign({}, sp, { b: e.target.value }) }), onTitle: e => this.setState({ split: Object.assign({}, sp, { title: e.target.value }) }), ok: () => this.doSplit(), cancel: () => this.setState({ split: null }), stop: e => e.stopPropagation(), disabled: !(sp.b.trim() && sp.title.trim() && sp.a.trim()), opacity: (sp.b.trim() && sp.title.trim() && sp.a.trim()) ? 1 : .35 } : { open: false };
+    // confirm
+    const cf = s.confirm;
+    const CF = cf ? { open: true, title: cf.title, body: cf.body, ok: cf.ok, okBg: cf.danger ? '#B23A22' : '#1F1D1A', needsText: !!cf.requireText, requireText: cf.requireText || '', typed: cf.typed || '', onTyped: e => this.setState({ confirm: Object.assign({}, cf, { typed: e.target.value }) }), disabled: !!cf.requireText && (cf.typed || '').trim().toLowerCase() !== cf.requireText, opacity: (!cf.requireText || (cf.typed || '').trim().toLowerCase() === cf.requireText) ? 1 : .35, run: () => { if (cf.requireText && (cf.typed || '').trim().toLowerCase() !== cf.requireText) return; cf.run(); }, cancel: () => this.setState({ confirm: null }), stop: e => e.stopPropagation() } : { open: false };
+    // settings
+    const coachDefs = [['strong', 'Strong', 'Checklist and a question on every note'], ['light', 'Light', 'Checklist only'], ['off', 'Off', 'Just the tools']];
+    const ST = s.settings ? { open: true, close: () => this.setState({ settings: false, importErr: '' }), stop: e => e.stopPropagation(), name: s.user.name, email: s.user.email, provider: s.user.demo ? 'Sample account. Changes stay in this browser.' : s.user.provider === 'google' ? 'Signed in with Google' : 'Signed in with an email link',
+      onName: e => { const v = e.target.value; const u = Object.assign({}, s.user, { name: v }); try { localStorage.setItem(SESSION, JSON.stringify(u)); } catch (er) {} this.setState({ user: u }); },
+      coach: coachDefs.map(([v, l, sub]) => ({ label: l, sub, bg: s.prefs.coach === v ? '#1F1D1A' : 'rgba(255,255,255,.6)', color: s.prefs.coach === v ? '#F3EFE6' : '#1F1D1A', subColor: s.prefs.coach === v ? 'rgba(243,239,230,.75)' : '#6B665D', pick: () => this.setState({ prefs: Object.assign({}, s.prefs, { coach: v }) }) })),
+      stats: `${notes.length} notes · ${d.fleeting.length} in inbox · ${d.sources.length} sources · ${d.lit.length} literature notes`,
+      exportJson: () => this.exportJson(), exportMd: () => this.exportMd(), onImport: e => this.importFile(e), importErr: s.importErr, hasImportErr: !!s.importErr,
+      signOut: () => { this.setState({ settings: false }); this.confirmSignOut(); },
+      wipe: () => this.setState({ confirm: { title: 'Delete every note?', body: 'This clears notes, slips, sources, literature notes, index and projects for this account. It can\'t be undone. Download a backup first.', ok: 'Delete everything', danger: true, requireText: 'delete', run: () => { this.setState({ d: SB.EMPTY(), cur: null, proc: null, proj: null, confirm: null, settings: false, view: 'note' }); this.toast('Your slip-box is empty.'); } } }),
+      delAccount: () => this.setState({ confirm: { title: 'Delete your account?', body: `This removes ${s.user.email} and all of its data from this device and our servers. It can't be undone.`, ok: 'Delete account', danger: true, requireText: 'delete', run: () => { try { localStorage.removeItem(DATA + s.user.email); } catch (er) {} this.signOut(); } } })
+    } : { open: false };
+    const TO = s.toast ? { open: true, msg: s.toast.msg, hasAction: !!s.toast.fn && !!s.toast.label, label: s.toast.label, run: () => { const f = s.toast.fn; this.setState({ toast: null }); if (f) f(); }, close: () => this.setState({ toast: null }), bottom: mobile && !s.focus ? '86px' : '22px' } : { open: false };
+    const tabDefs = [['capture', 'Capture', () => this.nav({ view: 'capture' })], ['inbox', 'Inbox', () => this.nav({ view: 'inbox' })], ['note', 'Box', () => this.nav({ view: 'note', cur: curId })], ['search', 'Search', () => this.setState({ pal: { open: true, q: '', sel: 0 } })], ['more', 'More', () => this.setState({ navOpen: true })]];
+    const tabs = tabDefs.map(([k, l, fn]) => { const on = s.view === k || (k === 'more' && ['review', 'graph', 'lit', 'sources', 'index', 'projects'].includes(s.view)); const badge = k === 'inbox' ? d.fleeting.length : k === 'more' ? rv.total : 0; return { label: l, glyph: GLYPH[k], color: on ? '#1F1D1A' : '#6B665D', weight: on ? 700 : 500, bg: on ? 'rgba(255,255,255,.7)' : 'transparent', hasBadge: badge > 0, badge, badgeBg: k === 'inbox' ? '#F2E3A6' : 'rgba(178,58,34,.14)', go: fn }; });
+    return { cap, pal, SP, CF, ST, TO, tabs, exitFocus: () => this.setFocus(false) };
+  }
+  renderVals() {
+    const s = this.state, SB = window.SB;
+    if (!s.ready || !SB) return { booting: true, signedOut: false, signedIn: false };
+    const w = s.w, mobile = w < 640, narrow = w < 900, stack = w < 1180;
+    const au = s.auth;
+    const A = {
+      pad: mobile ? '26px 22px' : '36px 34px', isEmail: au.step === 'email', isSent: au.step === 'sent', email: au.email, err: au.err, hasErr: !!au.err, inputBorder: au.err ? '#B23A22' : '#DDD6C8',
+      onEmail: e => this.setState({ auth: Object.assign({}, au, { email: e.target.value, err: '' }) }),
+      submit: () => { const em = au.email.trim(); if (!em) return this.setState({ auth: Object.assign({}, au, { err: 'Enter your email to continue.' }) }); if (!EMAIL_RE.test(em)) return this.setState({ auth: Object.assign({}, au, { err: 'That doesn\'t look like an email address.' }) }); this.setState({ auth: Object.assign({}, au, { step: 'sent', email: em.toLowerCase(), resent: false }) }); },
+      onKey: e => { if (e.key === 'Enter') A.submit(); },
+      google: () => this.signIn('reader@gmail.com', { name: 'Reader', provider: 'google' }),
+      openLink: () => this.signIn(au.email),
+      back: () => this.setState({ auth: { step: 'email', email: au.email, err: '', resent: false } }),
+      resend: () => { if (!au.resent) this.setState({ auth: Object.assign({}, au, { resent: true }) }); }, resendLabel: au.resent ? 'Sent again ✓' : 'Resend link',
+      demo: () => this.signIn('sample@slipbox.app', { name: 'Guest', demo: true })
+    };
+    if (!s.user || !s.d) return { booting: false, signedOut: true, signedIn: false, A };
+
+    const d = s.d, all = d.notes;
+    const notes = all.filter(n => !n.deleted).sort((a, b) => SB.cmpId(a.id, b.id));
+    const byId = {}; notes.forEach(n => { byId[n.id] = n; });
+    const curId = byId[s.cur] ? s.cur : (notes[0] && notes[0].id);
+    const focus = s.focus && s.view === 'note' && !!curId;
+    const rv = SB.buildReview(notes, d.index);
+    const T = SB.trunc;
+    const rail = !narrow && !focus && !!s.prefs.sideCollapsed;
+    const L = {
+      mobile, narrow, tablet: narrow && !mobile && !focus, showTabs: mobile && !focus, navOverlay: narrow && s.navOpen, rail, canCollapse: !narrow,
+      mainCols: (narrow || focus) ? 'minmax(0,1fr)' : rail ? '60px minmax(0,1fr)' : '252px minmax(0,1fr)',
+      pad: mobile ? '8px' : narrow ? '10px' : '14px',
+      sideDisplay: focus || rail ? 'none' : (narrow && !s.navOpen ? 'none' : 'flex'), sidePos: narrow ? 'fixed' : 'relative', sideInset: narrow ? '10px' : 'auto', sideW: narrow ? 'min(300px, calc(100vw - 40px))' : 'auto', sideBg: narrow ? 'rgba(244,240,232,.95)' : 'rgba(240,235,225,.5)',
+      noteCols: (stack || focus) ? 'minmax(0,1fr)' : 'minmax(0,1fr) 300px', twoCols: stack ? 'minmax(0,1fr)' : '320px minmax(0,1fr)', graphCols: stack ? 'minmax(0,1fr)' : 'minmax(0,1fr) 300px',
+      scrollOuter: stack ? 'auto' : 'hidden', panelOverflow: stack ? 'visible' : 'auto', rows: stack ? 'max-content' : 'auto',
+      articlePad: focus ? (mobile ? '44px 22px 90px' : '88px 40px 140px') : mobile ? '22px 18px 28px' : narrow ? '28px 28px 32px' : '40px 56px 36px',
+      articleMax: focus ? '720px' : '680px', bodySize: focus && !mobile ? '19.5px' : mobile ? '17px' : '18px', titleSize: mobile ? '26px' : focus ? '36px' : '32px',
+      pagePad: mobile ? '22px 18px 28px' : narrow ? '28px 28px 32px' : '40px 56px 36px', h1Size: mobile ? '26px' : '30px',
+      graphMinH: mobile ? '380px' : stack ? '480px' : '0px', graphFlex: stack ? 'none' : '1',
+      srcCols: mobile ? 'minmax(0,1fr) 28px' : 'minmax(0,2.2fr) minmax(0,1.3fr) 52px 44px 48px 28px', srcHead: !mobile, srcMeta: mobile,
+      splitCols: mobile ? 'minmax(0,1fr)' : 'minmax(0,1fr) minmax(0,1fr)',
+      modalAlign: mobile ? 'flex-end' : 'flex-start', modalPad: mobile ? '0' : '11vh 16px 16px', modalRadius: mobile ? '22px 22px 0 0' : '20px', modalMaxH: mobile ? '88vh' : '78vh',
+      headerPad: mobile ? '10px 12px 10px 16px' : '12px 18px 12px 26px', hideOnMobile: mobile ? 'none' : 'inline-flex'
+    };
+    const views = { capture: 'Capture', note: 'Slip-box', inbox: 'Inbox', review: 'Review', graph: 'Graph', lit: 'Literature notes', sources: 'Sources', index: 'Index', projects: 'Projects' };
+    const navDefs = [['inbox', 'Inbox', d.fleeting.length || '', 'y'], ['review', 'Review', rv.total || '', 'r'], ['note', 'Slip-box', notes.length], ['graph', 'Graph', ''], ['lit', 'Literature notes', d.lit.length], ['sources', 'Sources', d.sources.length], ['index', 'Index', d.index.length], ['projects', 'Projects', d.projects.length]];
+    const NAV_GLYPH = { inbox: '▱', review: '✓', note: '▤', graph: '◎', lit: '¶', sources: '§', index: '#', projects: '✎' };
+    const nav = navDefs.map(([key, label, count, hl]) => { const on = s.view === key; return { label, count, glyph: NAV_GLYPH[key], tip: count ? `${label} (${count})` : label, hasDot: !!(hl && count), dotBg: hl === 'y' ? '#C9A227' : '#B23A22', railBg: on ? 'rgba(255,255,255,.75)' : 'transparent', railColor: on ? '#1F1D1A' : '#5E5A52', bg: on ? 'rgba(255,255,255,.72)' : 'transparent', shadow: on ? '0 1px 2px rgba(60,45,20,.06)' : 'none', weight: on ? 600 : 400, badgeBg: hl === 'y' && count ? '#F2E3A6' : hl === 'r' && count ? 'rgba(178,58,34,.1)' : 'transparent', badgeColor: hl === 'r' && count ? '#B23A22' : hl === 'y' && count ? '#1F1D1A' : '#6B665D', go: () => this.nav(key === 'note' ? { view: 'note', cur: curId } : { view: key }) }; });
+    const tree = notes.map(n => { const on = s.view === 'note' && curId === n.id; return { id: n.id, title: (n.title || '').trim() || 'Untitled', pad: (8 + (SB.segs(n.id).length - 1) * 11) + 'px', bg: on ? 'rgba(255,255,255,.75)' : 'transparent', idColor: on ? '#B23A22' : '#6B665D', weight: on ? 600 : 400, go: () => this.go(n.id) }; });
+    const sourceOpts = d.sources.map(x => ({ id: x.id, label: `${x.author} — ${T(x.title, 38)}` }));
+    const initials = (s.user.name || s.user.email).split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
+    const syncText = s.sync === 'error' ? 'Couldn\'t save' : !s.online ? 'Offline · on this device' : s.sync === 'saving' ? 'Saving…' : 'Synced';
+    const me = { name: s.user.name, email: s.user.email, initials, syncText, syncColor: s.sync === 'error' ? '#B23A22' : !s.online ? '#C9A227' : s.sync === 'saving' ? '#8F897E' : '#5E8C6A', menu: s.acct, toggle: () => this.setState({ acct: !s.acct }), settings: () => this.setState({ settings: true, acct: false, navOpen: false, importErr: '' }), exportJson: () => this.exportJson(), signOut: () => this.confirmSignOut() };
+    const banner = s.sync === 'error' ? { show: true, text: 'Couldn\'t save your last change on this device. Storage may be full.', bg: 'rgba(178,58,34,.08)', border: 'rgba(178,58,34,.25)', color: '#8C2B17', hasAction: true, label: 'Download a backup', run: () => this.exportJson() } : !s.online ? { show: true, text: 'You\'re offline. Changes are kept on this device and sync when you reconnect.', bg: 'rgba(242,227,166,.55)', border: 'rgba(201,162,39,.35)', color: '#4A463F', hasAction: false } : { show: false };
+
+    return Object.assign({ booting: false, signedOut: false, signedIn: true, A, L, nav, tree, treeEmpty: !notes.length, sourceOpts, me, banner, viewTitle: views[s.view] || 'Slipbox',
+      openNav: () => this.setState({ navOpen: true }), closeNav: () => this.setState({ navOpen: false }), toggleSide: () => this.toggleSide(), openPal: () => this.setState({ pal: { open: true, q: '', sel: 0 }, navOpen: false, acct: false }), openCap: () => this.openCap(), randomNote: () => this.random(),
+      is: { capture: s.view === 'capture', note: s.view === 'note', inbox: s.view === 'inbox', review: s.view === 'review', graph: s.view === 'graph', lit: s.view === 'lit', sources: s.view === 'sources', index: s.view === 'index', projects: s.view === 'projects' }
+    }, this.vNote(s, d, notes, all, byId, curId, focus, L), this.vInbox(s, d, notes, byId, mobile), this.vReview(s, d, notes, byId, rv), this.vGraph(s, notes, byId, curId, mobile), this.vLit(s, d), this.vMisc(s, d, notes, byId), this.vOverlays(s, d, notes, byId, curId, mobile, rv));
+  }
+}
+</script>
+</body>
+</html>
