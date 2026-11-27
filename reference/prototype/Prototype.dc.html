@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipbox for iPhone Duo: working prototype</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/slipbox/colors_and_type.css">
+<link rel="stylesheet" href="ds/slipbox/components/bundle.css">
+<script src="./slipbox-core.js"></script>
+<script src="./slipbox-i18n.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B23A22}a:hover{color:#8C2B17}
+:root[dir="rtl"] body *{letter-spacing:0!important}
+:root[lang="ar"] body,:root[lang="ar"] :is(.sb-btn,.sb-label,.sb-tab,.sb-seg>button,.sb-field-label,.sb-tag-permanent,.sb-project .k,.sb-toast .act,.sb-coach .l,.sb-palette-group,.sb-palette-head input){font-family:'Hanken Grotesk','IBM Plex Sans Arabic',system-ui,sans-serif}
+:root[lang="ar"] :is(.sb-note-title,.sb-note-body p,.sb-slip .x,.sb-quote,.sb-reason,.sb-capture-field,.sb-field--claim,.sb-field--prose,.sb-prompt,.sb-review-head .t,.sb-project .t,.sb-resurface .t,.sb-back .r,.sb-review-input,.sb-clean,.sb-node-label,.sb-palette-row .s,.sb-edit-title,.sb-edit-body,.sb-answering){font-family:'Newsreader','Noto Naskh Arabic',serif}
+.duo button:is(.sb-tree-row,.sb-nav-row,.sb-project,.sb-seqrow,.sb-back,.sb-check){border:0;text-align:start;color:var(--ink)}
+.duo button.sb-tree-row:not([aria-current="page"]),.duo button.sb-nav-row:not([aria-current="page"]),.duo button.sb-project:not([aria-current="true"]),.duo button:is(.sb-seqrow,.sb-back){background:transparent}
+.duo button:is(.sb-slip,.sb-cand){text-align:start;color:var(--ink)}
+.duo-link{border:0;background:none;padding:6px 0;font-size:12.5px;font-weight:600;color:var(--accent);cursor:pointer}
+.duo-node{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:14px 12px;margin-top:-14px;min-width:44px;cursor:pointer}
+.duo-tool{position:relative;width:48px;height:46px;flex:none;border-radius:16px;border:1px solid rgba(var(--glass),.7);display:grid;place-items:center;padding:0;cursor:pointer}
+.duo-dot{width:28px;height:28px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--ink);display:grid;place-items:center;font:600 12px 'JetBrains Mono'}
+.duo-h1{margin:0;font-family:'Newsreader','Noto Naskh Arabic',serif;font-weight:500;line-height:1.15}
+.duo-sub{margin:0;font-size:12.5px;line-height:1.45;color:var(--ink-4)}
+.duo-empty{font:italic 400 17px/1.5 'Newsreader','Noto Naskh Arabic',serif;color:var(--ink-4)}
+</style>
+</helmet>
+<div class="duo" style="position: relative; width: 1011px; height: 1080px; box-sizing: border-box; overflow: hidden; background: var(--paper-2)">
+
+<div dir="ltr" data-no-i18n="" style="position: absolute; top: 14px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div class="sb-seg" role="radiogroup" aria-label="Device pose"><sc-for list="{{ poses }}" as="p" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ p.checked }}" onClick="{{ p.pick }}">{{ p.label }}</button></sc-for></div>
+<span style="font-size: 11.5px; color: var(--muted)">Device pose: a prototype control, not part of the app</span>
+</div>
+
+<div style="position: absolute; top: 96px; left: 0; right: 0; display: flex; justify-content: center">
+<div style="border: 7px solid #0b0b0c; border-radius: 51px; background: #0b0b0c; box-shadow: 0 30px 60px rgba(var(--shadow-rgb-2),.2)">
+<div style="position: relative; overflow: hidden; border-radius: 44px; background: var(--bg); {{ DV }}">
+
+<sc-if value="{{ booting }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0"></div></sc-if>
+
+<sc-if value="{{ signedOut }}" hint-placeholder-val="{{ false }}">
+<div class="sb-blobs"><i></i><i></i><i></i></div>
+<div style="position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; box-sizing: border-box">
+<div class="sb-panel-main" style="width: 100%; max-width: 400px; box-sizing: border-box; border-radius: 24px; padding: 28px 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; gap: 10px"><div class="sb-mark"></div><span style="font-weight: 600; font-size: 15px">Slipbox</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><h1 class="duo-h1" style="font-size: 30px">Write notes you can think with.</h1><p dir="auto" style="margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-4)">A slip-box built on Sönke Ahrens' <i>How to Take Smart Notes</i>: capture, elaborate, connect, then write from what you already have.</p></div>
+<sc-if value="{{ A.isEmail }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<label class="sb-field-label" for="auth-email">Email</label>
+<input class="sb-field sb-field--lg" dir="ltr" id="auth-email" type="email" autocomplete="email" value="{{ A.email }}" onChange="{{ A.onEmail }}" onKeyDown="{{ A.onKey }}" placeholder="you@example.com">
+<sc-if value="{{ A.hasErr }}"><span class="sb-field-error">{{ A.err }}</span></sc-if>
+<button type="button" class="sb-btn sb-btn--primary sb-btn--lg" onClick="{{ A.submit }}">Continue with email</button>
+<button type="button" class="sb-btn sb-btn--ghost sb-btn--lg" onClick="{{ A.google }}">Continue with Google</button>
+</div>
+</sc-if>
+<sc-if value="{{ A.isSent }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-weight: 600; font-size: 15px">Check your inbox</span>
+<p dir="auto" style="margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-4)">We sent a sign-in link to <b>{{ A.email }}</b>. It works once and expires in 15 minutes.</p>
+<button type="button" class="sb-btn sb-btn--primary sb-btn--lg" onClick="{{ A.openLink }}">Open the link <span style="opacity: .7">(prototype)</span></button>
+<div style="display: flex; justify-content: space-between; gap: 10px"><button type="button" class="duo-link" onClick="{{ A.back }}">Use a different email</button><button type="button" class="duo-link" onClick="{{ A.resend }}">{{ A.resendLabel }}</button></div>
+</div>
+</sc-if>
+<div style="font-size: 13px; color: var(--ink-4)">Just looking? <button type="button" class="duo-link" onClick="{{ A.demo }}" style="font-size: 13px">Explore a sample slip-box →</button></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ signedIn }}" hint-placeholder-val="{{ true }}">
+<div class="sb-blobs"><i></i><i></i><i></i></div>
+<sc-if value="{{ L.foldV }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; left: 455px; top: 0; bottom: 0; width: 40px; box-sizing: border-box; background: rgba(var(--ink-rgb),.06); border-left: 1px solid rgba(var(--ink-rgb),.05); border-right: 1px solid rgba(var(--ink-rgb),.05)"><div style="position: absolute; left: 19px; top: 0; bottom: 0; width: 1px; background: rgba(var(--ink-rgb),.16)"></div></div></sc-if>
+<sc-if value="{{ L.foldH }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; top: 455px; left: 0; right: 0; height: 40px; box-sizing: border-box; background: rgba(var(--ink-rgb),.06); border-top: 1px solid rgba(var(--ink-rgb),.05); border-bottom: 1px solid rgba(var(--ink-rgb),.05)"><div style="position: absolute; top: 19px; left: 0; right: 0; height: 1px; background: rgba(var(--ink-rgb),.16)"></div></div></sc-if>
+
+<div style="position: absolute; box-sizing: border-box; {{ L.stage }}">
+
+<!-- ================= PAGE A: context ================= -->
+<sc-if value="{{ PA.show }}" hint-placeholder-val="{{ true }}">
+<section class="sb-panel-side" aria-label="Context" style="box-sizing: border-box; {{ L.pa }}">
+
+<sc-if value="{{ PA.capture }}" hint-placeholder-val="{{ false }}">
+<div style="padding: {{ L.sidePad }}; display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{ C.btnsA }}"><div style="display: flex; gap: 10px"><button type="button" class="sb-btn" aria-pressed="{{ C.micPressed }}" onClick="{{ C.toggleMic }}" disabled="{{ C.noMic }}" style="flex: 1; min-height: 56px; border-radius: 14px; border: 1px solid rgba(var(--ink-rgb),.14); background: {{ C.micBg }}; color: {{ C.micColor }}; font-weight: 600; font-size: 14px; animation: {{ C.micAnim }}">● {{ C.micLabel }}</button><button type="button" class="sb-btn" onClick="{{ C.save }}" disabled="{{ C.canSaveNot }}" style="flex: 1.3; min-height: 56px; border-radius: 14px; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 15px; opacity: {{ C.saveOpacity }}">Save to inbox</button></div></sc-if>
+<button type="button" onClick="{{ C.process }}" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; min-height: 52px; box-sizing: border-box; border-radius: 14px; background: rgba(var(--glass),.6); border: 1px solid rgba(var(--glass),.8); color: var(--ink); cursor: pointer; text-align: start"><span style="font-weight: 600; font-size: 14px">{{ C.inboxText }}</span><span style="font-size: 13px; color: var(--accent); font-weight: 600">Process ›</span></button>
+<sc-if value="{{ C.hasRecent }}"><div style="display: flex; flex-direction: column; padding: 4px 4px 0"><span class="sb-label" style="padding-bottom: 4px">Recent slips</span>
+<sc-for list="{{ C.recent }}" as="r" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 9px 0; border-bottom: 1px solid rgba(var(--ink-rgb),.07)"><span dir="auto" style="font: 400 15px/1.35 'Newsreader','Noto Naskh Arabic'; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ r.text }}</span><span class="sb-mono" style="flex: none; font-size: 11px; font-weight: 500; color: var(--ink-4)">{{ r.when }}</span></div></sc-for>
+</div></sc-if>
+<sc-if value="{{ C.hasLast }}"><button type="button" onClick="{{ C.openLast }}" style="display: flex; flex-direction: column; gap: 4px; padding: 13px 16px; border-radius: 14px; border: 1px solid rgba(var(--ink-rgb),.1); background: transparent; color: var(--ink); cursor: pointer; text-align: start"><span class="sb-label">Jump back in</span><span style="display: flex; gap: 10px; align-items: baseline"><span class="sb-id" style="font-size: 12px">{{ C.lastId }}</span><span dir="auto" style="font: 500 16px/1.3 'Newsreader','Noto Naskh Arabic'">{{ C.lastTitle }}</span></span></button></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ PA.inboxList }}" hint-placeholder-val="{{ false }}">
+<div style="padding: {{ L.sidePad }}; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 2px 4px 6px"><h1 class="duo-h1" style="font-size: {{ L.h1Size }}">Inbox</h1><p class="duo-sub">Fleeting notes are reminders, not knowledge. Process each within a day or two, or let it go.</p></div>
+<sc-for list="{{ fleet }}" as="f" hint-placeholder-count="5"><button type="button" class="sb-slip" aria-selected="{{ f.sel }}" onClick="{{ f.pick }}" style="border: 0"><span class="x" dir="auto">{{ f.text }}</span><span class="m"><span>{{ f.origin }}</span><sc-if value="{{ f.fresh }}"><span>{{ f.agoText }}</span></sc-if><sc-if value="{{ f.stale }}"><span class="stale">{{ f.agoText }}</span></sc-if></span></button></sc-for>
+<sc-if value="{{ inboxEmpty }}"><div style="display: flex; flex-direction: column; gap: 6px; padding: 8px 4px"><span class="duo-empty">Inbox zero.</span><span style="font-size: 13px; color: var(--ink-4)">Go read something. Capture is one tap away.</span></div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ PA.inboxSlip }}" hint-placeholder-val="{{ false }}">
+<div style="padding: {{ L.sidePad }}; display: flex; flex-direction: column; gap: 12px; min-height: 100%; box-sizing: border-box">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 2px"><sc-if value="{{ P.showBack }}"><button type="button" class="sb-btn sb-btn--ghost" onClick="{{ P.back }}" style="min-height: 36px">‹ Inbox</button></sc-if><span class="sb-label">Processing {{ P.pos }} of {{ P.total }}</span></div>
+<div class="sb-quote" dir="auto">{{ P.slip }}</div>
+<sc-if value="{{ P.step2A }}">
+<div style="display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 6px 2px 0">
+<div class="duo-dot" aria-hidden="true" style="background: {{ P.s2bg }}; color: {{ P.s2fg }}">2</div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<div style="display: flex; flex-direction: column; gap: 3px"><h2 class="duo-h1" style="font-size: 19px; line-height: 1.25">Which note does this follow?</h2><p class="duo-sub">File it behind the note it builds on. It takes the next ID in that sequence, permanently.</p></div>
+<input class="sb-field" dir="auto" aria-label="Search by ID or words…" value="{{ P.q }}" onChange="{{ P.onQ }}" placeholder="Search by ID or words…" style="min-height: 42px">
+<div style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{ P.cands }}" as="c" hint-placeholder-count="4"><button type="button" class="{{ c.cls }}" aria-pressed="{{ c.pressed }}" onClick="{{ c.pick }}"><span style="display: flex; justify-content: space-between; gap: 8px"><span class="a">after {{ c.id }}</span><span class="b">becomes {{ c.becomes }}</span></span><span class="t" dir="auto">{{ c.title }}</span></button></sc-for></div>
+</div>
+</div>
+<button type="button" class="sb-btn sb-btn--danger" onClick="{{ P.discard }}" style="margin-top: auto; min-height: 44px; border-radius: 12px">Discard: not useful</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ PA.note }}" hint-placeholder-val="{{ true }}">
+<div style="padding: {{ L.sidePad }}; display: flex; flex-direction: column; gap: 12px; min-height: 100%; box-sizing: border-box; font-size: 13px">
+<div class="sb-seg" role="radiogroup" aria-label="This page shows" style="display: flex"><button type="button" role="radio" aria-checked="{{ N.segSeq }}" onClick="{{ N.pickSeq }}" style="flex: 1; padding: 0 8px">Sequence</button><button type="button" role="radio" aria-checked="{{ N.segConn }}" onClick="{{ N.pickConn }}" style="flex: 1; padding: 0 8px"><span>Connections</span> · {{ N.connCount }}</button></div>
+<sc-if value="{{ N.showSeq }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 2px 8px 0"><span class="sb-label">Sequence</span><button type="button" class="duo-link" onClick="{{ randomNote }}" style="font-weight: 500">Random ↻</button></div>
+<nav aria-label="Sequence" style="display: flex; flex-direction: column; gap: 1px"><sc-for list="{{ tree }}" as="t" hint-placeholder-count="9"><button type="button" class="sb-tree-row" aria-current="{{ t.cur }}" ref="{{ t.ref }}" onClick="{{ t.go }}" style="min-height: 38px; align-items: center; padding-inline-start: {{ t.pad }}"><span class="i">{{ t.id }}</span><span class="t" dir="auto">{{ t.title }}</span></button></sc-for></nav>
+<button type="button" class="sb-btn sb-btn--continue" onClick="{{ N.continueNote }}" style="margin-top: auto; min-height: 44px; border-radius: 12px">+ Continue the thought as <span class="sb-mono" style="font-weight: 600">{{ N.continueId }}</span></button>
+</sc-if>
+<sc-if value="{{ N.showConn }}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 2px"><span class="sb-label">In the sequence</span><button type="button" class="duo-link" onClick="{{ N.inGraph }}" style="font-weight: 500">See in graph</button></div>
+<sc-for list="{{ N.seq }}" as="q" hint-placeholder-count="2"><button type="button" class="sb-seqrow" onClick="{{ q.go }}" style="margin: 0; min-height: 36px; align-items: center; font-size: 13px"><span class="sb-mono" style="font-size: 11.5px; font-weight: 500; color: var(--muted)">{{ q.arrow }} {{ q.id }}</span><span dir="auto">{{ q.title }}</span></button></sc-for>
+</section>
+<section style="display: flex; flex-direction: column; gap: 8px">
+<span class="sb-label" style="padding: 6px 2px 0">Links out · {{ N.linkCount }}</span>
+<sc-for list="{{ N.links }}" as="l" hint-placeholder-count="2"><div class="{{ l.cls }}"><div class="sb-link-top"><button type="button" class="sb-id" onClick="{{ l.go }}" style="border: 0; background: none; padding: 0; cursor: pointer; color: {{ l.idColor }}">{{ l.id }}</button><span class="title" dir="auto">{{ l.title }}</span><button type="button" class="sb-btn--x" onClick="{{ l.remove }}" aria-label="Remove link" style="min-width: 28px; min-height: 28px">×</button></div><sc-if value="{{ l.live }}"><textarea class="sb-reason" dir="auto" rows="1" aria-label="Why is this link interesting?" value="{{ l.reason }}" onChange="{{ l.setReason }}" placeholder="Why is this link interesting?"></textarea></sc-if><sc-if value="{{ l.gone }}"><span style="font-size: 12px; color: var(--muted)">The note this pointed to was deleted.</span></sc-if></div></sc-for>
+<select class="sb-select-add" aria-label="+ Link to another note…" value="" onChange="{{ N.addLink }}" style="min-height: 40px"><option value="">+ Link to another note…</option><sc-for list="{{ N.linkOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+</section>
+<section style="display: flex; flex-direction: column; gap: 4px">
+<span class="sb-label" style="padding: 8px 2px 4px">Backlinks · {{ N.backCount }}</span>
+<sc-for list="{{ N.backs }}" as="b" hint-placeholder-count="2"><button type="button" class="sb-back" onClick="{{ b.go }}" style="margin: 0; min-height: 44px; justify-content: center; font-size: 13px"><span style="display: flex; gap: 8px; align-items: baseline"><span class="sb-id sb-id--list">{{ b.id }}</span><span dir="auto">{{ b.title }}</span></span><sc-if value="{{ b.hasReason }}"><span class="r" dir="auto">{{ b.reason }}</span></sc-if></button></sc-for>
+<sc-if value="{{ N.noBacks }}"><span style="color: var(--muted); padding: 0 2px">Nothing points here yet.</span></sc-if>
+</section>
+<section style="display: flex; flex-direction: column; gap: 8px">
+<span class="sb-label" style="padding: 8px 2px 0">Index entries</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center"><sc-for list="{{ N.entries }}" as="e" hint-placeholder-count="1"><button type="button" class="sb-chip" dir="auto" onClick="{{ e.go }}" style="min-height: 32px">{{ e.term }}</button></sc-for><sc-if value="{{ N.noIndex }}"><button type="button" class="duo-link" onClick="{{ N.goIndex }}">Create your first index entry →</button></sc-if><select class="sb-select-add" aria-label="+ Add" value="" onChange="{{ N.addEntry }}" style="min-height: 32px; padding: 4px 8px"><option value="">+ Add</option><sc-for list="{{ N.entryOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.term }}">{{ o.term }}</option></sc-for></select></div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 6px">
+<span class="sb-label" style="padding: 8px 2px 0">Used in</span>
+<sc-for list="{{ N.used }}" as="u" hint-placeholder-count="1"><button type="button" class="duo-link" onClick="{{ u.go }}" style="text-align: start; font-weight: 500; color: var(--ink)">{{ u.kind }}: <i dir="auto" class="sb-serif" style="font-size: 14.5px">{{ u.title }}</i></button></sc-for>
+<select class="sb-select-add" aria-label="+ Add to a project…" value="" onChange="{{ N.addProj }}" style="min-height: 40px"><option value="">+ Add to a project…</option><sc-for list="{{ N.projOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.id }}">{{ o.title }}</option></sc-for></select>
+</section>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ PA.noteEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="padding: {{ L.sidePad }}; display: flex; flex-direction: column; gap: 10px"><span class="sb-label" style="padding: 6px 8px 0">Sequence</span><span style="padding: 0 8px; font-size: 13px; color: var(--ink-4)">Your first permanent note will appear here as <span class="sb-mono">1</span>.</span></div>
+</sc-if>
+
+<sc-if value="{{ PA.review }}" hint-placeholder-val="{{ false }}">
+<div style="padding: {{ L.sidePad }}; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 4px 6px 0"><span class="sb-label">{{ R.summary }}</span><h1 class="duo-h1" style="font-size: {{ L.h1Size }}">Review</h1><p class="duo-sub" dir="auto">A note's value is in its connections. Tend the box a little each day: give links their reasons, connect islands, make sure everything can be found.</p></div>
+<sc-if value="{{ R.showCats }}"><nav aria-label="Review" style="display: flex; flex-direction: column; gap: 2px"><sc-for list="{{ R.cats }}" as="c" hint-placeholder-count="3"><button type="button" class="sb-nav-row" aria-current="{{ c.cur }}" onClick="{{ c.pick }}" style="min-height: 44px; gap: 10px; font-size: 13.5px; width: 100%"><span>{{ c.label }}</span><span class="sb-badge sb-badge--accent">{{ c.count }}</span></button></sc-for></nav></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ PA.graph }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px">
+<span class="sb-label">Selected</span>
+<div style="display: flex; gap: 10px; align-items: baseline"><span class="sb-id" style="font-size: 12px">{{ G.selId }}</span><span dir="auto" style="font: 500 16px/1.3 'Newsreader','Noto Naskh Arabic'">{{ G.selTitle }}</span></div>
+<p dir="auto" style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-4); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{ G.selExcerpt }}</p>
+<span class="sb-mono" style="font-size: 11px; font-weight: 500; color: var(--muted)">{{ G.selStats }}</span>
+<div style="display: flex; gap: 8px; padding-top: 4px"><button type="button" class="sb-btn sb-btn--primary" onClick="{{ G.open }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px">Open note</button><sc-if value="{{ G.canCenter }}"><button type="button" class="sb-btn sb-btn--ghost" onClick="{{ G.recenter }}" style="min-height: 44px; padding: 0 14px; border-radius: 10px">Center here</button></sc-if></div>
+<sc-if value="{{ G.sidePanel }}">
+<div style="display: flex; flex-direction: column; gap: 7px; padding-top: 14px; font-size: 12.5px; color: var(--ink-4)">
+<span class="sb-label">Legend</span>
+<span style="display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="24" height="6"><line x1="1" y1="3" x2="23" y2="3" stroke="var(--ink)" stroke-opacity=".5" stroke-width="1.5"></line></svg>Sequence (Folgezettel)</span>
+<span style="display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="24" height="6"><line x1="1" y1="3" x2="23" y2="3" stroke="var(--accent)" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="5 4"></line></svg>Link with a reason</span>
+<span style="display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="24" height="6"><line x1="1" y1="3" x2="23" y2="3" stroke="var(--accent)" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="1.5 5" stroke-linecap="round"></line></svg>Link without a reason</span>
+</div>
+<sc-if value="{{ G.hasIslands }}"><div style="display: flex; flex-direction: column; gap: 2px; padding-top: 12px"><span class="sb-label" style="padding-bottom: 4px">Islands · {{ G.islandCount }}</span><sc-for list="{{ G.islands }}" as="x" hint-placeholder-count="1"><button type="button" class="sb-tree-row" onClick="{{ x.pick }}" style="min-height: 38px; align-items: center"><span class="i">{{ x.id }}</span><span class="t" dir="auto">{{ x.title }}</span></button></sc-for></div></sc-if>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ PA.lib }}" hint-placeholder-val="{{ false }}">
+<div style="padding: {{ L.sidePad }}; display: flex; flex-direction: column; gap: 12px; min-height: 100%; box-sizing: border-box">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 4px 8px 2px"><h1 class="duo-h1" style="font-size: {{ L.h1Size }}">Library</h1><p class="duo-sub">What you read, how you find it, and what you write from it.</p></div>
+<section style="display: flex; flex-direction: column; gap: 2px"><span class="sb-label" style="padding: 0 8px 4px">Reading</span>
+<sc-for list="{{ LB.reading }}" as="r" hint-placeholder-count="2"><button type="button" class="sb-nav-row" aria-current="{{ r.cur }}" onClick="{{ r.go }}" style="min-height: 52px; gap: 12px; width: 100%"><span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" style="width: 22px; text-align: center; font-size: 16px; color: var(--ink-3)">{{ r.glyph }}</span><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 14px; font-weight: 600">{{ r.label }}</span><span style="font-size: 12.5px; font-weight: 400; color: var(--ink-4)">{{ r.sub }}</span></span></span><span class="sb-badge">{{ r.count }}</span></button></sc-for></section>
+<section style="display: flex; flex-direction: column; gap: 2px"><span class="sb-label" style="padding: 0 8px 4px">Finding</span>
+<sc-for list="{{ LB.finding }}" as="r" hint-placeholder-count="2"><button type="button" class="sb-nav-row" aria-current="{{ r.cur }}" onClick="{{ r.go }}" style="min-height: 52px; gap: 12px; width: 100%"><span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" style="width: 22px; text-align: center; font-size: 16px; color: var(--ink-3)">{{ r.glyph }}</span><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 14px; font-weight: 600">{{ r.label }}</span><span style="font-size: 12.5px; font-weight: 400; color: var(--ink-4)">{{ r.sub }}</span></span></span><span class="sb-badge">{{ r.count }}</span></button></sc-for></section>
+<section style="display: flex; flex-direction: column; gap: 2px"><span class="sb-label" style="padding: 0 8px 4px">Writing</span>
+<sc-for list="{{ LB.writing }}" as="r" hint-placeholder-count="1"><button type="button" class="sb-nav-row" aria-current="{{ r.cur }}" onClick="{{ r.go }}" style="min-height: 52px; gap: 12px; width: 100%"><span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" style="width: 22px; text-align: center; font-size: 16px; color: var(--ink-3)">{{ r.glyph }}</span><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 14px; font-weight: 600">{{ r.label }}</span><span style="font-size: 12.5px; font-weight: 400; color: var(--ink-4)">{{ r.sub }}</span></span></span><span class="sb-badge">{{ r.count }}</span></button></sc-for></section>
+<button type="button" onClick="{{ me.settings }}" style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 52px; box-sizing: border-box; border: 1px solid rgba(var(--ink-rgb),.1); background: transparent; border-radius: 14px; padding: 8px 14px; color: var(--ink); cursor: pointer; text-align: start"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Settings &amp; data</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-4)"><span class="sb-dot" style="background: {{ me.syncColor }}"></span>{{ me.syncText }}</span></span><span aria-hidden="true" style="color: var(--muted)">⋯</span></button>
+</div>
+</sc-if>
+
+<sc-if value="{{ PA.projList }}" hint-placeholder-val="{{ false }}">
+<div style="padding: {{ L.sidePad }}; display: flex; flex-direction: column; gap: 10px; min-height: 100%; box-sizing: border-box">
+<sc-if value="{{ PA.libBack }}"><button type="button" class="duo-link" onClick="{{ PA.toLib }}" style="align-self: flex-start; padding: 8px; font-size: 13px; color: var(--ink-3)">‹ Library</button></sc-if>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 2px 8px 6px"><h1 class="duo-h1" style="font-size: {{ L.h1Size }}">Projects</h1><p class="duo-sub">Never start from a blank page. Pull notes in, put them in order, then bridge the gaps.</p></div>
+<sc-for list="{{ projList }}" as="p" hint-placeholder-count="2"><button type="button" class="sb-project" aria-current="{{ p.cur }}" onClick="{{ p.go }}" style="width: 100%"><span class="k">{{ p.kind }} · {{ p.count }} notes</span><span class="t" dir="auto">{{ p.title }}</span></button></sc-for>
+<div style="margin-top: auto; display: flex; gap: 8px; padding-top: 8px"><input class="sb-field" dir="auto" aria-label="New project title…" value="{{ projDraft }}" onChange="{{ onProjDraft }}" onKeyDown="{{ onProjKey }}" placeholder="New project title…" style="flex: 1; min-height: 44px"><button type="button" class="sb-btn sb-btn--primary" onClick="{{ addProject }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px">Add</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ PA.projOutline }}" hint-placeholder-val="{{ false }}">
+<div style="padding: {{ L.sidePad }}; display: flex; flex-direction: column; gap: 10px; min-height: 100%; box-sizing: border-box">
+<button type="button" class="duo-link" onClick="{{ PA.toProjects }}" style="align-self: flex-start; padding: 8px; font-size: 13px; color: var(--ink-3)">‹ Projects</button>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 0 8px"><span class="sb-label" style="letter-spacing: .06em">{{ PR.kind }}</span><span dir="auto" style="font: 500 19px/1.25 'Newsreader','Noto Naskh Arabic'">{{ PR.title }}</span><span dir="auto" style="font-size: 12px; color: var(--ink-4)">{{ PR.meta }}</span></div>
+<span class="sb-label" style="padding: 8px 8px 0">Outline</span>
+<nav aria-label="Outline" style="display: flex; flex-direction: column; gap: 2px"><sc-for list="{{ outline }}" as="o" hint-placeholder-count="6">
+<sc-if value="{{ o.isNote }}"><button type="button" class="sb-tree-row" onClick="{{ o.go }}" style="min-height: 40px; align-items: center; width: 100%"><span class="i">{{ o.id }}</span><span class="t" dir="auto">{{ o.title }}</span></button></sc-if>
+<sc-if value="{{ o.isBridge }}"><div dir="auto" style="min-height: 38px; box-sizing: border-box; display: flex; align-items: center; padding: 6px 10px; border-radius: 6px; border: 1px dashed rgba(var(--gold-rgb),.45); background: rgba(var(--hl-rgb),.28); font: italic 400 14px/1.3 'Newsreader','Noto Naskh Arabic'; color: var(--ink-3)">{{ o.text }}</div></sc-if>
+<sc-if value="{{ o.isGap }}"><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 6px 8px; border-top: 1px dashed rgba(var(--accent-rgb),.4); font-size: 12.5px; color: var(--accent)"><span dir="auto">{{ o.gapText }}</span><button type="button" class="duo-link" onClick="{{ o.addBridge }}">Write a bridge</button></div></sc-if>
+<sc-if value="{{ o.isGone }}"><div style="padding: 8px; font-size: 12.5px; color: var(--muted)"><span class="sb-mono">{{ o.id }}</span> was deleted from the slip-box.</div></sc-if>
+</sc-for></nav>
+<div style="margin-top: auto; display: flex; gap: 8px; padding-top: 8px"><select class="sb-select-add" aria-label="+ Pull in a note…" value="" onChange="{{ PR.add }}" style="flex: 1; min-height: 44px"><option value="">+ Pull in a note…</option><sc-for list="{{ PR.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select><button type="button" class="sb-btn sb-btn--ghost" onClick="{{ PR.addBridgeEnd }}" style="min-height: 44px; padding: 0 12px">+ Bridge</button></div>
+</div>
+</sc-if>
+
+</section>
+</sc-if>
+
+<!-- ================= PAGE B: focus ================= -->
+<sc-if value="{{ PB.show }}" hint-placeholder-val="{{ true }}">
+<main class="sb-panel-main" style="box-sizing: border-box; {{ L.pb }}">
+<sc-if value="{{ banner.show }}" hint-placeholder-val="{{ false }}"><div class="{{ banner.cls }}" style="margin: 10px 12px 0"><span dir="auto">{{ banner.text }}</span><sc-if value="{{ banner.hasAction }}"><button type="button" class="duo-link" onClick="{{ banner.run }}">{{ banner.label }}</button></sc-if></div></sc-if>
+
+<sc-if value="{{ is.capture }}" hint-placeholder-val="{{ false }}">
+<div style="padding: {{ L.pagePad }}; display: flex; flex-direction: column; gap: 16px; min-height: 100%; box-sizing: border-box">
+<div style="display: flex; justify-content: space-between; align-items: center"><span class="sb-label">{{ C.greeting }}</span><span style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink-4)"><span class="sb-dot" style="background: {{ me.syncColor }}"></span>{{ me.syncText }}</span></div>
+<h1 class="duo-h1" style="font-size: {{ L.h1Size }}">What just occurred to you?</h1>
+<textarea class="sb-capture-field" dir="auto" aria-label="What just occurred to you?" value="{{ C.text }}" onChange="{{ C.onText }}" placeholder="Don't polish it. Just catch it." style="flex: 1; min-height: {{ L.capMin }}; border-radius: 8px; padding: 16px; font: {{ L.capFont }}"></textarea>
+<sc-if value="{{ C.btnsB }}"><div style="display: flex; gap: 10px"><button type="button" class="sb-btn" aria-pressed="{{ C.micPressed }}" onClick="{{ C.toggleMic }}" disabled="{{ C.noMic }}" style="flex: 1; min-height: 52px; border-radius: 12px; border: 1px solid rgba(var(--ink-rgb),.14); background: {{ C.micBg }}; color: {{ C.micColor }}; font-weight: 600; font-size: 14px; animation: {{ C.micAnim }}">● {{ C.micLabel }}</button><button type="button" class="sb-btn" onClick="{{ C.save }}" disabled="{{ C.canSaveNot }}" style="flex: 1.3; min-height: 52px; border-radius: 12px; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 15px; opacity: {{ C.saveOpacity }}">Save to inbox</button></div></sc-if>
+<sc-if value="{{ C.noMic }}"><span style="font-size: 12px; color: var(--muted)">Voice capture isn't available in this browser.</span></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.inbox }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ P.none }}" hint-placeholder-val="{{ false }}"><div class="duo-empty" style="padding: {{ L.pagePad }}; min-height: 100%; box-sizing: border-box; display: grid; place-items: center; font-size: 18px">Pick a slip to process it.</div></sc-if>
+<sc-if value="{{ P.active }}" hint-placeholder-val="{{ true }}">
+<div style="padding: {{ L.pagePad }}; display: flex; flex-direction: column; gap: 22px; min-height: 100%; box-sizing: border-box">
+<section style="display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px">
+<div class="duo-dot" aria-hidden="true" style="background: {{ P.s1bg }}; color: {{ P.s1fg }}">1</div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<div style="display: flex; flex-direction: column; gap: 3px"><h2 class="duo-h1" style="font-size: 22px; line-height: 1.25">What's the idea, in your own words?</h2><p class="duo-sub">Write it for someone who hasn't read the source. One idea per note.</p></div>
+<textarea class="sb-field sb-field--claim" dir="auto" rows="1" aria-label="State it as a claim" value="{{ P.title }}" onChange="{{ P.onTitle }}" placeholder="State it as a claim" style="field-sizing: content; resize: none; line-height: 1.28"></textarea>
+<textarea class="sb-field sb-field--prose" dir="auto" aria-label="Explain it. Why is it true? What does it change about what you already know?" value="{{ P.body }}" onChange="{{ P.onBody }}" placeholder="Explain it. Why is it true? What does it change about what you already know?"></textarea>
+<sc-if value="{{ P.copied }}"><div class="sb-field-error">This repeats the slip word for word. Say it differently; that's where the understanding happens.</div></sc-if>
+</div>
+</section>
+<sc-if value="{{ P.step2B }}">
+<section style="display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px">
+<div class="duo-dot" aria-hidden="true" style="background: {{ P.s2bg }}; color: {{ P.s2fg }}">2</div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<div style="display: flex; flex-direction: column; gap: 3px"><h2 class="duo-h1" style="font-size: 22px; line-height: 1.25">Which note does this follow?</h2><p class="duo-sub">File it behind the note it builds on. It takes the next ID in that sequence, permanently.</p></div>
+<input class="sb-field" dir="auto" aria-label="Search by ID or words…" value="{{ P.q }}" onChange="{{ P.onQ }}" placeholder="Search by ID or words…" style="min-height: 42px">
+<div style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{ P.cands }}" as="c" hint-placeholder-count="4"><button type="button" class="{{ c.cls }}" aria-pressed="{{ c.pressed }}" onClick="{{ c.pick }}"><span style="display: flex; justify-content: space-between; gap: 8px"><span class="a">after {{ c.id }}</span><span class="b">becomes {{ c.becomes }}</span></span><span class="t" dir="auto">{{ c.title }}</span></button></sc-for></div>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{ P.needLinks }}" hint-placeholder-val="{{ true }}">
+<section style="display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px">
+<div class="duo-dot" aria-hidden="true" style="background: {{ P.s3bg }}; color: {{ P.s3fg }}">3</div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<div style="display: flex; flex-direction: column; gap: 3px"><h2 class="duo-h1" style="font-size: 22px; line-height: 1.25">What else does it connect to, and why?</h2><p class="duo-sub">At least one link. A sentence on why it's interesting turns a link into a thought.</p></div>
+<sc-for list="{{ P.links }}" as="l" hint-placeholder-count="1"><div class="{{ l.cls }}" style="font-size: 13px"><div class="sb-link-top"><span class="sb-id">{{ l.id }}</span><span class="title" dir="auto">{{ l.title }}</span><button type="button" class="sb-btn--x" onClick="{{ l.remove }}" aria-label="Remove link" style="min-width: 28px; min-height: 28px">×</button></div><textarea class="sb-reason" dir="auto" rows="1" aria-label="Why is this link interesting?" value="{{ l.reason }}" onChange="{{ l.setReason }}" placeholder="Why is this link interesting?"></textarea></div></sc-for>
+<select class="sb-select-add" aria-label="+ Link to a note…" value="" onChange="{{ P.addLink }}" style="min-height: 40px"><option value="">+ Link to a note…</option><sc-for list="{{ P.linkOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{ P.firstNote }}"><div class="duo-sub">This will be your first permanent note, so there's nothing to link to yet. That's fine.</div></sc-if>
+<div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid rgba(var(--ink-rgb),.08)">
+<span style="flex: 1; min-width: 150px; font-size: 12.5px; color: {{ P.hintColor }}">{{ P.hint }}</span>
+<sc-if value="{{ P.step2B }}"><button type="button" class="sb-btn sb-btn--danger" onClick="{{ P.discard }}" style="min-height: 44px">Discard: not useful</button></sc-if>
+<button type="button" class="sb-btn sb-btn--primary sb-btn--lg" onClick="{{ P.file }}" disabled="{{ P.disabled }}">File as <span class="sb-mono">{{ P.newId }}</span></button>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ is.note }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ N.empty }}" hint-placeholder-val="{{ false }}">
+<div style="padding: {{ L.pagePad }}; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="sb-label">Your slip-box is empty</span><h1 class="duo-h1" style="font-size: {{ L.h1Size }}">Every slip-box starts with one note. The connections come later, on their own.</h1></div>
+<button type="button" onClick="{{ N.capture }}" style="display: flex; gap: 12px; text-align: start; padding: 14px; border-radius: 14px; border: 1px solid rgba(var(--ink-rgb),.1); background: rgba(var(--glass),.5); color: var(--ink); cursor: pointer"><span class="sb-mono" style="font-weight: 600; color: var(--accent)">1</span><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-weight: 600; font-size: 14px">Catch a fleeting thought</span><span class="duo-sub">Anything that occurs to you. You'll process it later.</span></span></button>
+<button type="button" onClick="{{ N.read }}" style="display: flex; gap: 12px; text-align: start; padding: 14px; border-radius: 14px; border: 1px solid rgba(var(--ink-rgb),.1); background: rgba(var(--glass),.5); color: var(--ink); cursor: pointer"><span class="sb-mono" style="font-weight: 600; color: var(--accent)">2</span><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-weight: 600; font-size: 14px">Read with a pen in hand</span><span class="duo-sub">Add a source, then keep brief literature notes in your own words, with the page.</span></span></button>
+<button type="button" onClick="{{ N.start }}" style="display: flex; gap: 12px; text-align: start; padding: 14px; border-radius: 14px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer"><span class="sb-mono" style="font-weight: 600">3</span><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-weight: 600; font-size: 14px">Write permanent note 1</span><span style="font-size: 12.5px; line-height: 1.45; opacity: .8">One idea, in full sentences, as if for someone who hasn't read what you read.</span></span></button>
+<sc-if value="{{ N.hasInbox }}"><button type="button" class="duo-link" onClick="{{ N.process }}" style="align-self: flex-start">{{ N.inboxText }}</button></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ N.has }}" hint-placeholder-val="{{ true }}">
+<div style="padding: {{ L.pagePad }}; display: flex; flex-direction: column; gap: 16px; min-height: 100%; box-sizing: border-box">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-4)">
+<span style="display: flex; gap: 5px; align-items: center; min-width: 0"><span>Slip-box</span><sc-for list="{{ N.crumbs }}" as="c" hint-placeholder-count="2"><span style="display: flex; gap: 5px; align-items: center"><span>/</span><button type="button" class="sb-mono" onClick="{{ c.go }}" style="border: 0; background: none; padding: 6px 2px; font-size: 11.5px; color: var(--ink-4); cursor: pointer">{{ c.id }}</button></span></sc-for></span>
+<span style="display: flex; gap: 8px; align-items: center; flex: none"><span class="sb-pill">{{ N.doneText }}</span><span class="sb-tag-permanent">Permanent</span><sc-if value="{{ L.ago }}"><span>{{ N.ago }}</span></sc-if></span>
+</div>
+<article style="display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 660px; margin: 0 auto">
+<sc-if value="{{ N.hasPrompt }}" hint-placeholder-val="{{ false }}"><div class="sb-answering" dir="auto">Answering: {{ N.prompt }}</div></sc-if>
+<div class="sb-id--lg">{{ N.id }}</div>
+<sc-if value="{{ N.editing }}" hint-placeholder-val="{{ false }}">
+<textarea class="sb-edit-title" dir="auto" rows="1" aria-label="State the idea as a claim" ref="{{ N.titleRef }}" value="{{ N.title }}" onChange="{{ N.onTitle }}" placeholder="State the idea as a claim" style="font-size: {{ L.titleSize }}"></textarea>
+<textarea class="sb-edit-body" dir="auto" aria-label="Explain it in your own words" value="{{ N.body }}" onChange="{{ N.onBody }}" placeholder="Explain it in your own words, as if to someone who hasn't read the source. Type [[2a]] to link inline." style="margin: 0; min-height: 180px; font-size: {{ L.bodySize }}"></textarea>
+<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><span class="sb-src">SRC</span><select class="sb-field sb-field--glass" aria-label="Source" value="{{ N.source }}" onChange="{{ N.onSource }}" style="flex: 1; min-width: 140px; min-height: 40px"><option value="">No source: my own thinking</option><sc-for list="{{ sourceOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select><input class="sb-field sb-field--glass" dir="auto" aria-label="Page" value="{{ N.page }}" onChange="{{ N.onPage }}" placeholder="p." style="width: 64px; min-height: 40px"></div>
+</sc-if>
+<sc-if value="{{ N.reading }}" hint-placeholder-val="{{ true }}">
+<h1 class="sb-note-title" dir="auto" style="font-size: {{ L.titleSize }}">{{ N.titleShown }}</h1>
+<div class="sb-note-body">
+<sc-for list="{{ N.paras }}" as="p" hint-placeholder-count="2"><p dir="auto" style="font-size: {{ L.bodySize }}"><sc-for list="{{ p.segs }}" as="sg" hint-placeholder-count="1"><sc-if value="{{ sg.isLink }}"><button type="button" class="sb-idlink" onClick="{{ sg.go }}" title="{{ sg.tip }}" style="border: 0; cursor: pointer">→ {{ sg.id }}</button></sc-if><sc-if value="{{ sg.isBroken }}"><span class="sb-idlink sb-idlink--broken" title="{{ sg.tip }}">→ {{ sg.id }}</span></sc-if><sc-if value="{{ sg.isText }}"><span dir="auto">{{ sg.text }}</span></sc-if></sc-for></p></sc-for>
+<sc-if value="{{ N.noBody }}"><p class="duo-empty" dir="auto">No explanation yet.</p></sc-if>
+</div>
+<sc-if value="{{ N.hasSource }}"><div style="display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; color: var(--ink-4)"><span class="sb-src">SRC</span><span dir="auto">{{ N.srcAuthor }}, <i dir="auto" class="sb-serif" style="font-size: 14px">{{ N.srcTitle }}</i> ({{ N.srcYear }}){{ N.srcPage }}</span></div></sc-if>
+</sc-if>
+<sc-if value="{{ N.hasMissing }}" hint-placeholder-val="{{ false }}"><button type="button" class="duo-link" onClick="{{ N.showConnNow }}" style="align-self: flex-start; min-height: 40px">{{ N.missingText }}</button></sc-if>
+<sc-if value="{{ N.showChecks }}" hint-placeholder-val="{{ true }}">
+<div class="sb-checklist">
+<span style="font-weight: 600; font-size: 13.5px">{{ N.checkTitle }}</span>
+<div style="display: flex; flex-direction: column; gap: 10px"><sc-for list="{{ N.checks }}" as="ck" hint-placeholder-count="5"><button type="button" class="sb-check" role="checkbox" aria-checked="{{ ck.checked }}" aria-disabled="{{ ck.disabled }}" onClick="{{ ck.onClick }}" style="min-height: 28px"><span class="box">{{ ck.mark }}</span><span><span dir="auto">{{ ck.label }}</span><sc-if value="{{ ck.hasSub }}"><span class="sub">{{ ck.sub }}</span></sc-if></span></button></sc-for></div>
+<sc-if value="{{ N.showPrompt }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid rgba(var(--ink-rgb),.08)"><span class="sb-prompt" dir="auto">{{ N.prompt2 }}</span><div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="sb-btn sb-btn--ghost" onClick="{{ N.nextPrompt }}" style="min-height: 40px">Another question</button><button type="button" class="sb-btn sb-btn--primary" onClick="{{ N.answer }}" style="min-height: 40px">Answer as <span class="sb-mono">{{ N.continueId }}</span></button></div></div></sc-if>
+</div>
+</sc-if>
+</article>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ is.review }}" hint-placeholder-val="{{ false }}">
+<div style="padding: {{ L.pagePad }}; display: flex; flex-direction: column; gap: 26px">
+<sc-if value="{{ R.noNotes }}"><div class="duo-empty">Nothing to review until you've filed a few notes. <button type="button" class="duo-link" onClick="{{ R.goInbox }}" style="font-size: 13.5px">Process your inbox →</button></div></sc-if>
+<sc-if value="{{ R.clean }}"><div class="sb-clean">The box is in good shape. Every link has a reason and every note can be found.</div></sc-if>
+<sc-if value="{{ R.sReasons }}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div class="sb-review-head"><span class="t">Links without a reason</span><span class="c">{{ R.reasonCount }}</span></div>
+<sc-for list="{{ R.reasons }}" as="x" hint-placeholder-count="2"><div class="sb-review-card"><div style="display: flex; gap: 6px 8px; align-items: baseline; flex-wrap: wrap; font-size: 13px"><button type="button" class="sb-id" onClick="{{ x.go }}" style="border: 0; background: none; padding: 4px 0; cursor: pointer">{{ x.from }}</button><span dir="auto">{{ x.fromTitle }}</span><span aria-hidden="true" style="color: var(--faint)">→</span><span class="sb-id">{{ x.to }}</span><span dir="auto">{{ x.toTitle }}</span><sc-if value="{{ x.ok }}"><span aria-label="Done" style="color: var(--green); font-weight: 700">✓</span></sc-if></div><textarea class="sb-review-input" dir="auto" rows="1" aria-label="Why is this connection interesting?" value="{{ x.val }}" onChange="{{ x.onChange }}" placeholder="Why is this connection interesting?"></textarea></div></sc-for>
+<span style="font-size: 12px; color: var(--muted)">{{ R.reasonsMore }}</span>
+</section>
+</sc-if>
+<sc-if value="{{ R.sIslands }}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 6px">
+<div class="sb-review-head"><span class="t">Islands: no links in or out</span><span class="c">{{ R.islandCount }}</span></div>
+<sc-for list="{{ R.islands }}" as="x" hint-placeholder-count="1"><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 4px 0"><button type="button" onClick="{{ x.go }}" style="border: 0; background: none; padding: 8px 0; display: flex; gap: 10px; align-items: baseline; text-align: start; font-size: 14px; color: var(--ink); cursor: pointer; flex: 1; min-width: 180px"><span class="sb-id" style="min-width: 34px">{{ x.id }}</span><span dir="auto">{{ x.title }}</span></button><select class="sb-select-add" aria-label="+ Link to…" value="" onChange="{{ x.add }}" style="min-height: 40px; max-width: 170px"><option value="">+ Link to…</option><sc-for list="{{ x.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select></div></sc-for>
+<span style="font-size: 12px; color: var(--muted)">{{ R.islandsMore }}</span>
+</section>
+</sc-if>
+<sc-if value="{{ R.sUnreach }}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 6px">
+<div class="sb-review-head"><span class="t">Not reachable from the index</span><span class="c">{{ R.unreachCount }}</span></div>
+<sc-if value="{{ R.noIndex }}"><div class="duo-sub">You have no index entries yet. <button type="button" class="duo-link" onClick="{{ R.goIndex }}">Create one →</button></div></sc-if>
+<sc-for list="{{ R.unreachable }}" as="x" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 4px 0"><button type="button" onClick="{{ x.go }}" style="border: 0; background: none; padding: 8px 0; display: flex; gap: 10px; align-items: baseline; text-align: start; font-size: 14px; color: var(--ink); cursor: pointer; flex: 1; min-width: 180px"><span class="sb-id" style="min-width: 34px">{{ x.id }}</span><span dir="auto">{{ x.title }}</span></button><select class="sb-select-add" aria-label="+ Add to entry…" value="" onChange="{{ x.add }}" style="min-height: 40px; max-width: 170px"><option value="">+ Add to entry…</option><sc-for list="{{ x.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.term }}">{{ o.term }}</option></sc-for></select></div></sc-for>
+<span style="font-size: 12px; color: var(--muted)">{{ R.unreachMore }}</span>
+</section>
+</sc-if>
+<sc-if value="{{ R.sUnchecked }}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 6px">
+<div class="sb-review-head"><span class="t">Not yet confirmed</span><span class="c">{{ R.uncheckedCount }}</span></div>
+<sc-for list="{{ R.unchecked }}" as="x" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 4px; padding: 4px 0"><button type="button" onClick="{{ x.go }}" style="border: 0; background: none; padding: 8px 0 2px; display: flex; gap: 10px; align-items: baseline; text-align: start; font-size: 14px; color: var(--ink); cursor: pointer"><span class="sb-id" style="min-width: 34px">{{ x.id }}</span><span dir="auto">{{ x.title }}</span></button><div style="display: flex; gap: 8px; flex-wrap: wrap; padding-inline-start: 44px"><sc-if value="{{ x.needOwn }}"><button type="button" class="sb-btn sb-btn--ghost" onClick="{{ x.markOwn }}" style="min-height: 40px">It's in my words</button></sc-if><sc-if value="{{ x.needOne }}"><button type="button" class="sb-btn sb-btn--ghost" onClick="{{ x.markOne }}" style="min-height: 40px">It's one idea</button><button type="button" class="sb-btn sb-btn--danger" onClick="{{ x.split }}" style="min-height: 40px">Split it</button></sc-if></div></div></sc-for>
+<span style="font-size: 12px; color: var(--muted)">{{ R.uncheckedMore }}</span>
+</section>
+</sc-if>
+<sc-if value="{{ R.sResurface }}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 16px; background: rgba(var(--glass),.45); border: 1px solid rgba(var(--glass),.7)">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap"><span style="font: 500 19px 'Newsreader','Noto Naskh Arabic'">Haven't seen these in a while</span><button type="button" class="duo-link" onClick="{{ R.random }}">Random note ↻</button></div>
+<span class="duo-sub">Re-reading old notes next to new ones is where surprise connections come from.</span>
+<sc-for list="{{ R.resurface }}" as="x" hint-placeholder-count="3"><button type="button" class="sb-resurface" onClick="{{ x.go }}" style="border: 0; background: none; text-align: start; cursor: pointer; min-height: 40px; align-items: center"><span class="sb-id">{{ x.id }}</span><span class="t" dir="auto">{{ x.title }}</span><span class="w">{{ x.when }}</span></button></sc-for>
+</section>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.graph }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ G.none }}"><div class="duo-empty" style="padding: {{ L.pagePad }}; min-height: 100%; box-sizing: border-box; display: grid; place-items: center">Nothing to map yet. The graph grows as you file and link notes.</div></sc-if>
+<sc-if value="{{ G.has }}" hint-placeholder-val="{{ true }}">
+<div class="sb-graph" dir="ltr" onClick="{{ G.clear }}" style="position: absolute; inset: 0; border-radius: 0">
+<div style="position: absolute; {{ L.gbox }}">
+{{ G.edgesEl }}
+<sc-for list="{{ G.nodes }}" as="n" hint-placeholder-count="6"><sc-if value="{{ n.hasLabel }}"><span class="sb-node-label" dir="auto" style="left: {{ n.left }}; top: {{ n.top }}; transform: {{ n.labelTf }}; z-index: {{ n.labelZ }}; max-width: {{ n.labelMax }}; background: {{ n.labelBg }}; text-align: {{ n.labelAlign }}; pointer-events: none">{{ n.label }}</span></sc-if></sc-for>
+<sc-for list="{{ G.nodes }}" as="n" hint-placeholder-count="6"><button type="button" class="duo-node" aria-pressed="{{ n.pressed }}" title="{{ n.fullTitle }}" onClick="{{ n.pick }}" onDoubleClick="{{ n.open }}" style="left: {{ n.left }}; top: {{ n.top }}; transform: {{ n.tf }}; z-index: {{ n.z }}"><span style="width: {{ n.size }}; height: {{ n.size }}; border-radius: 50%; box-sizing: border-box; background: {{ n.bg }}; border: 1.5px {{ n.bstyle }} {{ n.border }}; box-shadow: var(--shadow-node)"></span><span class="sb-mono" style="font-size: 10.5px; font-weight: 600; color: {{ n.idColor }}; background: rgba(var(--paper-rgb),.9); padding: 0 4px; border-radius: 3px">{{ n.id }}</span></button></sc-for>
+</div>
+<sc-if value="{{ G.lonely }}"><div class="duo-empty" style="position: absolute; left: 0; right: 0; top: 62%; text-align: center; font-size: 15px">No connections yet. Link it to something, or continue the thought.</div></sc-if>
+</div>
+<div style="position: absolute; inset-inline-start: 14px; inset-inline-end: 14px; top: 14px; display: flex; gap: 8px; flex-wrap: wrap; z-index: 3; pointer-events: none">
+<div class="sb-seg sb-seg--compact" role="radiogroup" aria-label="Graph" style="background: rgba(var(--paper-rgb),.92); pointer-events: auto"><sc-for list="{{ G.modes }}" as="m" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ m.checked }}" onClick="{{ m.pick }}">{{ m.label }}</button></sc-for></div>
+<sc-if value="{{ G.showDepth }}"><div class="sb-seg sb-seg--compact" role="radiogroup" aria-label="Depth" style="background: rgba(var(--paper-rgb),.92); pointer-events: auto"><sc-for list="{{ G.depths }}" as="m" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ m.checked }}" onClick="{{ m.pick }}">{{ m.label }}</button></sc-for></div></sc-if>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ is.lit }}" hint-placeholder-val="{{ false }}">
+<div style="padding: {{ L.pagePad }}; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 6px"><h1 class="duo-h1" style="font-size: {{ L.h1Size }}">Literature notes</h1><p class="duo-sub" dir="auto" style="font-size: 13.5px">Short, selective, in your own words, with the page. They stay with their source. The thinking happens when you develop them into permanent notes.</p></div>
+<sc-if value="{{ LT.noSources }}"><div class="duo-empty">Literature notes belong to a source. <button type="button" class="duo-link" onClick="{{ LT.goSources }}" style="font-size: 13.5px">Add what you're reading first →</button></div></sc-if>
+<sc-if value="{{ LT.hasSources }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: rgba(var(--blue-bg-rgb),.45); border: 1px solid rgba(var(--blue-rgb),.14)">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><span class="sb-label" style="color: var(--blue)">While reading</span><select class="sb-field sb-field--glass" aria-label="Choose a source…" value="{{ LT.src }}" onChange="{{ LT.onSrc }}" style="flex: 1; min-width: 150px; min-height: 40px"><option value="">Choose a source…</option><sc-for list="{{ sourceOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select></div>
+<textarea class="sb-field sb-field--prose" dir="auto" aria-label="What does the author say, in your words? Two or three sentences." value="{{ LT.text }}" onChange="{{ LT.onText }}" placeholder="What does the author say, in your words? Two or three sentences." style="min-height: 88px"></textarea>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap"><div style="display: flex; align-items: center; gap: 10px"><input class="sb-field sb-field--glass" dir="auto" aria-label="Page" value="{{ LT.page }}" onChange="{{ LT.onPage }}" placeholder="Page" style="width: 72px; min-height: 40px"><span class="sb-mono" style="font-size: 11px; color: {{ LT.countColor }}">{{ LT.count }}</span></div><button type="button" class="sb-btn sb-btn--primary" onClick="{{ LT.save }}" disabled="{{ LT.disabled }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px">Save literature note</button></div>
+<sc-if value="{{ LT.hasWarn }}"><span style="font-size: 12.5px; color: {{ LT.warnColor }}">{{ LT.warn }}</span></sc-if>
+</div>
+</sc-if>
+<sc-for list="{{ litGroups }}" as="g" hint-placeholder-count="3">
+<section style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; border-bottom: 1px solid rgba(var(--ink-rgb),.08); padding-bottom: 8px"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span dir="auto" style="font: italic 500 19px/1.25 'Newsreader','Noto Naskh Arabic'">{{ g.title }}</span><span dir="auto" style="font-size: 12.5px; color: var(--ink-4)">{{ g.author }} · {{ g.year }}</span></div><button type="button" class="sb-btn sb-btn--ghost" onClick="{{ g.add }}" style="min-height: 40px">+ Note</button></div>
+<sc-for list="{{ g.notes }}" as="l" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 6px 0"><span class="sb-id sb-id--lit">{{ l.id }}</span><span dir="auto" style="font: 400 16px/1.5 'Newsreader','Noto Naskh Arabic'">{{ l.text }} <span class="sb-mono" style="font-size: 11px; color: var(--muted)">{{ l.pageText }}</span></span><button type="button" class="duo-link" onClick="{{ l.develop }}" style="white-space: nowrap">Develop →</button></div></sc-for>
+</section>
+</sc-for>
+<sc-if value="{{ LT.empty }}"><div class="duo-empty">No literature notes yet.</div></sc-if>
+<sc-if value="{{ LT.hasOrphans }}"><div class="duo-sub">{{ LT.orphanText }}</div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.sources }}" hint-placeholder-val="{{ false }}">
+<div style="padding: {{ L.pagePad }}; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px"><h1 class="duo-h1" style="font-size: {{ L.h1Size }}">Sources</h1><p class="duo-sub" dir="auto" style="font-size: 13.5px">Your reference manager. Every literature note and permanent note can point back here.</p></div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ srcRows }}" as="r" hint-placeholder-count="6"><div style="display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 8px; align-items: center; border-bottom: 1px solid rgba(var(--ink-rgb),.07)"><button type="button" onClick="{{ r.go }}" style="border: 0; background: none; text-align: start; padding: 10px 0; display: flex; flex-direction: column; gap: 3px; color: var(--ink); cursor: pointer; min-width: 0"><span><i dir="auto" style="font: italic 400 16px/1.3 'Newsreader','Noto Naskh Arabic'">{{ r.title }}</i> <span class="sb-label" style="font-size: 10px; padding-inline-start: 4px">{{ r.kind }}</span></span><span dir="auto" style="font-size: 12.5px; color: var(--ink-4)">{{ r.meta }}</span></button><button type="button" class="sb-btn--x" onClick="{{ r.remove }}" aria-label="Remove source" style="min-width: 40px; min-height: 40px">×</button></div></sc-for>
+<sc-if value="{{ srcEmpty }}"><div class="duo-empty">No sources yet. Add the book or paper you're reading.</div></sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; background: rgba(var(--glass),.45); border: 1px solid rgba(var(--glass),.7)">
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><input class="sb-field" dir="auto" aria-label="Title" value="{{ srcDraft.title }}" onChange="{{ srcDraft.onTitle }}" placeholder="Title" style="flex: 2 1 180px; min-height: 42px"><input class="sb-field" dir="auto" aria-label="Author" value="{{ srcDraft.author }}" onChange="{{ srcDraft.onAuthor }}" placeholder="Author" style="flex: 1 1 130px; min-height: 42px"></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><input class="sb-field" dir="auto" aria-label="Year" inputmode="numeric" value="{{ srcDraft.year }}" onChange="{{ srcDraft.onYear }}" placeholder="Year" style="width: 76px; min-height: 42px"><select class="sb-field" aria-label="Kind" value="{{ srcDraft.kind }}" onChange="{{ srcDraft.onKind }}" style="flex: 1; min-width: 100px; min-height: 42px"><option value="Book">Book</option><option value="Paper">Paper</option><option value="Article">Article</option><option value="Report">Report</option><option value="Talk">Talk</option><option value="Podcast">Podcast</option></select><button type="button" class="sb-btn sb-btn--primary" onClick="{{ srcDraft.save }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px">Add source</button></div>
+<sc-if value="{{ srcDraft.hasErr }}"><span class="sb-field-error">{{ srcDraft.err }}</span></sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.index }}" hint-placeholder-val="{{ false }}">
+<div style="padding: {{ L.pagePad }}; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px"><h1 class="duo-h1" style="font-size: {{ L.h1Size }}">Index</h1><p class="duo-sub" dir="auto" style="font-size: 13.5px">Entry points, not categories. A keyword points to one or two notes; the links and sequences do the rest.</p></div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ idxRows }}" as="e" hint-placeholder-count="5"><div style="display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 4px 8px; align-items: start; padding: 10px 0; border-bottom: 1px solid rgba(var(--ink-rgb),.07)"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span dir="auto" style="font: 500 17px/1.3 'Newsreader','Noto Naskh Arabic'">{{ e.term }}</span><sc-for list="{{ e.notes }}" as="n" hint-placeholder-count="2"><div style="display: flex; align-items: center; gap: 6px"><button type="button" onClick="{{ n.go }}" style="border: 0; background: none; padding: 6px 0; display: flex; gap: 10px; align-items: baseline; text-align: start; font-size: 13.5px; color: var(--ink); cursor: pointer; min-width: 0"><span class="sb-id" style="min-width: 30px">{{ n.id }}</span><span dir="auto">{{ n.title }}</span></button><button type="button" class="sb-btn--x" onClick="{{ n.unpin }}" aria-label="Remove from entry" style="min-width: 28px; min-height: 28px">×</button></div></sc-for><sc-if value="{{ e.empty }}"><span class="duo-sub">No notes yet. Add one from a note's side panel.</span></sc-if><sc-if value="{{ e.warnMany }}"><span style="font-size: 12.5px; color: var(--accent)">More than four notes here. Point to one entry note and let it link the rest.</span></sc-if></div><button type="button" class="sb-btn--x" onClick="{{ e.remove }}" aria-label="Remove entry" style="min-width: 40px; min-height: 40px">×</button></div></sc-for>
+<sc-if value="{{ idxEmpty }}"><div class="duo-empty">No entries yet. Add a keyword you'd think to look up.</div></sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; gap: 8px"><input class="sb-field" dir="auto" aria-label="New keyword…" value="{{ termDraft }}" onChange="{{ onTerm }}" onKeyDown="{{ onTermKey }}" placeholder="New keyword…" style="flex: 1; min-height: 44px"><button type="button" class="sb-btn sb-btn--primary" onClick="{{ addTerm }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px">Add entry</button></div><sc-if value="{{ hasTermErr }}"><span class="sb-field-error">{{ termErr }}</span></sc-if></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.projects }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ PR.none }}"><div class="duo-empty" style="padding: {{ L.pagePad }}; min-height: 100%; box-sizing: border-box; display: grid; place-items: center; text-align: center">Start a project when a cluster of notes wants to become something.</div></sc-if>
+<sc-if value="{{ PR.has }}" hint-placeholder-val="{{ true }}">
+<div style="padding: {{ L.pagePad }}; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><select class="sb-field sb-field--glass" aria-label="Kind" value="{{ PR.kind }}" onChange="{{ PR.onKind }}" style="min-height: 36px"><sc-for list="{{ PR.kinds }}" as="k" hint-placeholder-count="3"><option value="{{ k.k }}">{{ k.k }}</option></sc-for></select><span dir="auto" style="font-size: 12.5px; color: var(--ink-4)">{{ PR.meta }}</span></div>
+<textarea class="sb-edit-title" dir="auto" rows="1" aria-label="Working title" value="{{ PR.title }}" onChange="{{ PR.onTitle }}" placeholder="Working title" style="font-size: {{ L.titleSize }}"></textarea>
+<sc-for list="{{ PR.rows }}" as="it" hint-placeholder-count="3">
+<sc-if value="{{ it.isNote }}"><section style="display: grid; grid-template-columns: minmax(0, 1fr) 32px; gap: 10px"><div style="display: flex; flex-direction: column; gap: 5px; min-width: 0"><button type="button" class="sb-id" onClick="{{ it.go }}" style="align-self: flex-start; border: 0; background: none; padding: 4px 0; font-size: 12px; cursor: pointer">{{ it.id }}</button><h2 dir="auto" style="margin: 0; font: 500 20px/1.25 'Newsreader','Noto Naskh Arabic'">{{ it.title }}</h2><sc-for list="{{ it.paras }}" as="pp" hint-placeholder-count="1"><p dir="auto" style="margin: 0; font: 400 16px/1.55 'Newsreader','Noto Naskh Arabic'; color: var(--ink-1); text-wrap: pretty">{{ pp.t }}</p></sc-for></div><div style="display: flex; flex-direction: column; gap: 2px"><button type="button" onClick="{{ it.up }}" aria-label="Move up" style="width: 32px; height: 30px; border: 0; background: none; border-radius: 6px; color: var(--muted); font-size: 11px; cursor: pointer">▲</button><button type="button" onClick="{{ it.down }}" aria-label="Move down" style="width: 32px; height: 30px; border: 0; background: none; border-radius: 6px; color: var(--muted); font-size: 11px; cursor: pointer">▼</button><button type="button" onClick="{{ it.remove }}" aria-label="Remove from draft" style="width: 32px; height: 30px; border: 0; background: none; border-radius: 6px; color: var(--muted); font-size: 15px; cursor: pointer">×</button></div></section></sc-if>
+<sc-if value="{{ it.isBridge }}"><div class="sb-bridge"><div style="display: flex; flex-direction: column; gap: 5px; min-width: 0"><span class="sb-label" style="color: var(--ink-3)">Bridge · draft text, not a note</span><textarea class="sb-reason" dir="auto" aria-label="Write the sentence that gets the reader from one note to the next." value="{{ it.text }}" onChange="{{ it.onText }}" placeholder="Write the sentence that gets the reader from one note to the next." style="font: 400 16px/1.55 'Newsreader','Noto Naskh Arabic'; color: var(--ink-1)"></textarea></div><button type="button" class="sb-btn--x" onClick="{{ it.remove }}" aria-label="Remove bridge" style="min-width: 32px; min-height: 32px">×</button></div></sc-if>
+<sc-if value="{{ it.isGap }}"><div style="display: flex; align-items: center; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed rgba(var(--accent-rgb),.4); font-size: 12.5px; color: var(--accent)"><span dir="auto">{{ it.gapText }}</span><button type="button" class="duo-link" onClick="{{ it.addBridge }}">Write a bridge</button></div></sc-if>
+<sc-if value="{{ it.isGone }}"><div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; border: 1px dashed rgba(var(--ink-rgb),.18); font-size: 13px; color: var(--ink-4)"><span><span class="sb-mono">{{ it.id }}</span> was deleted from the slip-box.</span><button type="button" class="duo-link" onClick="{{ it.remove }}">Remove</button></div></sc-if>
+</sc-for>
+<sc-if value="{{ PR.empty }}"><div class="duo-empty">No notes yet. Pull some in below, or from any note's side panel.</div></sc-if>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; padding-top: 6px"><select class="sb-select-add" aria-label="+ Pull in a note…" value="" onChange="{{ PR.add }}" style="flex: 1; min-width: 160px; min-height: 44px"><option value="">+ Pull in a note…</option><sc-for list="{{ PR.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select><button type="button" class="sb-btn sb-btn--ghost" onClick="{{ PR.addBridgeEnd }}" style="min-height: 44px; padding: 0 12px">+ Bridge</button></div>
+</div>
+</sc-if>
+</sc-if>
+
+</main>
+</sc-if>
+</div>
+
+<!-- ================= side controls ================= -->
+<sc-if value="{{ L.strip }}" hint-placeholder-val="{{ true }}">
+<aside aria-label="Controls" style="position: absolute; top: 0; right: 0; bottom: 0; width: 72px; box-sizing: border-box; padding: 14px 7px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 6">
+<sc-if value="{{ L.cam }}"><div aria-hidden="true" style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: #0a0a0a"></div></sc-if>
+<div aria-hidden="true" style="height: {{ L.statusH }}; flex: none"></div>
+<sc-for list="{{ tools }}" as="t" hint-placeholder-count="3"><button type="button" class="duo-tool" aria-label="{{ t.aria }}" aria-pressed="{{ t.pressed }}" onClick="{{ t.run }}" style="font: {{ t.font }}; color: {{ t.color }}; background: {{ t.bg }}">{{ t.label }}<sc-if value="{{ t.hasBadge }}"><span class="sb-mono" style="position: absolute; top: 4px; right: 4px; font-size: 9.5px; font-weight: 600; color: var(--ink); background: rgba(var(--accent-rgb),.14); padding: 1px 4px; border-radius: 6px">{{ t.badge }}</span></sc-if></button></sc-for>
+<div style="flex: 1"></div>
+<nav class="sb-tabbar" aria-label="Views" style="grid-template-columns: 1fr; width: 58px; box-sizing: border-box; padding: 5px"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><button type="button" class="sb-tab" aria-current="{{ t.cur }}" onClick="{{ t.go }}"><span class="g">{{ t.glyph }}</span>{{ t.label }}<sc-if value="{{ t.hasBadge }}"><span class="{{ t.badgeCls }}">{{ t.badge }}</span></sc-if></button></sc-for></nav>
+</aside>
+</sc-if>
+<sc-if value="{{ L.tableBars }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; top: 500px; left: 10px; right: 10px; height: 46px; display: flex; justify-content: flex-end; gap: 6px; z-index: 6"><sc-for list="{{ tools }}" as="t" hint-placeholder-count="3"><button type="button" class="duo-tool" aria-label="{{ t.aria }}" aria-pressed="{{ t.pressed }}" onClick="{{ t.run }}" style="font: {{ t.font }}; color: {{ t.color }}; background: {{ t.bg }}">{{ t.label }}<sc-if value="{{ t.hasBadge }}"><span class="sb-mono" style="position: absolute; top: 4px; right: 4px; font-size: 9.5px; font-weight: 600; color: var(--ink); background: rgba(var(--accent-rgb),.14); padding: 1px 4px; border-radius: 6px">{{ t.badge }}</span></sc-if></button></sc-for></div>
+<nav class="sb-tabbar" aria-label="Views" style="position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 6; border-radius: 22px"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><button type="button" class="sb-tab" aria-current="{{ t.cur }}" onClick="{{ t.go }}"><span class="g">{{ t.glyph }}</span>{{ t.label }}<sc-if value="{{ t.hasBadge }}"><span class="{{ t.badgeCls }}">{{ t.badge }}</span></sc-if></button></sc-for></nav>
+</sc-if>
+
+<!-- ================= sheets ================= -->
+<sc-if value="{{ M.open }}" hint-placeholder-val="{{ false }}">
+<div class="sb-overlay" onClick="{{ M.close }}" style="z-index: 50; {{ L.ov }}"><div class="sb-menu" role="menu" onClick="{{ M.stop }}" style="width: 100%; max-width: 420px; box-sizing: border-box; padding: 10px; gap: 2px; {{ L.sheet }}">
+<sc-if value="{{ M.hasTitle }}"><span class="sb-id--lg" style="padding: 6px 10px 4px">{{ M.title }}</span></sc-if>
+<sc-for list="{{ M.rows }}" as="r" hint-placeholder-count="3"><button type="button" role="menuitem" class="{{ r.cls }}" onClick="{{ r.run }}" style="min-height: 48px; font-size: 15px">{{ r.label }}</button></sc-for>
+<button type="button" class="sb-menu-row" onClick="{{ M.close }}" style="min-height: 48px; font-size: 15px; color: var(--ink-4)">Cancel</button>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ pal.open }}" hint-placeholder-val="{{ false }}">
+<div class="sb-overlay" onClick="{{ pal.close }}" style="z-index: 55; {{ L.ov }}"><div class="sb-palette" role="dialog" aria-label="Search" onClick="{{ pal.stop }}" style="{{ L.sheet }}">
+<div class="sb-palette-head"><span aria-hidden="true" style="color: var(--muted)">⌕</span><input dir="auto" aria-label="Search" ref="{{ pal.ref }}" value="{{ pal.q }}" onChange="{{ pal.onQ }}" onKeyDown="{{ pal.onKey }}" placeholder="Search notes, sources, index… or type an ID like 2a1"><button type="button" class="sb-btn sb-btn--ghost" onClick="{{ pal.close }}" style="min-height: 36px">Cancel</button></div>
+<div style="overflow: auto; padding: 6px; flex: 1; min-height: 0"><sc-for list="{{ pal.items }}" as="r" hint-placeholder-count="6"><div><sc-if value="{{ r.showGroup }}"><div class="sb-palette-group">{{ r.group }}</div></sc-if><button type="button" class="sb-palette-row" onClick="{{ r.run }}" style="width: 100%; border: 0; background: {{ r.bg }}; color: var(--ink); text-align: start; min-height: 44px; align-items: center"><span class="k">{{ r.kind }}</span><span style="display: flex; flex-direction: column; min-width: 0"><span class="t" dir="auto">{{ r.label }}</span><sc-if value="{{ r.hasSub }}"><span class="s" dir="auto">{{ r.sub }}</span></sc-if></span></button></div></sc-for><sc-if value="{{ pal.empty }}"><div style="padding: 18px 10px; font-size: 13.5px; color: var(--ink-4)">{{ pal.emptyText }}</div></sc-if></div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ SP.open }}" hint-placeholder-val="{{ false }}">
+<div class="sb-overlay" onClick="{{ SP.cancel }}" style="z-index: 55; {{ L.ov }}"><div class="sb-modal" role="dialog" aria-label="Split into two notes" onClick="{{ SP.stop }}" style="overflow: auto; padding: 20px; gap: 16px; {{ L.sheet }}">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font: 500 22px/1.25 'Newsreader','Noto Naskh Arabic'">Split into two notes</span><span class="duo-sub" style="font-size: 13px">Keep one idea per note. The second becomes the next note in this sequence and links back.</span></div>
+<div style="display: grid; grid-template-columns: {{ L.splitCols }}; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="sb-label"><span class="sb-mono">{{ SP.id }}</span> keeps</span><textarea class="sb-field sb-field--prose" dir="auto" aria-label="keeps" value="{{ SP.a }}" onChange="{{ SP.onA }}"></textarea></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="sb-label"><span class="sb-mono">{{ SP.newId }}</span> new</span><input class="sb-field sb-field--claim" dir="auto" aria-label="State the second idea as a claim" value="{{ SP.title }}" onChange="{{ SP.onTitle }}" placeholder="State the second idea as a claim"><textarea class="sb-field sb-field--prose" dir="auto" aria-label="Move the second idea here." value="{{ SP.b }}" onChange="{{ SP.onB }}" placeholder="Move the second idea here."></textarea></div>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="sb-btn sb-btn--ghost" onClick="{{ SP.cancel }}" style="min-height: 44px; padding: 0 16px">Cancel</button><button type="button" class="sb-btn sb-btn--primary sb-btn--lg" onClick="{{ SP.ok }}" disabled="{{ SP.disabled }}">Split</button></div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ ST.open }}" hint-placeholder-val="{{ false }}">
+<div class="sb-overlay" onClick="{{ ST.close }}" style="z-index: 52; {{ L.ov }}"><div class="sb-modal" role="dialog" aria-label="Settings" onClick="{{ ST.stop }}" style="overflow: auto; padding: 20px; gap: 18px; {{ L.sheet }}">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font: 500 24px 'Newsreader','Noto Naskh Arabic'">Settings</span><button type="button" class="sb-btn--x" onClick="{{ ST.close }}" aria-label="Close" style="min-width: 44px; min-height: 44px; font-size: 20px">×</button></div>
+<section style="display: flex; flex-direction: column; gap: 8px"><span class="sb-label">Account</span><label class="sb-field-label" style="display: flex; flex-direction: column; gap: 6px">Name<input class="sb-field" dir="auto" value="{{ ST.name }}" onChange="{{ ST.onName }}" style="min-height: 42px"></label><div style="display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: var(--ink-4)"><span dir="ltr" style="text-align: start">{{ ST.email }}</span><span>{{ ST.provider }}</span></div></section>
+<section style="display: flex; flex-direction: column; gap: 8px"><span class="sb-label">Language</span><div class="sb-seg" role="radiogroup" aria-label="Language" data-no-i18n="" style="align-self: flex-start"><sc-for list="{{ ST.langs }}" as="m" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ m.checked }}" onClick="{{ m.pick }}">{{ m.label }}</button></sc-for></div></section>
+<section style="display: flex; flex-direction: column; gap: 8px"><span class="sb-label">Appearance</span><div class="sb-seg" role="radiogroup" aria-label="Appearance" style="align-self: flex-start"><sc-for list="{{ ST.theme }}" as="m" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ m.checked }}" onClick="{{ m.pick }}">{{ m.label }}</button></sc-for></div></section>
+<section style="display: flex; flex-direction: column; gap: 8px"><span class="sb-label">Method coaching</span><div role="radiogroup" aria-label="Method coaching" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ ST.coach }}" as="c" hint-placeholder-count="3"><button type="button" class="sb-coach" role="radio" aria-checked="{{ c.checked }}" onClick="{{ c.pick }}"><span class="l" dir="auto">{{ c.label }}</span><span class="s">{{ c.sub }}</span></button></sc-for></div></section>
+<section style="display: flex; flex-direction: column; gap: 8px"><span class="sb-label">Your data</span><span style="font-size: 12.5px; color: var(--ink-4)">{{ ST.stats }}</span><div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="sb-btn sb-btn--ghost" onClick="{{ ST.exportJson }}" style="min-height: 44px">Download backup (.json)</button><button type="button" class="sb-btn sb-btn--ghost" onClick="{{ ST.exportMd }}" style="min-height: 44px">Export as Markdown</button><label class="sb-btn sb-btn--ghost" style="min-height: 44px; position: relative; overflow: hidden">Import backup…<input type="file" accept="application/json,.json" onChange="{{ ST.onImport }}" style="position: absolute; inset: 0; opacity: 0; cursor: pointer"></label></div><sc-if value="{{ ST.hasImportErr }}"><span class="sb-field-error">{{ ST.importErr }}</span></sc-if></section>
+<section style="display: flex; gap: 8px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid rgba(var(--ink-rgb),.08)"><button type="button" class="sb-btn sb-btn--ghost" onClick="{{ ST.signOut }}" style="min-height: 44px">Sign out</button><button type="button" class="sb-btn sb-btn--danger" onClick="{{ ST.wipe }}" style="min-height: 44px">Delete all notes</button><button type="button" class="sb-btn sb-btn--danger" onClick="{{ ST.delAccount }}" style="min-height: 44px">Delete account</button></section>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ CF.open }}" hint-placeholder-val="{{ false }}">
+<div class="sb-overlay" onClick="{{ CF.cancel }}" style="z-index: 60; background: rgba(var(--ink-rgb),.22); {{ L.alert }}"><div class="sb-modal" role="alertdialog" aria-label="{{ CF.title }}" onClick="{{ CF.stop }}" style="max-width: 380px; padding: 22px; gap: 12px; height: max-content">
+<span dir="auto" style="font: 500 21px/1.25 'Newsreader','Noto Naskh Arabic'">{{ CF.title }}</span>
+<p dir="auto" style="margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-3)">{{ CF.body }}</p>
+<sc-if value="{{ CF.needsText }}"><label class="sb-field-label" style="display: flex; flex-direction: column; gap: 6px"><span>Type <b>{{ CF.requireText }}</b> to confirm</span><input class="sb-field" dir="ltr" value="{{ CF.typed }}" onChange="{{ CF.onTyped }}" style="min-height: 42px"></label></sc-if>
+<div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px"><button type="button" class="sb-btn sb-btn--ghost" onClick="{{ CF.cancel }}" style="min-height: 44px; padding: 0 16px">Cancel</button><button type="button" class="sb-btn" onClick="{{ CF.run }}" disabled="{{ CF.disabled }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; font-weight: 600; font-size: 13.5px; background: {{ CF.okBg }}; color: {{ CF.okColor }}; opacity: {{ CF.opacity }}">{{ CF.ok }}</button></div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ TO.open }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; z-index: 70; transform: translateX(-50%); width: max-content; {{ L.toast }}"><div class="sb-toast" role="status" style="max-width: 100%"><span dir="auto">{{ TO.msg }}</span><sc-if value="{{ TO.hasAction }}"><button type="button" class="act" onClick="{{ TO.run }}" style="padding: 8px 0">{{ TO.label }}</button></sc-if><button type="button" class="x" onClick="{{ TO.close }}" aria-label="Dismiss" style="padding: 8px 6px">×</button></div></div>
+</sc-if>
+
+</sc-if>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"pose":{"editor":"enum","options":["cover","open","book","table"],"default":"open"},"$preview":{"width":1011,"height":1080}}'>
+
+const KK = e => { const k = e.key || ''; if (k.length > 1 || /^[\x20-\x7E]$/.test(k)) return k; const c = e.code || ''; if (/^Key[A-Z]$/.test(c)) return e.shiftKey ? c.slice(3) : c.slice(3).toLowerCase(); return ({ BracketLeft: '[', Slash: '/' })[c] || k; };
+const SESSION = 'slipbox.duo.session', DATA = 'slipbox.duo.';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const nameFrom = email => { const p = (email.split('@')[0] || 'you').split(/[._\-+]/)[0]; return p.charAt(0).toUpperCase() + p.slice(1); };
+const blankProc = (fid, source) => ({ fid, title: '', body: '', parent: null, links: [], q: '', source: source || '' });
+const GLYPH = { capture: '✎', inbox: '▱', note: '▤', review: '✓', library: '≡' };
+
+class Component extends DCLogic {
+  state = { lang: (window.SBI18N && SBI18N.lang) || 'en', theme: (() => { try { return localStorage.getItem('slipbox.theme') || 'system'; } catch (e) { return 'system'; } })(), ready: false, user: null, auth: { step: 'email', email: '', err: '', resent: false }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', listening: false, proc: null, pose: 'open', side: 'seq', peek: false, projPick: false, libLast: 'lit', rvSel: 'all', menu: null, back: 'note', navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', err: '' }, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, split: null, acct: false, settings: false, confirm: null, toast: null, sync: 'synced', online: true, importErr: '', revTouched: {} };
+  palRef = el => { if (el) setTimeout(() => el.focus(), 0); };
+  capRef = el => { if (el) setTimeout(() => el.focus(), 0); };
+  titleRef = el => { if (el && !el.value) setTimeout(() => el.focus(), 0); };
+  litTopRef = el => { this._litTop = el; };
+  curRef = el => { if (!el) return; let sc = el.parentElement; while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement; if (!sc || sc.scrollHeight <= sc.clientHeight + 2) return; const r = el.getBoundingClientRect(), R = sc.getBoundingClientRect(); if (r.top < R.top + 4 || r.bottom > R.bottom - 4) sc.scrollTop += r.top - R.top - R.height / 2 + r.height / 2; };
+
+  componentDidMount() {
+    this.applyTheme(this.state.theme);
+    this.mq = window.matchMedia('(prefers-color-scheme: dark)');
+    this.onMq = () => { if (this.state.theme === 'system') { this.applyTheme('system'); this.forceUpdate(); } };
+    this.mq.addEventListener && this.mq.addEventListener('change', this.onMq);
+    const start = () => { if (!window.SB) { this._boot = setTimeout(start, 30); return; } this.boot(); };
+    start();
+    if (this.props && this.props.pose) this.setState({ pose: this.props.pose });
+    this.onOnline = () => this.setState({ online: navigator.onLine });
+    window.addEventListener('online', this.onOnline); window.addEventListener('offline', this.onOnline);
+  }
+  isDark() { return document.documentElement.dataset.theme === 'dark'; }
+  applyTheme(v) { const dark = v === 'dark' || (v === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.dataset.theme = dark ? 'dark' : 'light'; }
+  setLang(v) { const go = () => { window.SBI18N && SBI18N.setLang(v); this.setState({ lang: v }); }; const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; if (document.startViewTransition && !rm) document.startViewTransition(go); else go(); }
+  setTheme(v) { try { localStorage.setItem('slipbox.theme', v); } catch (e) {} const go = () => { this.applyTheme(v); this.setState({ theme: v }); }; const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; if (document.startViewTransition && !rm) document.startViewTransition(go); else go(); }
+  componentWillUnmount() { this.mq && this.mq.removeEventListener && this.mq.removeEventListener('change', this.onMq); clearTimeout(this._boot); clearTimeout(this._sv); clearTimeout(this._tt); window.removeEventListener('online', this.onOnline); window.removeEventListener('offline', this.onOnline); this.stopMic(); }
+  boot() { let u = null; try { u = JSON.parse(localStorage.getItem(SESSION) || 'null'); } catch (e) {} if (u && u.email) this.loadUser(u); else this.signIn('sample@slipbox.app', { name: 'Guest', demo: true }); }
+  loadUser(user) {
+    const SB = window.SB; let v = null;
+    try { v = JSON.parse(localStorage.getItem(DATA + user.email) || 'null'); } catch (e) {}
+    let d, cur = null, view = 'note', prefs = { coach: 'strong' };
+    if (v && v.d) { d = SB.migrate(v.d); cur = v.cur; view = v.view || 'note'; prefs = Object.assign(prefs, v.prefs || {}); } else { d = user.demo ? SB.SEED() : SB.EMPTY(); if (user.demo) cur = '2a1'; }
+    const live = d.notes.filter(n => !n.deleted).sort((a, b) => SB.cmpId(a.id, b.id));
+    if (!live.some(n => n.id === cur)) cur = live[0] ? live[0].id : null;
+    this._last = null;
+    this.setState({ ready: true, user, d, cur, view, prefs, proc: null, editing: false, focus: false, proj: d.projects[0] ? d.projects[0].id : null, online: navigator.onLine, sync: 'synced', acct: false, settings: false });
+  }
+  signIn(email, opts) {
+    opts = opts || {}; email = email.trim().toLowerCase();
+    const user = { email, name: opts.name || nameFrom(email), demo: !!opts.demo, provider: opts.provider || 'email' };
+    try { localStorage.setItem(SESSION, JSON.stringify(user)); } catch (e) {}
+    this.setState({ auth: { step: 'email', email: '', err: '', resent: false } });
+    this.loadUser(user);
+  }
+  signOut() { try { localStorage.removeItem(SESSION); } catch (e) {} this.stopMic(); this._last = null; this.setState({ user: null, d: null, acct: false, settings: false, confirm: null, navOpen: false, pal: { open: false, q: '', sel: 0 }, auth: { step: 'email', email: '', err: '', resent: false } }); }
+  setPose(p) { this.vt(st => { const out = { pose: p, menu: null }; if (p !== 'cover' && st.view === 'inbox' && !st.proc && st.d && st.d.fleeting.length) out.proc = blankProc(st.d.fleeting[0].id); return out; }); }
+  componentDidUpdate(pp) {
+    if (pp && this.props && pp.pose !== this.props.pose && this.props.pose && this.props.pose !== this.state.pose) this.setPose(this.props.pose);
+    const s = this.state; if (!s.user || !s.d) return;
+    const l = this._last;
+    if (l && l.d === s.d && l.cur === s.cur && l.view === s.view && l.prefs === s.prefs) return;
+    this._last = { d: s.d, cur: s.cur, view: s.view, prefs: s.prefs };
+    if (!l) return;
+    try { localStorage.setItem(DATA + s.user.email, JSON.stringify(this._last)); } catch (e) { if (s.sync !== 'error') this.setState({ sync: 'error' }); return; }
+    if (s.sync !== 'saving') this.setState({ sync: 'saving' });
+    clearTimeout(this._sv); this._sv = setTimeout(() => this.setState({ sync: 'synced' }), 700);
+  }
+  handleKey(e) {
+    const s = this.state; if (!s.user || !s.d) return;
+    const tag = e.target && e.target.tagName, typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if ((e.metaKey || e.ctrlKey) && (KK(e) === 'k' || KK(e) === 'K')) { e.preventDefault(); this.setState(st => ({ pal: { open: !st.pal.open, q: '', sel: 0 } })); return; }
+    if (e.key === 'Escape') {
+      if (s.pal.open) return this.setState({ pal: { open: false, q: '', sel: 0 } });
+      if (s.confirm) return this.setState({ confirm: null });
+      if (s.split) return this.setState({ split: null });
+      if (s.cap) return this.setState({ cap: false });
+      if (s.settings) return this.setState({ settings: false });
+      if (s.acct) return this.setState({ acct: false });
+      if (s.navOpen) return this.setState({ navOpen: false });
+      if (s.focus) return this.setFocus(false);
+      return;
+    }
+    if (typing || e.metaKey || e.ctrlKey || e.altKey || s.pal.open || s.cap || s.confirm || s.split || s.settings) return;
+    if (KK(e) === 'n' || KK(e) === 'N') { e.preventDefault(); this.openCap(); }
+    else if (KK(e) === '[' && s.w >= 900) { e.preventDefault(); this.toggleSide(); }
+    else if (KK(e) === '/') { e.preventDefault(); this.setState({ pal: { open: true, q: '', sel: 0 } }); }
+    else if ((KK(e) === 'f' || KK(e) === 'F') && s.view === 'note' && s.cur) { e.preventDefault(); this.setFocus(); }
+  }
+  vt(patch) {
+    const doc = typeof document !== 'undefined' ? document : null;
+    const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (doc && doc.startViewTransition && !reduce && !this._vtBusy) { this._vtBusy = true; const t = doc.startViewTransition(() => new Promise(r => this.setState(patch, r))); const done = () => { this._vtBusy = false; }; if (t && t.finished) t.finished.then(done, done); else done(); }
+    else this.setState(patch);
+  }
+  toggleSide() { this.vt(st => ({ prefs: Object.assign({}, st.prefs, { sideCollapsed: !st.prefs.sideCollapsed }), acct: false })); }
+  setFocus(v) { this.vt(st => ({ focus: typeof v === 'boolean' ? v : !st.focus })); }
+  toast(msg, label, fn) { clearTimeout(this._tt); this.setState({ toast: { msg, label: label || '', fn: fn || null } }); this._tt = setTimeout(() => this.setState({ toast: null }), 5200); }
+  upd(fn) { const SB = window.SB; this.setState(s => { const d = SB.clone(s.d); fn(d); return { d }; }); }
+  updNote(id, fn) { this.upd(d => { const n = d.notes.find(x => x.id === id); if (n) { fn(n); n.edited = Date.now(); } }); }
+  nav(patch) {
+    const SB = window.SB;
+    this.vt(s => {
+      let d = s.d; const out = Object.assign({ navOpen: false, acct: false }, patch);
+      if (patch.view && patch.view !== 'note') out.focus = false;
+      if (patch.view && patch.view !== 'review') out.revTouched = {};
+      if (s.view === 'note' && s.cur && !(patch.view === 'note' && patch.cur === s.cur)) { const n = d.notes.find(x => x.id === s.cur); if (n && !n.deleted && !n.title.trim() && !n.body.trim() && !n.links.length) { d = SB.clone(d); d.notes = d.notes.filter(x => x.id !== s.cur); } }
+      if (patch.view === 'note' && patch.cur) { if (d === s.d) d = SB.clone(d); const t = d.notes.find(x => x.id === patch.cur); if (t) t.visited = Date.now(); }
+      if (d !== s.d) out.d = d;
+      if (patch.view === 'inbox' && !('proc' in patch) && !s.proc && s.pose !== 'cover' && d.fleeting.length) out.proc = blankProc(d.fleeting[0].id);
+      if (patch.view) { out.menu = null; if (['lit', 'sources', 'index', 'projects'].includes(patch.view)) out.libLast = patch.view; if (patch.view === 'note' && !('peek' in patch)) out.peek = false; if (patch.view === 'projects') { if (!('peek' in patch)) out.peek = !('proj' in patch); out.projPick = false; } if (patch.view === 'graph' && s.view !== 'graph') out.back = s.view; }
+      return out;
+    });
+  }
+  go(id) { this.nav({ view: 'note', cur: id, editing: false }); }
+  openCap() { this.nav({ view: 'capture' }); }
+  saveCap() {
+    const t = this.state.capText.trim(); this.stopMic();
+    if (!t) { this.setState({ cap: false }); return; }
+    this.upd(d => { d.fleeting.unshift({ id: 'f' + Date.now(), text: t, origin: 'Mobile', ts: Date.now() }); });
+    this.setState({ cap: false, capText: '' }); this.toast('Saved to inbox. Process it within a day or two.');
+  }
+  toggleMic() {
+    if (this.state.listening) { this.stopMic(); return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { this.toast('Voice capture isn\'t supported in this browser. Type it instead.'); return; }
+    try {
+      const rec = new SR(); this._rec = rec; const base = this.state.capText ? this.state.capText.trim() + ' ' : '';
+      rec.lang = this.state.lang === 'ar' && !/^ar/i.test(navigator.language || '') ? 'ar' : (navigator.language || 'en-US'); rec.interimResults = true; rec.continuous = false;
+      rec.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; this.setState({ capText: base + t }); };
+      rec.onerror = ev => { this.setState({ listening: false }); this.toast(ev && ev.error === 'not-allowed' ? 'Microphone access was blocked. Allow it in your browser settings.' : 'Couldn\'t hear anything. Try again.'); };
+      rec.onend = () => this.setState({ listening: false });
+      rec.start(); this.setState({ listening: true });
+    } catch (e) { this.setState({ listening: false }); this.toast('Microphone unavailable.'); }
+  }
+  stopMic() { try { if (this._rec) this._rec.stop(); } catch (e) {} this._rec = null; if (this.state && this.state.listening) this.setState({ listening: false }); }
+  create(id, extra) {
+    const SB = window.SB;
+    this.setState(s => {
+      const d = SB.clone(s.d);
+      if (s.view === 'note' && s.cur) { const n = d.notes.find(x => x.id === s.cur); if (n && !n.deleted && !n.title.trim() && !n.body.trim() && !n.links.length) d.notes = d.notes.filter(x => x.id !== s.cur); }
+      if (d.notes.some(x => x.id === id)) id = SB.nextChild(SB.parentOf(id), d.notes);
+      const now = Date.now(); d.notes.push(SB.mk(Object.assign({ id, created: now, edited: now, visited: now }, extra || {})));
+      return { d, view: 'note', cur: id, editing: true, navOpen: false, acct: false };
+    });
+  }
+  finishEdit(id) {
+    this.updNote(id, n => { const live = this.state.d.notes.filter(x => !x.deleted); [...(n.body || '').matchAll(SB.LINK_RE)].map(m => SB.toId(m[1])).forEach(t => { if (t !== n.id && live.some(x => x.id === t) && !n.links.some(l => l.to === t)) n.links.push({ to: t, reason: '' }); }); delete n.prompt; n.title = n.title.trim(); });
+    this.setState({ editing: false });
+  }
+  random() { const SB = window.SB; const live = this.state.d.notes.filter(n => !n.deleted && n.id !== this.state.cur); if (!live.length) { this.toast('You need a few more notes for that.'); return; } this.go(live[Math.floor(Math.random() * live.length)].id); }
+  askDelete(n, kids, backs) {
+    const bits = []; if (kids) bits.push(`${kids} note${kids > 1 ? 's follow' : ' follows'} it in the sequence`); if (backs) bits.push(`${backs} note${backs > 1 ? 's link' : ' links'} to it`);
+    this.setState({ confirm: { title: `Delete ${n.id}?`, body: (bits.length ? bits.join(' and ') + '. ' : '') + `The ID ${n.id} stays reserved so the sequence never shifts; links to it will show as deleted.`, ok: 'Delete note', danger: true, run: () => this.doDelete(n.id) } });
+  }
+  doDelete(id) {
+    const SB = window.SB;
+    this.setState(s => { const d = SB.clone(s.d); const n = d.notes.find(x => x.id === id); if (n) { n.deleted = true; n.deletedAt = Date.now(); } const live = d.notes.filter(x => !x.deleted).sort((a, b) => SB.cmpId(a.id, b.id)); const p = live.find(x => x.id === SB.parentOf(id)) || live[0]; return { d, cur: p ? p.id : null, confirm: null, editing: false, focus: false }; });
+    this.toast(`Deleted ${id}.`, 'Undo', () => { this.upd(d => { const n = d.notes.find(x => x.id === id); if (n) { delete n.deleted; delete n.deletedAt; } }); this.go(id); });
+  }
+  openSplit(n) {
+    const SB = window.SB; const ps = (n.body || '').split(/\n\s*\n/).filter(x => x.trim());
+    const a = ps.length > 1 ? ps.slice(0, -1).join('\n\n') : (n.body || ''), b = ps.length > 1 ? ps[ps.length - 1] : '';
+    this.setState({ split: { id: n.id, newId: SB.nextChild(n.id, this.state.d.notes), a, b, title: '' } });
+  }
+  doSplit() {
+    const SB = window.SB, sp = this.state.split; if (!sp || !sp.b.trim() || !sp.title.trim()) return;
+    this.upd(d => { const n = d.notes.find(x => x.id === sp.id); n.body = sp.a.trim(); n.oneIdea = true; n.edited = Date.now(); const id = SB.nextChild(sp.id, d.notes); const now = Date.now(); d.notes.push(SB.mk({ id, title: sp.title.trim(), body: sp.b.trim(), source: n.source, page: n.page, ownWords: n.ownWords, oneIdea: true, links: [{ to: sp.id, reason: `Split from ${sp.id}.` }], created: now, edited: now, visited: now })); });
+    const newId = sp.newId; this.setState({ split: null }); this.toast(`Split into ${sp.id} and ${newId}.`, `Open ${newId}`, () => this.go(newId));
+  }
+  confirmSignOut() { const s = this.state; if (s.sync === 'error' || !s.online) this.setState({ acct: false, confirm: { title: 'Sign out?', body: s.online ? 'Your last changes couldn\'t be saved. Download a backup first, or they may be lost.' : 'You\'re offline. Changes made since you lost connection haven\'t synced yet and may be lost.', ok: 'Sign out anyway', danger: true, run: () => this.signOut() } }); else this.signOut(); }
+  exportJson() { const SB = window.SB, s = this.state; const ok = SB.download(`slipbox-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'slipbox', version: 2, exportedAt: new Date().toISOString(), d: s.d }, null, 2), 'application/json'); this.setState({ acct: false }); this.toast(ok ? 'Backup downloaded.' : 'Download blocked by the browser.'); }
+  exportMd() { const SB = window.SB; const ok = SB.download('slipbox.md', SB.boxMarkdown(this.state.d), 'text/markdown'); this.toast(ok ? 'Markdown downloaded.' : 'Download blocked by the browser.'); }
+  importFile(e) {
+    const SB = window.SB, f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (f.size > 10 * 1024 * 1024) { this.setState({ importErr: 'That file is over 10 MB. Is it the right one?' }); return; }
+    const r = new FileReader();
+    r.onload = () => { let obj; try { obj = JSON.parse(r.result); } catch (err) { this.setState({ importErr: 'That file isn\'t valid JSON.' }); return; } const res = SB.validateImport(obj); if (res.error) { this.setState({ importErr: res.error }); return; } const cnt = res.d.notes.filter(n => !n.deleted).length; this.setState({ importErr: '', confirm: { title: 'Replace your slip-box?', body: `This replaces everything with ${cnt} notes, ${res.d.fleeting.length} slips and ${res.d.sources.length} sources from ${f.name}. Download a backup first if you're unsure.`, ok: 'Replace', danger: true, run: () => { const live = res.d.notes.filter(n => !n.deleted).sort((a, b) => SB.cmpId(a.id, b.id)); this.setState({ d: res.d, cur: live[0] ? live[0].id : null, proj: res.d.projects[0] ? res.d.projects[0].id : null, proc: null, confirm: null, settings: false, view: 'note' }); this.toast('Imported.'); } } }); };
+    r.onerror = () => this.setState({ importErr: 'Couldn\'t read that file.' });
+    r.readAsText(f);
+  }
+
+  vNote(s, d, notes, all, byId, curId, focus, L) {
+    const SB = window.SB, T = SB.trunc, n = byId[curId];
+    if (!n) return { N: { has: false, empty: true, start: () => this.create('1'), capture: () => this.openCap(), read: () => this.nav({ view: d.sources.length ? 'lit' : 'sources' }), process: () => this.nav({ view: 'inbox' }), hasInbox: d.fleeting.length > 0, inboxText: `${d.fleeting.length} slip${d.fleeting.length === 1 ? '' : 's'} waiting in your inbox` } };
+    const editing = s.editing || (!n.title && !n.body);
+    const crumbs = SB.lineage(n.id).slice(1).reverse().filter(id => byId[id]).map(id => ({ id, short: T(byId[id].title, 22), go: () => this.go(id) }));
+    const paras = (n.body || '').split(/\n\s*\n/).filter(x => x.trim()).map(par => ({ segs: par.split(/(\[\[\s*[0-9a-z\u0660-\u0669\u06F0-\u06F9]+\s*\]\])/).filter(Boolean).map(t => { const m0 = t.match(/^\[\[\s*([0-9a-z\u0660-\u0669\u06F0-\u06F9]+)\s*\]\]$/), m = m0 && [m0[0], SB.toId(m0[1])]; if (!m) return { isText: true, isLink: false, isBroken: false, text: t }; const ok = !!byId[m[1]]; return { isText: false, isLink: ok, isBroken: !ok, id: m[1], tip: ok ? byId[m[1]].title : 'No note with this ID', go: e => { e.stopPropagation(); if (ok) this.go(m[1]); } }; }) }));
+    const src = d.sources.find(x => x.id === n.source);
+    const real = n.links.filter(l => byId[l.to]).length, missing = n.links.filter(l => byId[l.to] && !l.reason.trim()).length;
+    const reach = SB.reachable(n.id, d.index);
+    const raw = [
+      { label: 'Written in your own words', done: !!n.ownWords, toggle: () => this.updNote(n.id, x => { x.ownWords = !x.ownWords; }), sub: 'Tick when it isn\'t a paraphrase of the source' },
+      { label: 'One idea only', done: !!n.oneIdea, toggle: () => this.updNote(n.id, x => { x.oneIdea = !x.oneIdea; }), sub: 'If you wrote "and also", split it', action: 'Split it', act: () => this.openSplit(n) },
+      { label: 'Linked to at least one note', done: real > 0, sub: 'Add a link in the side panel' },
+      { label: 'Every link says why', done: real > 0 && missing === 0, sub: missing ? `${missing} link${missing > 1 ? 's' : ''} without a reason` : 'Add a link first' },
+      { label: 'Reachable from the index', done: reach, sub: 'Add it, or a note above it, to an index entry' }
+    ];
+    const checks = raw.map(c => ({ label: c.label, mark: c.done ? '✓' : '', boxBg: c.done ? 'var(--ink)' : 'transparent', boxBorder: c.done ? 'var(--ink)' : (c.toggle ? 'var(--muted)' : 'var(--accent)'), hasSub: !c.done, sub: c.sub, subColor: c.toggle ? 'var(--muted)' : 'var(--accent)', cursor: c.toggle ? 'pointer' : 'default', onClick: c.toggle || (() => {}), hasAction: !c.done && !!c.act, actionLabel: c.action || '', onAction: e => { e.stopPropagation(); if (c.act) c.act(); } }));
+    const doneCount = raw.filter(c => c.done).length;
+    const continueId = SB.nextChild(n.id, all);
+    const kids = notes.filter(x => SB.parentOf(x.id) === n.id), sibs = notes.filter(x => x.id !== '' && SB.parentOf(x.id) === SB.parentOf(n.id)), si = sibs.findIndex(x => x.id === n.id);
+    const seq = []; const par = byId[SB.parentOf(n.id)];
+    if (par) seq.push({ arrow: '↑', id: par.id, title: T(par.title, 52), go: () => this.go(par.id) });
+    kids.forEach(k => seq.push({ arrow: '↳', id: k.id, title: T(k.title, 52), go: () => this.go(k.id) }));
+    const nx = sibs[si + 1]; if (nx) seq.push({ arrow: '↓', id: nx.id, title: T(nx.title, 52), go: () => this.go(nx.id) });
+    const backs = notes.filter(x => x.links.some(l => l.to === n.id)).map(x => { const r = x.links.find(l => l.to === n.id).reason; return { id: x.id, title: T(x.title, 46), reason: r, hasReason: !!r, go: () => this.go(x.id) }; });
+    const coach = s.prefs.coach, prompt = SB.PROMPTS[s.q % SB.PROMPTS.length];
+    return { N: {
+      has: true, empty: false, id: n.id, title: n.title, body: n.body, source: n.source || '', page: n.page || '', titleRef: this.titleRef,
+      titleShown: (n.title || '').trim() || 'Untitled', editing, reading: !editing, focus, notFocus: !focus,
+      editLabel: editing ? 'Done' : 'Edit', editBg: editing ? 'var(--ink)' : 'transparent', editColor: editing ? 'var(--paper)' : 'var(--ink)',
+      toggleEdit: () => editing ? this.finishEdit(n.id) : this.setState({ editing: true }), startEdit: () => this.setState({ editing: true }),
+      focusLabel: focus ? 'Exit focus' : 'Focus', toggleFocus: () => this.setFocus(!focus),
+      onTitle: e => { const v = e.target.value.replace(/\n/g, ' '); this.updNote(n.id, x => { x.title = v; }); },
+      onBody: e => { const v = e.target.value; this.updNote(n.id, x => { x.body = v; }); },
+      onSource: e => { const v = e.target.value; this.updNote(n.id, x => { x.source = v; }); },
+      onPage: e => { const v = e.target.value; this.updNote(n.id, x => { x.page = v; }); },
+      hasPrompt: !!n.prompt && editing, prompt: n.prompt || '',
+      crumbs, paras, noBody: !paras.length && !editing, ago: 'Edited ' + SB.ago(n.edited || Date.now()),
+      hasSource: !!src, srcAuthor: src ? src.author : '', srcTitle: src ? src.title : '', srcYear: src ? src.year : '', srcPage: n.page ? `, p. ${n.page}` : '',
+      checks, doneCount, doneText: `${doneCount}/5`, checkTitle: doneCount === 5 ? 'Filed. This note can stand on its own.' : 'Before you file it',
+      showChecks: coach !== 'off' && !focus, showPrompt: coach === 'strong' && !focus, showPill: focus && coach !== 'off',
+      prompt2: prompt, nextPrompt: () => this.setState({ q: s.q + 1 }), continueId,
+      answer: () => this.create(continueId, { prompt: `${prompt} (on ${n.id})` }), continueNote: () => this.create(continueId),
+      seq, hasSeq: seq.length > 0,
+      linkCount: n.links.length,
+      links: n.links.map((l, i) => { const t = byId[l.to]; const gone = !t; return { id: l.to, title: t ? T(t.title, 48) : (all.some(x => x.id === l.to) ? 'Deleted note' : 'Missing note'), reason: l.reason, live: !gone, gone, idColor: gone ? 'var(--faint)' : 'var(--accent)', titleDeco: gone ? 'line-through' : 'none', border: gone ? 'rgba(var(--ink-rgb),.12)' : l.reason.trim() ? 'rgba(var(--glass),.75)' : 'rgba(var(--accent-rgb),.45)', go: () => t && this.go(l.to), setReason: e => { const v = e.target.value; this.updNote(n.id, x => { x.links[i].reason = v; }); }, remove: () => this.updNote(n.id, x => { x.links.splice(i, 1); }) }; }),
+      linkOpts: notes.filter(x => x.id !== n.id && !n.links.some(l => l.to === x.id)).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 40)}` })),
+      addLink: e => { const v = e.target.value; if (v && v !== n.id) this.updNote(n.id, x => { if (!x.links.some(l => l.to === v)) x.links.push({ to: v, reason: '' }); }); },
+      backs, backCount: backs.length, noBacks: !backs.length,
+      entries: d.index.filter(e => e.ids.includes(n.id)).map(e => ({ term: e.term, go: () => this.nav({ view: 'index' }) })),
+      entryOpts: d.index.filter(e => !e.ids.includes(n.id)).map(e => ({ term: e.term })), noIndex: !d.index.length, goIndex: () => this.nav({ view: 'index' }),
+      addEntry: e => { const v = e.target.value; if (v) this.upd(dd => { const en = dd.index.find(x => x.term === v); if (en && !en.ids.includes(n.id)) en.ids.push(n.id); }); },
+      used: d.projects.filter(p => p.items.some(i => i.t === 'n' && i.id === n.id)).map(p => ({ kind: p.kind, title: p.title, go: () => this.nav({ view: 'projects', proj: p.id }) })),
+      projOpts: d.projects.filter(p => !p.items.some(i => i.t === 'n' && i.id === n.id)).map(p => ({ id: p.id, title: `${p.kind}: ${T(p.title, 34)}` })),
+      addProj: e => { const v = e.target.value; if (v) this.upd(dd => { const p = dd.projects.find(x => x.id === v); if (p) p.items.push({ t: 'n', id: n.id }); }); },
+      split: () => this.openSplit(n), del: () => this.askDelete(n, kids.length, backs.length), inGraph: () => this.nav({ view: 'graph', graph: { mode: 'local', depth: s.graph.depth, sel: null } })
+    } };
+  }
+  vInbox(s, d, notes, byId, mobile) {
+    const SB = window.SB, T = SB.trunc, pr = s.proc, slip = pr && d.fleeting.find(f => f.id === pr.fid);
+    const fleet = d.fleeting.map((f, fi) => { const delay = Math.min(fi, 8) * 35 + 'ms'; const days = Math.floor((Date.now() - f.ts) / SB.DAY), sel = !!slip && slip.id === f.id, stale = days >= 4; return { delay, text: f.text, origin: f.origin, agoText: (days < 1 ? 'today' : days === 1 ? 'yesterday' : `${days} days`) + (stale ? ' · going stale' : ''), agoColor: stale ? 'var(--accent)' : 'var(--ink-4)', bg: sel ? 'var(--hl)' : 'rgba(var(--slip-rgb),.85)', ring: sel ? '0 0 0 2px var(--ink), 0 8px 20px rgba(var(--shadow-rgb-3),.12)' : '0 1px 2px rgba(var(--shadow-rgb-3),.06)', pick: () => this.setState({ proc: blankProc(f.id) }) }; });
+    const stacked = s.pose === 'cover';
+    let P = { none: !slip, active: !!slip, showList: !(stacked && slip), listDisplay: stacked && slip ? 'none' : 'flex', mobileBack: stacked && !!slip, back: () => this.setState({ proc: null }) };
+    if (slip) {
+      const setP = patch => this.setState(st => ({ proc: Object.assign({}, st.proc, typeof patch === 'function' ? patch(st.proc) : patch) }));
+      const q = SB.fold((pr.q || '').trim());
+      const pool = notes.filter(x => !q || x.id.startsWith(q) || SB.fold(x.title || '').includes(q) || SB.fold(x.body || '').includes(q));
+      const cands = pool.slice(0, q ? 9 : 8).map(x => { const sel = pr.parent === x.id; return { id: x.id, title: T(x.title, 56), becomes: SB.nextChild(x.id, d.notes), border: sel ? '2px solid var(--ink)' : '1px solid var(--rule)', bg: sel ? 'var(--surface)' : 'rgba(var(--glass),.5)', becColor: sel ? 'var(--accent)' : 'var(--muted)', pick: () => setP({ parent: x.id }) }; });
+      const topSel = pr.parent === '';
+      cands.push({ id: '—', title: notes.length ? 'Start a new line of thought' : 'Your first note', becomes: SB.nextChild('', d.notes), border: topSel ? '2px solid var(--ink)' : '1px dashed var(--rule-2)', bg: topSel ? 'var(--surface)' : 'transparent', becColor: topSel ? 'var(--accent)' : 'var(--muted)', pick: () => setP({ parent: '' }) });
+      const newId = pr.parent == null ? '…' : SB.nextChild(pr.parent, d.notes);
+      const ok1 = pr.title.trim() && pr.body.trim().length > 20, ok2 = pr.parent != null, needLinks = notes.length > 0, ok3 = !needLinks || pr.links.length > 0;
+      const st = SB.fold(slip.text).replace(/^from l-\d+:\s*/, '').trim();
+      const copied = st.length > 12 && (SB.fold(pr.body).includes(st) || SB.fold(pr.title).trim() === st);
+      const hint = copied ? 'Rephrase before filing.' : !pr.title.trim() ? 'Start with a one-line claim.' : !ok1 ? 'Explain it in a few sentences.' : !ok2 ? 'Choose where it goes in the sequence.' : !ok3 ? 'Link it to at least one note.' : pr.links.some(l => !l.reason.trim()) ? 'Ready, though a link without a reason is easy to forget.' : 'Ready to file.';
+      const dot = on => on ? ['var(--ink)', 'var(--paper)'] : ['transparent', 'var(--ink)'];
+      const can = !!(ok1 && ok2 && ok3 && !copied);
+      const pos = d.fleeting.indexOf(slip);
+      P = Object.assign(P, {
+        pos: pos + 1, total: d.fleeting.length, slip: slip.text, title: pr.title, body: pr.body, q: pr.q, copied,
+        onTitle: e => setP({ title: e.target.value }), onBody: e => setP({ body: e.target.value }), onQ: e => setP({ q: e.target.value }),
+        s1bg: dot(ok1)[0], s1fg: dot(ok1)[1], s2bg: dot(ok2)[0], s2fg: dot(ok2)[1], s3bg: dot(ok3 && needLinks)[0], s3fg: dot(ok3 && needLinks)[1],
+        cands, needLinks, firstNote: !needLinks,
+        links: pr.links.map((l, i) => ({ id: l.to, title: byId[l.to] ? T(byId[l.to].title, 50) : '', reason: l.reason, border: l.reason.trim() ? 'var(--rule)' : 'rgba(var(--accent-rgb),.45)', setReason: e => { const v = e.target.value; setP(p => ({ links: p.links.map((x, j) => j === i ? { to: x.to, reason: v } : x) })); }, remove: () => setP(p => ({ links: p.links.filter((_, j) => j !== i) })) })),
+        linkOpts: notes.filter(x => !pr.links.some(l => l.to === x.id)).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 44)}` })),
+        addLink: e => { const v = e.target.value; if (v) setP(p => ({ links: p.links.concat([{ to: v, reason: '' }]) })); },
+        newId, hint, hintColor: can ? 'var(--ink-1)' : 'var(--muted)', disabled: !can, btnOpacity: can ? 1 : .35,
+        discard: () => { const fid = slip.id, copy = Object.assign({}, slip); this.upd(dd => { dd.fleeting = dd.fleeting.filter(f => f.id !== fid); }); const nextS = d.fleeting[pos + 1] || d.fleeting[pos - 1]; this.setState({ proc: nextS && !mobile ? blankProc(nextS.id) : null }); this.toast('Slip discarded.', 'Undo', () => this.upd(dd => { dd.fleeting.splice(Math.min(pos, dd.fleeting.length), 0, copy); })); },
+        file: () => {
+          if (!can) return; const id = newId, fid = slip.id;
+          this.upd(dd => { const now = Date.now(); dd.notes.push(SB.mk({ id, title: pr.title.trim(), body: pr.body.trim(), source: pr.source || '', links: pr.links, ownWords: true, oneIdea: false, created: now, edited: now, visited: now })); dd.fleeting = dd.fleeting.filter(f => f.id !== fid); });
+          const rest = d.fleeting.filter(f => f.id !== fid);
+          this.setState({ proc: null, view: 'note', cur: id, editing: false });
+          this.toast(`Filed as ${id}.`, rest.length ? `Next slip (${rest.length})` : '', rest.length ? () => this.nav({ view: 'inbox', proc: blankProc(rest[0].id) }) : null);
+        }
+      });
+    }
+    return { fleet, inboxEmpty: !d.fleeting.length, P };
+  }
+  vReview(s, d, notes, byId, rv) {
+    const SB = window.SB, T = SB.trunc, touched = s.revTouched;
+    const reasonList = [];
+    notes.forEach(n => n.links.forEach((l, i) => { const k = n.id + '>' + l.to; if (byId[l.to] && (!l.reason.trim() || touched[k])) reasonList.push({ n, l, i, k }); }));
+    const reasons = reasonList.slice(0, 6).map(({ n, l, k }) => ({ from: n.id, to: l.to, fromTitle: T(n.title, 64), toTitle: T(byId[l.to].title, 64), val: l.reason, done: !!l.reason.trim(), mark: l.reason.trim() ? '✓' : '', go: () => this.go(n.id), onChange: e => { const v = e.target.value; this.setState(st => ({ revTouched: Object.assign({}, st.revTouched, { [k]: true }) })); this.updNote(n.id, x => { const li = x.links.findIndex(y => y.to === l.to); if (li >= 0) x.links[li].reason = v; }); } }));
+    const lim = (arr, k) => arr.slice(0, k);
+    const islands = lim(rv.islands, 5).map(n => ({ id: n.id, title: T(n.title, 70), go: () => this.go(n.id), opts: notes.filter(x => x.id !== n.id).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 40)}` })), add: e => { const v = e.target.value; if (v) { this.updNote(n.id, x => { x.links.push({ to: v, reason: '' }); }); this.toast(`Linked ${n.id} → ${v}. Say why in the list above.`); } } }));
+    const unreachable = lim(rv.unreachable, 5).map(n => ({ id: n.id, title: T(n.title, 70), go: () => this.go(n.id), opts: d.index.map(e => ({ term: e.term })), add: e => { const v = e.target.value; if (v) this.upd(dd => { const en = dd.index.find(x => x.term === v); if (en && !en.ids.includes(n.id)) en.ids.push(n.id); }); } }));
+    const unchecked = lim(rv.unchecked, 5).map(n => ({ id: n.id, title: T(n.title, 70), go: () => this.go(n.id), needOwn: !n.ownWords, needOne: !n.oneIdea, markOwn: () => this.updNote(n.id, x => { x.ownWords = true; }), markOne: () => this.updNote(n.id, x => { x.oneIdea = true; }), split: () => { this.go(n.id); setTimeout(() => this.openSplit(this.state.d.notes.find(x => x.id === n.id)), 0); } }));
+    const more = (arr, k) => arr.length > k ? `+ ${arr.length - k} more` : '';
+    const resurface = rv.resurface.map(n => ({ id: n.id, title: T(n.title, 70), when: 'Last opened ' + SB.ago(n.visited || n.edited), go: () => this.go(n.id) }));
+    return { R: {
+      total: rv.total, noNotes: !notes.length, hasNotes: notes.length > 0, clean: notes.length > 0 && rv.total === 0, summary: rv.total ? `${rv.total} thing${rv.total > 1 ? 's' : ''} to tend to` : 'Nothing to tend to',
+      reasons, hasReasons: reasons.length > 0, reasonCount: rv.noReason.length, reasonsMore: more(reasonList, 6),
+      islands, hasIslands: islands.length > 0, islandCount: rv.islands.length, islandsMore: more(rv.islands, 5),
+      unreachable, hasUnreachable: unreachable.length > 0, unreachCount: rv.unreachable.length, unreachMore: more(rv.unreachable, 5), noIndex: !d.index.length, goIndex: () => this.nav({ view: 'index' }),
+      unchecked, hasUnchecked: unchecked.length > 0, uncheckedCount: rv.unchecked.length, uncheckedMore: more(rv.unchecked, 5),
+      resurface, hasResurface: resurface.length > 0, random: () => this.random(), goInbox: () => this.nav({ view: 'inbox' })
+    } };
+  }
+  vGraph(s, notes, byId, curId, mobile) {
+    const SB = window.SB, T = SB.trunc, g = s.graph;
+    if (!notes.length) return { G: { has: false, none: true } };
+    const center = curId, gr = SB.buildGraph(notes, g.mode, center, g.depth);
+    const sel = byId[g.sel] && gr.pos[g.sel] ? g.sel : center;
+    const touches = e => e.a === sel || e.b === sel;
+    const nodes = Object.entries(gr.pos).map(([id, p]) => {
+      const isC = g.mode === 'local' && id === center, isS = id === sel, isl = gr.island(id), root = g.mode === 'whole' && p.ring === 0;
+      const size = isC ? 18 : root ? 14 : 10;
+      // Canvas titles only where there's room: local 1-step (centre + ring), or an explicitly picked node. Everything else: ID + hover title + side panel.
+      const roomy = g.mode === 'local' && g.depth === 1 && !mobile;
+      const picked = !!g.sel && isS;
+      const showLabel = (roomy && (isC || p.ring === 1)) || picked;
+      const full = isS || isC;
+      const above = p.y < 50 && !isC, off = size / 2 + 8;
+      const side = p.x > 82 ? 'right' : p.x < 18 ? 'left' : 'mid';
+      const hx = side === 'right' ? 'calc(-100% + 14px)' : side === 'left' ? '-14px' : '-50%';
+      const labelTf = above ? `translate(${hx}, calc(-100% - ${off}px))` : `translate(${hx}, ${off + 16}px)`;
+      return { id, left: p.x + '%', top: p.y + '%', size: size + 'px', tf: `translate(-50%, -${size / 2}px)`, labelTf, labelZ: isS ? 2 : 1, labelBg: isS ? 'rgba(var(--paper-rgb),.96)' : 'rgba(var(--paper-rgb),.82)', labelMax: full ? '170px' : '120px', bg: isS && !isC ? 'var(--accent)' : isC ? 'var(--ink)' : isl ? 'rgba(var(--paper-rgb),.6)' : 'var(--card)', border: isS ? 'var(--accent)' : isl ? 'var(--faint)' : 'var(--ink)', bstyle: isl ? 'dashed' : 'solid', label: showLabel ? T(byId[id].title, full ? (mobile ? 30 : 48) : 26) : '', labelAlign: side === 'right' ? 'right' : side === 'left' ? 'left' : 'center', fullTitle: `${id} · ${byId[id].title}`, hasLabel: showLabel, idColor: isS ? 'var(--accent)' : 'var(--ink)', z: isS || isC ? 3 : 2, pick: e => { e.stopPropagation(); this.setState({ graph: Object.assign({}, g, { sel: id }) }); }, open: e => { e.stopPropagation(); this.go(id); } };
+    });
+    const lines = gr.edges.map((e, i) => { const a = gr.pos[e.a], b = gr.pos[e.b], hot = touches(e); return React.createElement('line', { key: i, x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: e.type === 'seq' ? 'var(--ink)' : 'var(--accent)', strokeOpacity: hot ? .95 : e.type === 'seq' ? .38 : e.weak ? .35 : .62, strokeWidth: hot ? 2.2 : 1.3, strokeDasharray: e.type === 'seq' ? 'none' : e.weak ? '1.5 5' : '5 4', vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round' }); });
+    const edgesEl = React.createElement('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' } }, lines);
+    const sn = byId[sel];
+    const lc = sn.links.filter(l => byId[l.to]).length, bc = notes.filter(x => x.links.some(l => l.to === sel)).length;
+    const islandList = notes.filter(n => gr.island(n.id) || (!SB.buildGraph ? false : false)).filter(n => !n.links.some(l => byId[l.to]) && !notes.some(x => x.links.some(l => l.to === n.id)));
+    const seg = (cur, val, label, fn) => ({ label, bg: cur === val ? 'var(--ink)' : 'transparent', color: cur === val ? 'var(--paper)' : 'var(--ink-3)', pick: fn });
+    return { G: {
+      has: true, none: false, nodes, edgesEl, lonely: g.mode === 'local' && gr.count === 1,
+      modes: [seg(g.mode, 'local', 'Around this note', () => this.setState({ graph: Object.assign({}, g, { mode: 'local', sel: null }) })), seg(g.mode, 'whole', 'Whole box', () => this.setState({ graph: Object.assign({}, g, { mode: 'whole', sel: null }) }))],
+      showDepth: g.mode === 'local', depths: [seg(g.depth, 1, '1 step', () => this.setState({ graph: Object.assign({}, g, { depth: 1 }) })), seg(g.depth, 2, '2 steps', () => this.setState({ graph: Object.assign({}, g, { depth: 2 }) }))],
+      centerId: center, centerTitle: T(byId[center].title, 60), count: gr.count,
+      selId: sel, selTitle: (sn.title || '').trim() || 'Untitled', selExcerpt: T(SB.plain(sn.body).replace(/\n+/g, ' '), 180), selStats: `${lc} link${lc === 1 ? '' : 's'} out · ${bc} in`, selIsland: !lc && !bc,
+      canCenter: g.mode === 'local' && sel !== center, open: () => this.go(sel), recenter: () => this.setState({ cur: sel, graph: Object.assign({}, g, { sel: null }) }), clear: () => this.setState({ graph: Object.assign({}, g, { sel: null }) }),
+      islands: islandList.slice(0, 8).map(n => ({ id: n.id, title: T(n.title, 44), pick: () => this.setState({ cur: n.id, graph: Object.assign({}, g, { mode: 'local', sel: null }) }) })), hasIslands: islandList.length > 0, islandCount: islandList.length
+    } };
+  }
+  vLit(s, d) {
+    const SB = window.SB, T = SB.trunc, lt = s.lit, len = lt.text.trim().length;
+    const setL = k => e => { const v = e.target.value; this.setState(st => ({ lit: Object.assign({}, st.lit, { [k]: v }) })); };
+    const quote = /^\s*["“'‘«„]/.test(lt.text) || /["“«„][^"”»]{40,}["”»]?/.test(lt.text);
+    const can = !!lt.src && len > 0 && len <= 600;
+    const warn = len > 280 ? 'Too long for a literature note. Keep only what you\'ll need, in your words.' : quote ? 'Looks like a quote. Rephrase it, or keep the quote short and note the page.' : (len > 0 && lt.src && !lt.page.trim()) ? 'Add the page so you can find it again.' : '';
+    const litGroups = d.sources.filter(x => d.lit.some(l => l.src === x.id)).map(x => ({
+      title: x.title, author: x.author, year: x.year,
+      add: () => { this.setState({ lit: Object.assign({}, s.lit, { src: x.id }) }); if (this._litTop) this._litTop.scrollTop = 0; },
+      notes: d.lit.filter(l => l.src === x.id).map(l => ({ id: l.id, text: l.text, pageText: l.page ? `p. ${l.page}` : '', develop: () => { const fid = 'f' + Date.now(); this.upd(dd => { dd.fleeting.unshift({ id: fid, text: `From ${l.id}: ${l.text}`, origin: 'Literature note', ts: Date.now() }); }); this.nav({ view: 'inbox', proc: blankProc(fid, l.src) }); } }))
+    }));
+    const orphans = d.lit.filter(l => !d.sources.some(x => x.id === l.src));
+    return { LT: {
+      hasSources: d.sources.length > 0, noSources: !d.sources.length, goSources: () => this.nav({ view: 'sources' }), ref: this.litTopRef,
+      src: lt.src, text: lt.text, page: lt.page, onSrc: setL('src'), onText: setL('text'), onPage: setL('page'),
+      count: `${len} / 280`, countColor: len > 280 ? 'var(--accent)' : 'var(--muted)', warn, hasWarn: !!warn, warnColor: len > 280 || quote ? 'var(--accent)' : 'var(--muted)',
+      disabled: !can, opacity: can ? 1 : .35,
+      save: () => { if (!can) return; this.upd(dd => { const max = dd.lit.reduce((m, l) => Math.max(m, +String(l.id).replace(/\D/g, '') || 0), 0); dd.lit.push({ id: 'L-' + (max + 1), src: lt.src, text: lt.text.trim(), page: lt.page.trim() }); }); this.setState({ lit: { src: lt.src, text: '', page: '' } }); this.toast('Literature note saved.'); },
+      empty: !d.lit.length, hasOrphans: orphans.length > 0, orphanText: `${orphans.length} literature note${orphans.length > 1 ? 's' : ''} belong to a deleted source.`
+    }, litGroups };
+  }
+  vMisc(s, d, notes, byId) {
+    const SB = window.SB, T = SB.trunc;
+    // sources
+    const srcRows = d.sources.map(x => { const lc = d.lit.filter(l => l.src === x.id).length, cc = notes.filter(m => m.source === x.id).length; return { title: x.title, author: x.author, year: x.year || '—', kind: x.kind, litCount: lc, citeCount: cc, meta: `${x.author} · ${x.year || 'n.d.'} · ${lc} lit · ${cc} cited`, go: () => this.nav({ view: 'lit', lit: { src: x.id, text: '', page: '' } }), remove: e => { e.stopPropagation(); this.setState({ confirm: { title: `Remove "${T(x.title, 40)}"?`, body: (lc || cc) ? `${lc} literature note${lc === 1 ? '' : 's'} will be deleted with it. ${cc} permanent note${cc === 1 ? '' : 's'} keep their text but lose the citation.` : 'Nothing references this source yet.', ok: 'Remove source', danger: true, run: () => { this.upd(dd => { dd.sources = dd.sources.filter(y => y.id !== x.id); dd.lit = dd.lit.filter(l => l.src !== x.id); dd.notes.forEach(m => { if (m.source === x.id) { m.source = ''; m.page = ''; } }); }); this.setState({ confirm: null }); } } }); } }; });
+    const sd = s.srcDraft, setSd = k => e => { const v = e.target.value; this.setState(st => ({ srcDraft: Object.assign({}, st.srcDraft, { [k]: v, err: '' }) })); };
+    const srcDraft = { title: sd.title, author: sd.author, year: sd.year, kind: sd.kind, err: sd.err, hasErr: !!sd.err, onTitle: setSd('title'), onAuthor: setSd('author'), onYear: setSd('year'), onKind: setSd('kind'),
+      save: () => { const t = sd.title.trim(); if (!t) return this.setState({ srcDraft: Object.assign({}, sd, { err: 'A source needs a title.' }) }); if (sd.year.trim() && !/^\d{3,4}$/.test(sd.year.trim())) return this.setState({ srcDraft: Object.assign({}, sd, { err: 'Year should be a number, like 2017.' }) }); if (d.sources.some(x => x.title.toLowerCase() === t.toLowerCase() && x.author.toLowerCase() === (sd.author.trim() || 'Unknown').toLowerCase())) return this.setState({ srcDraft: Object.assign({}, sd, { err: 'That source is already in your list.' }) }); this.upd(dd => { dd.sources.push({ id: 's' + Date.now(), title: t, author: sd.author.trim() || 'Unknown', year: sd.year.trim(), kind: sd.kind }); }); this.setState({ srcDraft: { title: '', author: '', year: '', kind: 'Book', err: '' } }); this.toast('Source added. Take literature notes as you read it.'); } };
+    // index
+    const idxRows = d.index.map(e => { const live = e.ids.filter(i => byId[i]).sort(SB.cmpId); return { term: e.term, notes: live.map(i => ({ id: i, title: T(byId[i].title, 60), go: () => this.go(i), unpin: ev => { ev.stopPropagation(); this.upd(dd => { const en = dd.index.find(x => x.term === e.term); en.ids = en.ids.filter(x => x !== i); }); } })), empty: !live.length, warnMany: live.length > 4, remove: () => { const run = () => { this.upd(dd => { dd.index = dd.index.filter(x => x.term !== e.term); }); this.setState({ confirm: null }); }; if (live.length) this.setState({ confirm: { title: `Remove "${e.term}"?`, body: `The notes stay; only this entry point goes. ${live.length} note${live.length > 1 ? 's' : ''} may become unreachable from the index.`, ok: 'Remove entry', danger: true, run } }); else run(); } }; });
+    const termDraft = s.termDraft, termErr = s.termErr;
+    const addTerm = () => { const t = termDraft.trim(); if (!t) return; if (d.index.some(e => SB.fold(e.term) === SB.fold(t))) return this.setState({ termErr: `"${t}" is already an entry.` }); this.upd(dd => { dd.index.push({ term: t, ids: [] }); dd.index.sort((a, b) => a.term.localeCompare(b.term)); }); this.setState({ termDraft: '', termErr: '' }); };
+    // projects
+    const cp = d.projects.find(p => p.id === s.proj) || d.projects[0];
+    const projList = d.projects.map(p => { const on = cp && p.id === cp.id; const c = p.items.filter(i => i.t === 'n').length; return { kind: p.kind, title: p.title || 'Untitled project', count: c, cur: on ? 'true' : undefined, go: () => this.vt({ proj: p.id, projPick: false, peek: false }) }; });
+    let PR = { has: false, none: true, rows: [], opts: [] };
+    if (cp) {
+      const edit = fn => this.upd(dd => { const p = dd.projects.find(x => x.id === cp.id); if (p) fn(p); });
+      const rows = []; let prevNote = null, bridged = false, gaps = 0;
+      cp.items.forEach((it, k) => {
+        if (it.t === 'b') { rows.push({ isNote: false, isBridge: true, isGap: false, isGone: false, key: 'b' + k, text: it.text, onText: e => { const v = e.target.value; edit(p => { p.items[k].text = v; }); }, remove: () => edit(p => { p.items.splice(k, 1); }) }); bridged = true; return; }
+        const n = byId[it.id];
+        if (!n) { rows.push({ isNote: false, isBridge: false, isGap: false, isGone: true, id: it.id, remove: () => edit(p => { p.items.splice(k, 1); }) }); return; }
+        if (prevNote && !bridged && !SB.connected(prevNote, it.id, byId)) { gaps++; const at = k; rows.push({ isNote: false, isBridge: false, isGap: true, isGone: false, gapText: `Nothing connects ${prevNote} and ${it.id} yet.`, addBridge: () => edit(p => { p.items.splice(at, 0, { t: 'b', text: '' }); }) }); }
+        const ps = SB.plain(n.body).split(/\n\s*\n/).filter(x => x.trim());
+        rows.push({ isNote: true, isBridge: false, isGap: false, isGone: false, id: n.id, title: (n.title || '').trim() || 'Untitled', paras: ps.map(t => ({ t })), go: () => this.go(n.id), up: () => edit(p => { if (k > 0) { const t = p.items[k - 1]; p.items[k - 1] = p.items[k]; p.items[k] = t; } }), down: () => edit(p => { if (k < p.items.length - 1) { const t = p.items[k + 1]; p.items[k + 1] = p.items[k]; p.items[k] = t; } }), remove: () => edit(p => { p.items.splice(k, 1); }) });
+        prevNote = it.id; bridged = false;
+      });
+      const words = cp.items.reduce((m, it) => m + ((it.t === 'b' ? it.text : (byId[it.id] ? byId[it.id].body : '')) || '').split(/\s+/).filter(Boolean).length, 0);
+      const kinds = ['Essay', 'Article', 'Talk', 'Workshop', 'Thesis chapter', 'Book chapter'];
+      PR = { has: true, none: false, title: cp.title, kind: cp.kind, rows, empty: !cp.items.length, count: cp.items.filter(i => i.t === 'n').length,
+        meta: `${cp.items.filter(i => i.t === 'n').length} notes · ~${words} words` + (gaps ? ` · ${gaps} gap${gaps > 1 ? 's' : ''} to bridge` : ''),
+        onTitle: e => { const v = e.target.value.replace(/\n/g, ' '); edit(p => { p.title = v; }); }, kinds: kinds.map(k => ({ k })), onKind: e => { const v = e.target.value; edit(p => { p.kind = v; }); },
+        opts: notes.filter(x => !cp.items.some(i => i.t === 'n' && i.id === x.id)).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 44)}` })),
+        add: e => { const v = e.target.value; if (v) edit(p => { p.items.push({ t: 'n', id: v }); }); }, addBridgeEnd: () => edit(p => { p.items.push({ t: 'b', text: '' }); }),
+        exportMd: () => { const ok = SB.download(`${(cp.title || 'draft').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim().replace(/\s+/g, '-').toLowerCase() || 'draft'}.md`, SB.projectMarkdown(cp, d), 'text/markdown'); this.toast(ok ? 'Draft downloaded as Markdown.' : 'Download blocked by the browser.'); },
+        copyMd: () => { const md = SB.projectMarkdown(cp, d); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).then(() => this.toast('Draft copied as Markdown.'), () => this.toast('Clipboard blocked. Use Download instead.')); else this.toast('Clipboard unavailable. Use Download instead.'); },
+        del: () => this.setState({ confirm: { title: `Delete "${T(cp.title, 40)}"?`, body: 'The notes stay in your slip-box. Only this draft and its bridges are removed.', ok: 'Delete project', danger: true, run: () => { this.upd(dd => { dd.projects = dd.projects.filter(p => p.id !== cp.id); }); this.setState({ confirm: null, proj: null, projPick: true, peek: true }); } } })
+      };
+    }
+    const addProject = () => { const t = s.projDraft.trim(); if (!t) return; const id = 'p' + Date.now(); this.upd(dd => { dd.projects.push({ id, kind: 'Essay', title: t, items: [] }); }); this.setState({ projDraft: '', proj: id, projPick: false, peek: false }); };
+    // capture home (mobile)
+    const hr = new Date().getHours(), part = hr < 12 ? 'morning' : hr < 18 ? 'afternoon' : 'evening';
+    const lastN = [...notes].sort((a, b) => (b.visited || 0) - (a.visited || 0))[0];
+    const mic = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    const C = { greeting: `Good ${part}, ${(s.user.name || '').split(' ')[0]}`, text: s.capText, onText: e => this.setState({ capText: e.target.value }), save: () => this.saveCap(), canSave: !!s.capText.trim(), canSaveNot: !s.capText.trim(), saveOpacity: s.capText.trim() ? 1 : .35,
+      micSupported: mic, noMic: !mic, micLabel: s.listening ? 'Listening… tap to stop' : 'Speak', micBg: s.listening ? 'var(--accent)' : 'rgba(var(--glass),.7)', micColor: s.listening ? 'var(--surface)' : 'var(--ink)', micAnim: s.listening ? 'pulse 1.4s ease infinite' : 'none', toggleMic: () => this.toggleMic(),
+      inboxCount: d.fleeting.length, hasInbox: d.fleeting.length > 0, inboxText: d.fleeting.length ? `${d.fleeting.length} slip${d.fleeting.length > 1 ? 's' : ''} waiting` : 'Inbox is clear', process: () => this.nav({ view: 'inbox' }),
+      recent: d.fleeting.slice(0, 3).map(f => ({ text: f.text, when: SB.ago(f.ts) })), hasRecent: d.fleeting.length > 0,
+      hasLast: !!lastN, lastId: lastN ? lastN.id : '', lastTitle: lastN ? T(lastN.title, 60) : '', openLast: () => lastN && this.go(lastN.id) };
+    return { srcRows, srcDraft, srcEmpty: !d.sources.length, idxRows, idxEmpty: !d.index.length, termDraft, termErr, hasTermErr: !!termErr, onTerm: e => this.setState({ termDraft: e.target.value, termErr: '' }), onTermKey: e => { if (e.key === 'Enter') addTerm(); }, addTerm, projList, PR, projDraft: s.projDraft, onProjDraft: e => this.setState({ projDraft: e.target.value }), onProjKey: e => { if (e.key === 'Enter') addProject(); }, addProject, projEmpty: !d.projects.length, C };
+  }
+  vOverlays(s, d, notes, byId, curId, mobile, rv) {
+    const SB = window.SB, T = SB.trunc;
+    const cap = { open: s.cap, text: s.capText, ref: this.capRef, close: () => { this.stopMic(); this.setState({ cap: false }); }, stop: e => e.stopPropagation(), onText: e => this.setState({ capText: e.target.value }), save: () => this.saveCap(), onKey: e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); this.saveCap(); } } };
+    // palette
+    let pal = { open: false };
+    if (s.pal.open) {
+      const q = SB.fold(s.pal.q.trim()), res = [];
+      const close = fn => () => { this.setState({ pal: { open: false, q: '', sel: 0 } }); fn(); };
+      const cmds = [['New fleeting note', '', () => this.openCap()], ['Toggle focus mode', '', () => { if (curId) this.nav({ view: 'note', cur: curId, focus: !s.focus }); }], ['Random note', '', () => this.random()], ['Process inbox', '', () => this.nav({ view: 'inbox' })], ['Review the box', '', () => this.nav({ view: 'review' })], ['Open graph', '', () => this.nav({ view: 'graph' })], ['Projects', '', () => this.nav({ view: 'projects' })], ['Settings & data', '', () => this.setState({ settings: true })], [this.isDark() ? 'Switch to light mode' : 'Switch to dark mode', '', () => this.setTheme(this.isDark() ? 'light' : 'dark')], [s.lang === 'ar' ? 'English (الإنجليزية)' : 'العربية (Arabic)', '', () => this.setLang(s.lang === 'ar' ? 'en' : 'ar')]];
+      const push = (group, kind, label, sub, fn) => res.push({ group, kind, label, sub, run: close(fn) });
+      if (!q) {
+        [...notes].sort((a, b) => (b.visited || 0) - (a.visited || 0)).slice(0, 5).forEach(n => push('Recent', n.id, T(n.title, 70), '', () => this.go(n.id)));
+        cmds.forEach(([l, k, f]) => push('Commands', k || '›', l, '', f));
+      } else {
+        const scored = notes.map(n => { const t = SB.fold(n.title || ''), b = SB.fold(n.body || ''); const sc = n.id === q ? 0 : n.id.startsWith(q) ? 1 : t.includes(q) ? 2 : b.includes(q) ? 3 : 9; return { n, sc, bi: b.indexOf(q) }; }).filter(x => x.sc < 9).sort((a, b) => a.sc - b.sc || SB.cmpId(a.n.id, b.n.id)).slice(0, 8);
+        scored.forEach(({ n, sc, bi }) => push('Notes', n.id, T(n.title, 70), sc === 3 ? '…' + SB.plain(n.body).slice(Math.max(0, bi - 30), bi + 60).replace(/\n+/g, ' ') + '…' : '', () => this.go(n.id)));
+        d.sources.filter(x => SB.fold(x.title + ' ' + x.author).includes(q)).slice(0, 3).forEach(x => push('Sources', 'SRC', T(x.title, 60), x.author + (x.year ? ' · ' + x.year : ''), () => this.nav({ view: 'lit', lit: { src: x.id, text: '', page: '' } })));
+        d.lit.filter(l => SB.fold(l.text).includes(q)).slice(0, 3).forEach(l => push('Literature', l.id, T(l.text, 70), '', () => this.nav({ view: 'lit' })));
+        d.index.filter(e => SB.fold(e.term).includes(q)).slice(0, 3).forEach(e => push('Index', '#', e.term, `${e.ids.filter(i => byId[i]).length} notes`, () => this.nav({ view: 'index' })));
+        cmds.filter(([l]) => SB.fold(l + ' ' + ((window.SBI18N && SBI18N.tr(l)) || '')).includes(q)).forEach(([l, k, f]) => push('Commands', k || '›', l, '', f));
+      }
+      const sel = Math.max(0, Math.min(s.pal.sel, res.length - 1));
+      const looksId = SB.isValidId(q) && !byId[q];
+      pal = { open: true, q: s.pal.q, ref: this.palRef, close: () => this.setState({ pal: { open: false, q: '', sel: 0 } }), stop: e => e.stopPropagation(),
+        onQ: e => this.setState({ pal: { open: true, q: e.target.value, sel: 0 } }),
+        onKey: e => { if (e.key === 'ArrowDown') { e.preventDefault(); this.setState({ pal: Object.assign({}, s.pal, { sel: Math.min(sel + 1, res.length - 1) }) }); } else if (e.key === 'ArrowUp') { e.preventDefault(); this.setState({ pal: Object.assign({}, s.pal, { sel: Math.max(sel - 1, 0) }) }); } else if (e.key === 'Enter') { e.preventDefault(); if (res[sel]) res[sel].run(); } },
+        items: res.map((r, i) => Object.assign(r, { showGroup: i === 0 || res[i - 1].group !== r.group, bg: i === sel ? 'rgba(var(--ink-rgb),.06)' : 'transparent', hasSub: !!r.sub, hover: () => { if (s.pal.sel !== i) this.setState({ pal: Object.assign({}, s.pal, { sel: i }) }); } })),
+        empty: !res.length, emptyText: looksId ? `No note ${q} yet. IDs are given when you file a note behind its neighbour.` : `Nothing matches "${s.pal.q.trim()}".` };
+    }
+    // split
+    const sp = s.split;
+    const SP = sp ? { open: true, id: sp.id, newId: sp.newId, a: sp.a, b: sp.b, title: sp.title, onA: e => this.setState({ split: Object.assign({}, sp, { a: e.target.value }) }), onB: e => this.setState({ split: Object.assign({}, sp, { b: e.target.value }) }), onTitle: e => this.setState({ split: Object.assign({}, sp, { title: e.target.value }) }), ok: () => this.doSplit(), cancel: () => this.setState({ split: null }), stop: e => e.stopPropagation(), disabled: !(sp.b.trim() && sp.title.trim() && sp.a.trim()), opacity: (sp.b.trim() && sp.title.trim() && sp.a.trim()) ? 1 : .35 } : { open: false };
+    // confirm
+    const cf = s.confirm;
+    const CF = cf ? { open: true, title: cf.title, body: cf.body, ok: cf.ok, okBg: cf.danger ? 'var(--accent)' : 'var(--ink)', needsText: !!cf.requireText, requireText: cf.requireText || '', typed: cf.typed || '', onTyped: e => this.setState({ confirm: Object.assign({}, cf, { typed: e.target.value }) }), disabled: !!cf.requireText && (cf.typed || '').trim().toLowerCase() !== cf.requireText, opacity: (!cf.requireText || (cf.typed || '').trim().toLowerCase() === cf.requireText) ? 1 : .35, run: () => { if (cf.requireText && (cf.typed || '').trim().toLowerCase() !== cf.requireText) return; cf.run(); }, cancel: () => this.setState({ confirm: null }), stop: e => e.stopPropagation() } : { open: false };
+    // settings
+    const coachDefs = [['strong', 'Strong', 'Checklist and a question on every note'], ['light', 'Light', 'Checklist only'], ['off', 'Off', 'Just the tools']];
+    const ST = s.settings ? { open: true, close: () => this.setState({ settings: false, importErr: '' }), stop: e => e.stopPropagation(), name: s.user.name, email: s.user.email, provider: s.user.demo ? 'Sample account. Changes stay in this browser.' : s.user.provider === 'google' ? 'Signed in with Google' : 'Signed in with an email link',
+      onName: e => { const v = e.target.value; const u = Object.assign({}, s.user, { name: v }); try { localStorage.setItem(SESSION, JSON.stringify(u)); } catch (er) {} this.setState({ user: u }); },
+      coach: coachDefs.map(([v, l, sub]) => ({ label: l, sub, bg: s.prefs.coach === v ? 'var(--ink)' : 'rgba(var(--glass),.6)', color: s.prefs.coach === v ? 'var(--paper)' : 'var(--ink)', subColor: s.prefs.coach === v ? 'rgba(var(--paper-rgb-3),.75)' : 'var(--muted)', pick: () => this.setState({ prefs: Object.assign({}, s.prefs, { coach: v }) }) })),
+      stats: `${notes.length} notes · ${d.fleeting.length} in inbox · ${d.sources.length} sources · ${d.lit.length} literature notes`,
+      exportJson: () => this.exportJson(), exportMd: () => this.exportMd(), onImport: e => this.importFile(e), importErr: s.importErr, hasImportErr: !!s.importErr,
+      signOut: () => { this.setState({ settings: false }); this.confirmSignOut(); },
+      langs: [['en', 'English'], ['ar', 'العربية']].map(([v, l]) => ({ label: l, bg: s.lang === v ? 'var(--ink)' : 'transparent', color: s.lang === v ? 'var(--paper)' : 'var(--ink-3)', weight: s.lang === v ? 600 : 500, pick: () => this.setLang(v) })),
+      theme: [['system', 'System'], ['light', s.lang === 'ar' ? 'فاتح' : 'Light'], ['dark', 'Dark']].map(([v, l]) => ({ label: l, bg: s.theme === v ? 'var(--ink)' : 'transparent', color: s.theme === v ? 'var(--paper)' : 'var(--ink-3)', weight: s.theme === v ? 600 : 500, pick: () => this.setTheme(v) })),
+      wipe: () => this.setState({ confirm: { title: 'Delete every note?', body: 'This clears notes, slips, sources, literature notes, index and projects for this account. It can\'t be undone. Download a backup first.', ok: 'Delete everything', danger: true, requireText: 'delete', run: () => { this.setState({ d: SB.EMPTY(), cur: null, proc: null, proj: null, confirm: null, settings: false, view: 'note' }); this.toast('Your slip-box is empty.'); } } }),
+      delAccount: () => this.setState({ confirm: { title: 'Delete your account?', body: `This removes ${s.user.email} and all of its data from this device and our servers. It can't be undone.`, ok: 'Delete account', danger: true, requireText: 'delete', run: () => { try { localStorage.removeItem(DATA + s.user.email); } catch (er) {} this.signOut(); } } })
+    } : { open: false };
+    const TO = s.toast ? { open: true, msg: s.toast.msg, hasAction: !!s.toast.fn && !!s.toast.label, label: s.toast.label, run: () => { const f = s.toast.fn; this.setState({ toast: null }); if (f) f(); }, close: () => this.setState({ toast: null }), bottom: mobile && !s.focus ? '86px' : '22px' } : { open: false };
+    const tabDefs = [['capture', 'Capture', () => this.nav({ view: 'capture' })], ['inbox', 'Inbox', () => this.nav({ view: 'inbox' })], ['note', 'Box', () => this.nav({ view: 'note', cur: curId })], ['search', 'Search', () => this.setState({ pal: { open: true, q: '', sel: 0 } })], ['more', 'More', () => this.setState({ navOpen: true })]];
+    const tabs = tabDefs.map(([k, l, fn]) => { const on = s.view === k || (k === 'more' && ['review', 'graph', 'lit', 'sources', 'index', 'projects'].includes(s.view)); const badge = k === 'inbox' ? d.fleeting.length : k === 'more' ? rv.total : 0; return { label: l, glyph: GLYPH[k], color: on ? 'var(--ink)' : 'var(--muted)', weight: on ? 700 : 500, bg: on ? 'rgba(var(--glass),.7)' : 'transparent', hasBadge: badge > 0, badge, badgeBg: k === 'inbox' ? 'var(--hl)' : 'rgba(var(--accent-rgb),.14)', go: fn }; });
+    return { cap, pal, SP, CF, ST, TO, tabs, exitFocus: () => this.setFocus(false) };
+  }
+  renderVals() {
+    const s = this.state, SB = window.SB;
+    const mobile = s.pose === 'cover', W0 = s.pose === 'table' ? 669 : mobile ? 466 : 951, H0 = s.pose === 'table' ? 951 : mobile ? 678 : 669, DV = `width:${W0}px;height:${H0}px`;
+    const poses = [['cover', 'Closed'], ['open', 'Open'], ['book', 'Book'], ['table', 'Tabletop']].map(([k, label]) => ({ label, checked: s.pose === k ? 'true' : 'false', pick: () => this.setPose(k) }));
+    if (!s.ready || !SB) return { booting: true, signedOut: false, signedIn: false, DV, poses };
+    const au = s.auth;
+    const A = {
+      pad: mobile ? '26px 22px' : '36px 34px', isEmail: au.step === 'email', isSent: au.step === 'sent', email: au.email, err: au.err, hasErr: !!au.err, inputBorder: au.err ? 'var(--accent)' : 'var(--rule)',
+      onEmail: e => this.setState({ auth: Object.assign({}, au, { email: e.target.value, err: '' }) }),
+      submit: () => { const em = au.email.trim(); if (!em) return this.setState({ auth: Object.assign({}, au, { err: 'Enter your email to continue.' }) }); if (!EMAIL_RE.test(em)) return this.setState({ auth: Object.assign({}, au, { err: 'That doesn\'t look like an email address.' }) }); this.setState({ auth: Object.assign({}, au, { step: 'sent', email: em.toLowerCase(), resent: false }) }); },
+      onKey: e => { if (e.key === 'Enter') A.submit(); },
+      google: () => this.signIn('reader@gmail.com', { name: 'Reader', provider: 'google' }),
+      openLink: () => this.signIn(au.email),
+      back: () => this.setState({ auth: { step: 'email', email: au.email, err: '', resent: false } }),
+      resend: () => { if (!au.resent) this.setState({ auth: Object.assign({}, au, { resent: true }) }); }, resendLabel: au.resent ? 'Sent again ✓' : 'Resend link',
+      demo: () => this.signIn('sample@slipbox.app', { name: 'Guest', demo: true })
+    };
+    if (!s.user || !s.d) return { booting: false, signedOut: true, signedIn: false, A, DV, poses };
+
+    const d = s.d, all = d.notes;
+    const notes = all.filter(n => !n.deleted).sort((a, b) => SB.cmpId(a.id, b.id));
+    const byId = {}; notes.forEach(n => { byId[n.id] = n; });
+    const curId = byId[s.cur] ? s.cur : (notes[0] && notes[0].id);
+    const rv = SB.buildReview(notes, d.index);
+    const T = SB.trunc;
+    const pose = s.pose, compact = pose === 'cover', table = pose === 'table', book = pose === 'book', rtl = s.lang === 'ar';
+    let view = s.view; if (!compact && view === 'library') view = s.libLast || 'lit';
+    const focus = !!s.focus && view === 'note' && !!curId && pose === 'open';
+    const tree = notes.map(n => ({ id: n.id, title: (n.title || '').trim() || 'Untitled', pad: (8 + (SB.segs(n.id).length - 1) * 11) + 'px', cur: view === 'note' && curId === n.id ? 'page' : undefined, ref: view === 'note' && curId === n.id ? this.curRef : undefined, go: () => this.go(n.id) }));
+    const sourceOpts = d.sources.map(x => ({ id: x.id, label: `${x.author} — ${T(x.title, 38)}` }));
+    const syncText = s.sync === 'error' ? 'Couldn\'t save' : !s.online ? 'Offline · on this device' : s.sync === 'saving' ? 'Saving…' : 'Synced';
+    const openSettings = () => this.setState({ settings: true, acct: false, navOpen: false, menu: null, importErr: '' });
+    const me = { name: s.user.name, email: s.user.email, syncText, syncColor: s.sync === 'error' ? 'var(--accent)' : !s.online ? 'var(--gold)' : s.sync === 'saving' ? 'var(--faint)' : 'var(--green)', settings: openSettings };
+    const banner = s.sync === 'error' ? { show: true, text: 'Couldn\'t save your last change on this device. Storage may be full.', cls: 'sb-banner sb-banner--error', hasAction: true, label: 'Download a backup', run: () => this.exportJson() } : !s.online ? { show: true, text: 'You\'re offline. Changes are kept on this device and sync when you reconnect.', cls: 'sb-banner sb-banner--offline', hasAction: false } : { show: false };
+
+    const V = Object.assign({}, this.vNote(s, d, notes, all, byId, curId, focus, null), this.vInbox(s, d, notes, byId, mobile), this.vReview(s, d, notes, byId, rv), this.vGraph(s, notes, byId, curId, mobile), this.vLit(s, d), this.vMisc(s, d, notes, byId), this.vOverlays(s, d, notes, byId, curId, mobile, rv));
+    const N = V.N, P = V.P, G = V.G, PR = V.PR, C = V.C, R = V.R;
+    const is = {}; ['capture', 'note', 'inbox', 'review', 'graph', 'library', 'lit', 'sources', 'index', 'projects'].forEach(k => { is[k] = view === k; });
+    const inLib = ['library', 'lit', 'sources', 'index'].includes(view);
+    const openPal = () => this.setState({ pal: { open: true, q: '', sel: 0 }, menu: null });
+
+    // ---- which page shows what ----
+    let aShow = true, bShow = true, aFirst = true, full = false, overlayA = false;
+    if (compact) {
+      if (view === 'capture') aFirst = false;
+      else if (view === 'inbox') bShow = !!P.active;
+      else if (view === 'note') { aShow = !!s.peek && !!N.has; bShow = !aShow; }
+      else if (view === 'graph') { overlayA = !!G.has; aShow = !!G.has; }
+      else if (view === 'library') bShow = false;
+      else if (view === 'projects') { aShow = !!s.peek || !PR.has; bShow = !aShow; }
+      else if (view !== 'review') aShow = false;
+    } else {
+      if (view === 'graph') { aShow = !!G.has; if (pose === 'open') { overlayA = !!G.has; full = true; } }
+      if (focus) { aShow = false; full = true; }
+    }
+
+    // ---- per-view additions ----
+    if (N.has) {
+      N.connCount = N.linkCount + N.backCount; N.hasConn = N.connCount > 0;
+      N.segSeq = s.side === 'seq' ? 'true' : 'false'; N.segConn = s.side === 'seq' ? 'false' : 'true'; N.showSeq = s.side === 'seq'; N.showConn = s.side !== 'seq';
+      N.pickSeq = () => this.setState({ side: 'seq' }); N.pickConn = () => this.setState({ side: 'conn' });
+      N.editPressed = N.editing ? 'true' : 'false';
+      N.missing = N.links.filter(l => l.live && !l.reason.trim()).length; N.hasMissing = N.missing > 0 && !N.editing;
+      N.missingText = `${N.missing} link${N.missing > 1 ? 's' : ''} without a reason`;
+      N.showConnNow = () => this.setState({ side: 'conn', peek: true });
+      N.links.forEach(l => { l.cls = l.gone ? 'sb-link sb-link--gone' : l.reason.trim() ? 'sb-link' : 'sb-link sb-link--weak'; });
+      N.checks.forEach(c => { c.checked = c.mark ? 'true' : 'false'; c.disabled = c.cursor === 'default' ? 'true' : undefined; });
+      N.hasUsed = N.used.length > 0; N.hasEntries = N.entries.length > 0;
+    }
+    if (P.active) {
+      const fl = d.fleeting, i = P.pos - 1, step = k => () => { const f = fl[(i + k + fl.length) % fl.length]; if (f) this.setState({ proc: blankProc(f.id) }); };
+      P.prev = step(-1); P.next = step(1); P.step2A = !compact; P.step2B = compact; P.showBack = !compact;
+      P.cands.forEach(c => { c.pressed = c.becColor === 'var(--accent)' ? 'true' : 'false'; c.cls = c.id === '—' ? 'sb-cand sb-cand--new' : 'sb-cand'; c.after = c.id === '—' ? 'new' : 'after ' + c.id; });
+      P.links.forEach(l => { l.cls = l.reason.trim() ? 'sb-link' : 'sb-link sb-link--weak'; });
+    }
+    V.fleet.forEach(f => { f.sel = f.bg === 'var(--hl)' ? 'true' : 'false'; f.stale = f.agoColor === 'var(--accent)'; f.fresh = !f.stale; });
+    const rvSel = s.rvSel, rvOn = k => rvSel === 'all' || rvSel === k;
+    const cat = (k, label, count) => ({ label: rtl && window.SBI18N && SBI18N.tr(label) || label, count, cur: rvSel === k ? 'page' : undefined, pick: () => this.setState({ rvSel: rvSel === k ? 'all' : k }) });
+    R.cats = [cat('reasons', 'Links without a reason', R.reasonCount), cat('islands', 'Islands: no links in or out', R.islandCount), cat('unreach', 'Not reachable from the index', R.unreachCount), cat('unchecked', 'Not yet confirmed', R.uncheckedCount)].filter(c => c.count > 0);
+    R.showCats = !compact && R.cats.length > 0;
+    R.sReasons = !!R.hasReasons && rvOn('reasons'); R.sIslands = !!R.hasIslands && rvOn('islands'); R.sUnreach = !!R.hasUnreachable && rvOn('unreach'); R.sUnchecked = !!R.hasUnchecked && rvOn('unchecked'); R.sResurface = !!R.hasResurface && rvSel === 'all';
+    R.reasons.forEach(x => { x.ok = !!x.mark; });
+    C.btnsA = table; C.btnsB = !table; C.micPressed = s.listening ? 'true' : 'false'; C.micCls = s.listening ? 'sb-btn sb-btn--accent' : 'sb-btn';
+    if (G.has) {
+      G.modes.forEach(m => { m.checked = m.color === 'var(--paper)' ? 'true' : 'false'; }); G.depths.forEach(m => { m.checked = m.color === 'var(--paper)' ? 'true' : 'false'; });
+      G.nodes.forEach(n => { n.pressed = n.idColor === 'var(--accent)' ? 'true' : 'false'; });
+      G.sidePanel = !compact;
+    }
+    if (V.ST.open) { const ck = m => { m.checked = m.color === 'var(--paper)' ? 'true' : 'false'; }; V.ST.langs.forEach(ck); V.ST.theme.forEach(ck); V.ST.coach.forEach(ck); }
+    if (V.CF.open) V.CF.okColor = V.CF.okBg === 'var(--accent)' ? 'var(--surface)' : 'var(--paper)';
+    const libRow = (k, glyph, label, sub, count) => ({ glyph, label: rtl && window.SBI18N && SBI18N.tr(label) || label, sub: rtl && window.SBI18N && SBI18N.tr(sub) || sub, count, cur: view === k ? 'page' : undefined, go: () => this.nav({ view: k }) });
+    const LB = {
+      reading: [libRow('lit', '¶', 'Literature notes', 'Brief, in your words, with the page', d.lit.length), libRow('sources', '§', 'Sources', 'Books, papers and talks you cite', d.sources.length)],
+      finding: [libRow('index', '#', 'Index', 'Entry points, not categories', d.index.length), libRow('graph', '◎', 'Graph', 'How the box hangs together', '›')],
+      writing: [libRow('projects', '✎', 'Projects', 'Drafts assembled from notes', d.projects.length)]
+    };
+    const outline = PR.has ? PR.rows.map(r => ({ isNote: !!r.isNote, isBridge: !!r.isBridge, isGap: !!r.isGap, isGone: !!r.isGone, id: r.id || '', title: r.title || '', text: T((r.text || '').trim() || 'Empty bridge', 40), gapText: r.gapText || '', addBridge: r.addBridge, go: r.go })) : [];
+    const PA = {
+      show: aShow, capture: view === 'capture', inboxList: view === 'inbox' && !P.active, inboxSlip: view === 'inbox' && !!P.active,
+      note: view === 'note' && !!N.has, noteEmpty: view === 'note' && !N.has, review: view === 'review', graph: view === 'graph' && !!G.has, lib: inLib,
+      projList: view === 'projects' && (compact || !!s.projPick || !PR.has), projOutline: view === 'projects' && !compact && !s.projPick && !!PR.has,
+      libBack: !compact, toLib: () => this.nav({ view: 'lit' }), toProjects: () => this.setState({ projPick: true }), reviewIntro: true
+    };
+
+    // ---- side controls ----
+    const BACK = rtl ? '›' : '‹';
+    const tr = l => (rtl && window.SBI18N && SBI18N.tr(l)) || l;
+    const tool = (label, aria, run, o) => Object.assign({ label: label.length > 1 ? tr(label) : label, aria: tr(aria), run, pressed: undefined, hasBadge: false, badge: '', font: label.length > 1 ? "600 12px 'Hanken Grotesk','IBM Plex Sans Arabic'" : "400 19px 'Hanken Grotesk'", color: 'var(--ink-3)', bg: 'rgba(var(--glass),.5)' }, o || {});
+    const on = v => v ? { pressed: 'true', color: 'var(--paper)', bg: 'var(--ink)' } : { color: 'var(--ink)' };
+    let tools = [];
+    if (view === 'note' && N.has) {
+      if (compact && aShow) tools = [tool(BACK, 'Back to the note', () => this.setState({ peek: false }))];
+      else if (compact) tools = [tool(BACK, 'Show the sequence', () => this.setState({ peek: true, side: 'seq' })), tool(N.editLabel, N.editLabel, N.toggleEdit, on(N.editing)), tool('→', 'Connections', () => this.setState({ peek: true, side: 'conn' }), { hasBadge: N.connCount > 0, badge: N.connCount }), tool('⋯', 'More actions', () => this.setState({ menu: 'note' }))];
+      else { tools = [tool(N.editLabel, N.editLabel, N.toggleEdit, on(N.editing))]; if (pose === 'open') tools.push(tool('Focus', N.focusLabel, N.toggleFocus, on(focus))); tools.push(tool('◎', 'See in graph', N.inGraph), tool('⋯', 'More actions', () => this.setState({ menu: 'note' }))); }
+    } else if (view === 'inbox' && P.active) {
+      if (compact) tools.push(tool(BACK, 'Back to the inbox', P.back));
+      tools.push(tool('↑', 'Previous slip', P.prev), tool('↓', 'Next slip', P.next));
+    } else if (view === 'graph') {
+      tools = [tool(BACK, 'Back', () => this.nav(!s.back || s.back === 'note' ? { view: 'note', cur: curId } : { view: s.back })), tool('↻', 'Center on a random note', () => { const o = notes.filter(n => n.id !== curId); if (o.length) this.setState({ cur: o[Math.floor(Math.random() * o.length)].id, graph: Object.assign({}, s.graph, { sel: null }) }); })];
+    } else if (compact && ['lit', 'sources', 'index'].includes(view)) {
+      tools = [tool(BACK, 'Back to the library', () => this.nav({ view: 'library' }))];
+    } else if (view === 'projects') {
+      const ex = [tool('Export', 'Export as Markdown', PR.exportMd, { color: 'var(--ink)' }), tool('⋯', 'More actions', () => this.setState({ menu: 'project' }))];
+      if (compact) tools = aShow ? [tool(BACK, 'Back to the library', () => this.nav({ view: 'library' }))] : [tool(BACK, 'All projects', () => this.setState({ peek: true }))].concat(ex);
+      else if (PR.has) tools = ex;
+    }
+    tools.push(tool('⌕', 'Search', openPal));
+    const mrow = (label, run, danger) => ({ label: tr(label), cls: danger ? 'sb-menu-row sb-menu-row--danger' : 'sb-menu-row', run: () => { this.setState({ menu: null }); run(); } });
+    let M = { open: false, rows: [], title: '' };
+    if (s.menu === 'note' && N.has) M = { open: true, title: N.id, rows: [mrow('Split note', N.split), mrow('Delete', N.del, true)] };
+    if (s.menu === 'project' && PR.has) M = { open: true, title: '', rows: [mrow('Copy Markdown', PR.copyMd), mrow('+ Bridge', PR.addBridgeEnd), mrow('Delete project', PR.del, true)] };
+    M.hasTitle = !!M.title; M.close = () => this.setState({ menu: null }); M.stop = e => e.stopPropagation();
+    const graphFromBox = view === 'graph' && (!s.back || s.back === 'note' || !['library', 'lit', 'sources', 'index', 'projects'].includes(s.back));
+    const tabDefs = [['capture', 'Capture', () => this.nav({ view: 'capture' })], ['inbox', 'Inbox', () => this.nav({ view: 'inbox' })], ['note', 'Box', () => this.nav({ view: 'note', cur: curId })], ['review', 'Review', () => this.nav({ view: 'review' })], ['library', 'Library', () => this.nav({ view: compact ? 'library' : (s.libLast || 'lit') })]];
+    const tabs = tabDefs.map(([k, l, fn]) => { const cur = view === k || (k === 'library' && (inLib || view === 'projects' || (view === 'graph' && !graphFromBox))) || (k === 'note' && graphFromBox); const badge = k === 'inbox' ? d.fleeting.length : k === 'review' ? rv.total : 0; return { label: l, glyph: GLYPH[k], cur: cur ? 'page' : undefined, hasBadge: badge > 0, badge, badgeCls: k === 'inbox' ? 'b' : 'b b--accent', go: fn }; });
+
+    // ---- geometry: one layout that resizes, two size classes, fold kept clear ----
+    const W = table ? 669 : compact ? 466 : 951, H = table ? 951 : compact ? 678 : 669;
+    const rad = (ss, se, es, ee) => `border-start-start-radius:${ss}px;border-start-end-radius:${se}px;border-end-start-radius:${es}px;border-end-end-radius:${ee}px;`;
+    const noPanel = 'background:transparent;border:0;box-shadow:none;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;';
+    const graphV = view === 'graph';
+    let stage, pa, pb;
+    if (compact) {
+      const sideBg = (view === 'inbox' && !P.active) || view === 'library' || ((view === 'note' || view === 'projects') && aShow);
+      stage = `left:8px;top:8px;bottom:8px;right:72px;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:${graphV ? 'hidden' : 'auto'};border-radius:34px;border:1px solid rgba(var(--glass),.78);box-shadow:var(--shadow-panel);background:${sideBg ? 'rgba(var(--paper-rgb-2),.6)' : 'rgba(var(--paper-rgb),.84)'}`;
+      pa = overlayA ? 'position:absolute;left:8px;right:8px;bottom:8px;z-index:4;border-radius:24px;background:rgba(var(--paper-rgb),.96);border:1px solid rgba(var(--glass),.78);box-shadow:var(--shadow-menu)' : `${noPanel}order:${aFirst ? 0 : 2};flex:${bShow ? 'none' : '1 0 auto'}`;
+      pb = `${noPanel}order:1;position:relative;` + (graphV ? 'flex:1 1 0;min-height:0' : 'flex:1 0 auto');
+    } else {
+      full = full && !table;
+      const cols = full ? 'minmax(0,1fr)' : book ? `${rtl ? 379 : 440}px 50px ${rtl ? 440 : 379}px` : '320px 10px minmax(0,1fr)';
+      stage = table ? 'left:10px;right:10px;top:44px;bottom:82px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:406px 104px minmax(0,1fr);grid-template-areas:"b" "." "a"'
+        : `left:10px;top:10px;bottom:10px;right:72px;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:${cols};grid-template-areas:${full ? '"b"' : '"a . b"'}`;
+      pa = overlayA ? 'position:absolute;inset-inline-start:16px;bottom:16px;width:318px;max-height:560px;overflow-y:auto;z-index:4;border-radius:22px;background:rgba(var(--paper-rgb),.96);box-shadow:var(--shadow-menu)'
+        : 'grid-area:a;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;' + (table ? rad(18, 18, 34, 34) : rad(34, 18, 34, 18));
+      pb = `grid-area:b;min-height:0;min-width:0;overflow-x:hidden;overflow-y:${graphV ? 'hidden' : 'auto'};position:relative;` + (full ? 'border-radius:34px' : table ? rad(30, 30, 18, 18) : rad(18, 34, 18, 34));
+    }
+    const contentMid = compact ? 197 : table ? 334 : book ? (rtl ? 690 : 230) : 440;
+    const L = {
+      stage, pa, pb, strip: !table, tableBars: table, cam: compact, statusH: compact ? '30px' : '44px', foldV: book, foldH: table,
+      titleSize: compact || book ? '26px' : table ? '28px' : focus ? '34px' : '30px', bodySize: compact || book ? '17px' : focus ? '19.5px' : '18px', h1Size: compact ? '26px' : '28px',
+      pagePad: compact ? '24px 18px 22px' : book ? '22px 22px 18px' : table ? '20px 28px 18px' : focus ? '36px 140px 36px' : '24px 38px 22px',
+      sidePad: compact ? '22px 16px 16px' : book ? '16px 16px 14px' : table ? '14px 16px 12px' : '16px 12px 14px',
+      gbox: compact ? 'inset:108px 22px 216px 22px' : overlayA ? (rtl ? 'inset:56px 380px 44px 44px' : 'inset:56px 44px 44px 380px') : 'inset:66px 26px 30px 26px',
+      capMin: table ? '150px' : compact ? '170px' : '220px', capFont: table ? "400 26px/1.4 'Newsreader','Noto Naskh Arabic'" : "400 19px/1.45 'Newsreader','Noto Naskh Arabic'",
+      splitCols: compact || book ? 'minmax(0,1fr)' : 'minmax(0,1fr) minmax(0,1fr)',
+      ov: compact ? 'align-items:flex-end;padding:0' : table ? 'align-items:flex-end;padding:0 10px 10px' : book ? `align-items:flex-start;padding:28px ${rtl ? 461 : 82}px 16px ${rtl ? 20 : 510}px` : 'align-items:flex-start;padding:48px 92px 16px 20px',
+      sheet: compact ? 'border-radius:26px 26px 34px 34px;max-height:88%' : table ? 'border-radius:22px 22px 30px 30px;max-height:430px' : 'border-radius:20px;max-height:590px',
+      ago: pose === 'open' || table,
+      alert: compact ? 'align-items:center;padding:0 16px' : table ? 'align-items:flex-end;padding:0 40px 130px' : book ? `align-items:center;padding:0 ${rtl ? 461 : 82}px 0 ${rtl ? 20 : 510}px` : 'align-items:center;padding:0 92px 0 20px',
+      toast: `left:${contentMid}px;bottom:${table ? 92 : 18}px;max-width:${compact ? 370 : book ? 400 : 560}px`
+    };
+
+    return Object.assign({ booting: false, signedOut: false, signedIn: true, A, DV, poses }, V, { L, PA, PB: { show: bShow }, is, tree, treeEmpty: !notes.length, sourceOpts, me, banner, LB, outline, tools, tabs, M, poses,
+      openPal, openCap: () => this.openCap(), randomNote: () => this.random() });
+  }
+}
+
+</script>
+</body>
+</html>

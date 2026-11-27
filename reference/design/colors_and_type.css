@@ -1,0 +1,278 @@
+/* Smart Notes — colors_and_type.css
+   Portable tokens for any page outside the design system: both themes, the RGB-triplet pattern,
+   scales and the type scale. Values copied exactly from Smart Notes v2 (:root and :root[data-theme="dark"]), with two accessibility
+   fixes: a solid accent focus ring and no glow shadows in dark.
+   Theme: <html data-theme="light|dark"> (the head script resolves the stored 'system'); a literal
+   data-theme="system" also works through the media query below. */
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+:root, :root[data-theme="light"] {
+  --ink:#1F1D1A;
+  --ink-1:#2C2A26;
+  --ink-2:#33302B;
+  --ink-3:#4A463F;
+  --ink-4:#5E5A52;
+  --muted:#6B665D;
+  --faint:#8F897E;
+  --rule-2:#C9C1B1;
+  --rule:#DDD6C8;
+  --bg:#EDE8DE;
+  --paper:#F3EFE6;
+  --paper-2:#F0EBE1;
+  --card:#FBF9F4;
+  --surface:#FFF;
+  --accent:#B23A22;
+  --accent-ink:#8C2B17;
+  --hl:#F2E3A6;
+  --blue:#2F4A63;
+  --blue-bg:#DCE4EC;
+  --green:#5E8C6A;
+  --gold:#C9A227;
+  --glass:255,255,255;
+  --ink-rgb:31,29,26;
+  --paper-rgb:253,251,247;
+  --paper-rgb-2:247,243,235;
+  --paper-rgb-3:243,239,230;
+  --paper-rgb-4:246,241,230;
+  --paper-rgb-5:244,238,226;
+  --side-rgb:240,235,225;
+  --side-rgb-2:244,240,232;
+  --rule-rgb:225,217,201;
+  --shadow-rgb:60,45,20;
+  --shadow-rgb-2:40,30,10;
+  --shadow-rgb-3:120,90,20;
+  --accent-rgb:178,58,34;
+  --slip-rgb:247,237,196;
+  --hl-rgb:242,227,166;
+  --gold-rgb:201,162,39;
+  --green-rgb:94,140,106;
+  --blue-bg-rgb:220,228,236;
+  --blue-rgb:47,74,99;
+  --blob-1:oklch(0.86 0.07 55 / .8);
+  --blob-2:oklch(0.87 0.05 165 / .6);
+  --blob-3:oklch(0.85 0.06 28 / .5);
+  color-scheme:light;
+  --shadow-panel:inset 0 1px 0 rgba(255,255,255,.9), 0 16px 44px rgba(60,45,20,.09);
+  --shadow-side:inset 0 1px 0 rgba(255,255,255,.75), 0 12px 32px rgba(60,45,20,.07);
+  --shadow-tabbar:inset 0 1px 0 rgba(255,255,255,.75), 0 8px 24px rgba(60,45,20,.08);
+  --shadow-modal:inset 0 1px 0 rgba(255,255,255,.9), 0 30px 80px rgba(40,30,10,.25);
+  --shadow-menu:0 18px 40px rgba(40,30,10,.16);
+  --shadow-ink-button:0 6px 16px rgba(31,29,26,.18);
+  --shadow-slip:0 6px 18px rgba(120,90,20,.1);
+  --shadow-slip-selected:0 0 0 2px #1f1d1a, 0 8px 20px rgba(120,90,20,.12);
+  --shadow-nav-active:0 1px 2px rgba(60,45,20,.06);
+  --shadow-node:0 0 0 3px rgba(253,251,247,.9), 0 2px 6px rgba(60,45,20,.15);
+  --shadow-toast:0 14px 34px rgba(31,29,26,.28);
+}
+:root[data-theme="dark"] {
+  --ink:#ECE6DA;
+  --ink-1:#E2DCCF;
+  --ink-2:#DAD3C5;
+  --ink-3:#C8C1B3;
+  --ink-4:#B3AC9F;
+  --muted:#A39C8F;
+  --faint:#7E786D;
+  --rule-2:#4D4840;
+  --rule:#3A3630;
+  --bg:#151412;
+  --paper:#1B1916;
+  --paper-2:#1E1C19;
+  --card:#2A2724;
+  --surface:#2B2825;
+  --accent:#E8795C;
+  --accent-ink:#F29A80;
+  --hl:#4F4421;
+  --blue:#9FBAD3;
+  --blue-bg:#243039;
+  --green:#86B892;
+  --gold:#D6B44C;
+  --glass:46,43,39;
+  --ink-rgb:236,230,218;
+  --paper-rgb:33,31,28;
+  --paper-rgb-2:30,28,25;
+  --paper-rgb-3:27,25,22;
+  --paper-rgb-4:30,28,25;
+  --paper-rgb-5:30,28,25;
+  --side-rgb:28,26,23;
+  --side-rgb-2:30,28,25;
+  --rule-rgb:52,48,43;
+  --shadow-rgb:0,0,0;
+  --shadow-rgb-2:0,0,0;
+  --shadow-rgb-3:0,0,0;
+  --accent-rgb:232,121,92;
+  --slip-rgb:78,68,36;
+  --hl-rgb:79,68,33;
+  --gold-rgb:214,180,76;
+  --green-rgb:134,184,146;
+  --blue-bg-rgb:36,48,57;
+  --blue-rgb:159,186,211;
+  --blob-1:oklch(0.32 0.06 55 / .55);
+  --blob-2:oklch(0.30 0.045 165 / .45);
+  --blob-3:oklch(0.30 0.06 28 / .4);
+  color-scheme:dark;
+  --shadow-panel:inset 0 1px 0 rgba(46,43,39,.9), 0 16px 44px rgba(0,0,0,.09);
+  --shadow-side:inset 0 1px 0 rgba(46,43,39,.75), 0 12px 32px rgba(0,0,0,.07);
+  --shadow-tabbar:inset 0 1px 0 rgba(46,43,39,.75), 0 8px 24px rgba(0,0,0,.08);
+  --shadow-modal:inset 0 1px 0 rgba(46,43,39,.9), 0 30px 80px rgba(0,0,0,.25);
+  --shadow-menu:0 18px 40px rgba(0,0,0,.16);
+  --shadow-ink-button:none;
+  --shadow-slip:0 6px 18px rgba(0,0,0,.1);
+  --shadow-slip-selected:0 0 0 2px #ece6da, 0 8px 20px rgba(0,0,0,.12);
+  --shadow-nav-active:0 1px 2px rgba(0,0,0,.06);
+  --shadow-node:0 0 0 3px rgba(33,31,28,.9), 0 2px 6px rgba(0,0,0,.15);
+  --shadow-toast:none;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --ink:#ECE6DA;
+    --ink-1:#E2DCCF;
+    --ink-2:#DAD3C5;
+    --ink-3:#C8C1B3;
+    --ink-4:#B3AC9F;
+    --muted:#A39C8F;
+    --faint:#7E786D;
+    --rule-2:#4D4840;
+    --rule:#3A3630;
+    --bg:#151412;
+    --paper:#1B1916;
+    --paper-2:#1E1C19;
+    --card:#2A2724;
+    --surface:#2B2825;
+    --accent:#E8795C;
+    --accent-ink:#F29A80;
+    --hl:#4F4421;
+    --blue:#9FBAD3;
+    --blue-bg:#243039;
+    --green:#86B892;
+    --gold:#D6B44C;
+    --glass:46,43,39;
+    --ink-rgb:236,230,218;
+    --paper-rgb:33,31,28;
+    --paper-rgb-2:30,28,25;
+    --paper-rgb-3:27,25,22;
+    --paper-rgb-4:30,28,25;
+    --paper-rgb-5:30,28,25;
+    --side-rgb:28,26,23;
+    --side-rgb-2:30,28,25;
+    --rule-rgb:52,48,43;
+    --shadow-rgb:0,0,0;
+    --shadow-rgb-2:0,0,0;
+    --shadow-rgb-3:0,0,0;
+    --accent-rgb:232,121,92;
+    --slip-rgb:78,68,36;
+    --hl-rgb:79,68,33;
+    --gold-rgb:214,180,76;
+    --green-rgb:134,184,146;
+    --blue-bg-rgb:36,48,57;
+    --blue-rgb:159,186,211;
+    --blob-1:oklch(0.32 0.06 55 / .55);
+    --blob-2:oklch(0.30 0.045 165 / .45);
+    --blob-3:oklch(0.30 0.06 28 / .4);
+    color-scheme:dark;
+    --shadow-panel:inset 0 1px 0 rgba(46,43,39,.9), 0 16px 44px rgba(0,0,0,.09);
+    --shadow-side:inset 0 1px 0 rgba(46,43,39,.75), 0 12px 32px rgba(0,0,0,.07);
+    --shadow-tabbar:inset 0 1px 0 rgba(46,43,39,.75), 0 8px 24px rgba(0,0,0,.08);
+    --shadow-modal:inset 0 1px 0 rgba(46,43,39,.9), 0 30px 80px rgba(0,0,0,.25);
+    --shadow-menu:0 18px 40px rgba(0,0,0,.16);
+    --shadow-ink-button:none;
+    --shadow-slip:0 6px 18px rgba(0,0,0,.1);
+    --shadow-slip-selected:0 0 0 2px #ece6da, 0 8px 20px rgba(0,0,0,.12);
+    --shadow-nav-active:0 1px 2px rgba(0,0,0,.06);
+    --shadow-node:0 0 0 3px rgba(33,31,28,.9), 0 2px 6px rgba(0,0,0,.15);
+    --shadow-toast:none;
+  }
+}
+
+:root {
+  /* type */
+  --font-sans:'Hanken Grotesk',system-ui,sans-serif; --font-serif:'Newsreader'; --font-mono:'JetBrains Mono';
+  /* spacing */
+  --space-1:1px;
+  --space-2:2px;
+  --space-4:4px;
+  --space-6:6px;
+  --space-8:8px;
+  --space-10:10px;
+  --space-12:12px;
+  --space-14:14px;
+  --space-16:16px;
+  --space-18:18px;
+  --space-20:20px;
+  --space-22:22px;
+  --space-26:26px;
+  --space-28:28px;
+  --space-40:40px;
+  --space-56:56px;
+  /* radius */
+  --radius-3:3px;
+  --radius-4:4px;
+  --radius-5:5px;
+  --radius-6:6px;
+  --radius-7:7px;
+  --radius-8:8px;
+  --radius-10:10px;
+  --radius-12:12px;
+  --radius-14:14px;
+  --radius-16:16px;
+  --radius-18:18px;
+  --radius-20:20px;
+  --radius-22:22px;
+  --radius-24:24px;
+  --radius-full:50%;
+  /* blur */
+  --blur-scrim:3px;
+  --blur-header:16px;
+  --blur-panel:24px;
+  --blur-modal:28px;
+  /* z-index */
+  --z-blobs:0;
+  --z-main:1;
+  --z-sticky:2;
+  --z-menu:5;
+  --z-nav-scrim:25;
+  --z-sidebar:30;
+  --z-capture:50;
+  --z-settings:52;
+  --z-palette:55;
+  --z-confirm:60;
+  --z-toast:70;
+  /* motion */
+  --dur-press:.12s; --dur-fade:.15s; --dur-ui:.18s; --dur-sheet:.2s; --dur-theme:.3s; --dur-view:.35s; --dur-main:.38s; --dur-hero:.4s;
+  --ease-settle:cubic-bezier(.2,.75,.2,1);
+}
+/* breakpoints (use in media queries): 640px · 900px · 1180px */
+
+html, body { background:var(--bg); }
+body { font-family:var(--font-sans); color:var(--ink); -webkit-font-smoothing:antialiased; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+::placeholder { color:var(--muted); }
+@media (prefers-reduced-motion:reduce) {
+  *,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}
+
+/* type scale */
+.t-display{font-family:"Newsreader";font-size:34px;font-weight:500;line-height:1.1;letter-spacing:-0.01em}
+.t-note-title{font-family:"Newsreader";font-size:32px;font-weight:500;line-height:1.15;letter-spacing:-0.01em}
+.t-view-title{font-family:"Newsreader";font-size:30px;font-weight:500;line-height:1.15}
+.t-sheet-title{font-family:"Newsreader";font-size:24px;font-weight:500}
+.t-step-title{font-family:"Newsreader";font-size:22px;font-weight:500;line-height:1.25}
+.t-section-title{font-family:"Newsreader";font-size:19px;font-weight:500}
+.t-body-reading{font-family:"Newsreader";font-size:18px;font-weight:400;line-height:1.62}
+.t-body-list{font-family:"Newsreader";font-size:16px;font-weight:400;line-height:1.5}
+.t-slip{font-family:"Newsreader";font-size:15px;font-weight:400;line-height:1.35}
+.t-reason{font-family:"Newsreader";font-size:14px;font-weight:400;line-height:1.35;font-style:italic}
+.t-prompt{font-family:"Newsreader";font-size:16px;font-weight:400;line-height:1.4;font-style:italic}
+.t-empty-state{font-family:"Newsreader";font-size:17px;font-weight:400;line-height:1.5;font-style:italic}
+.t-ui-heading{font-family:"Hanken Grotesk", system-ui, sans-serif;font-size:15px;font-weight:600}
+.t-ui-body{font-family:"Hanken Grotesk", system-ui, sans-serif;font-size:13.5px;font-weight:400;line-height:1.5}
+.t-ui{font-family:"Hanken Grotesk", system-ui, sans-serif;font-size:13px;font-weight:400}
+.t-ui-button{font-family:"Hanken Grotesk", system-ui, sans-serif;font-size:13px;font-weight:600}
+.t-caption{font-family:"Hanken Grotesk", system-ui, sans-serif;font-size:12.5px;font-weight:400;line-height:1.45}
+.t-small-caps-label{font-family:"Hanken Grotesk", system-ui, sans-serif;font-size:10.5px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)}
+.t-field{font-family:"Hanken Grotesk", system-ui, sans-serif;font-size:14px;font-weight:400}
+.t-tab-label{font-family:"Hanken Grotesk", system-ui, sans-serif;font-size:10.5px;font-weight:500}
+.t-id-lg{font-family:"JetBrains Mono";font-size:14px;font-weight:600}
+.t-id{font-family:"JetBrains Mono";font-size:11.5px;font-weight:600}
+.t-badge{font-family:"JetBrains Mono";font-size:11px;font-weight:600}
+.t-kbd{font-family:"JetBrains Mono";font-size:10.5px;font-weight:500}
+.t-meta{font-family:"JetBrains Mono";font-size:11px;font-weight:500}
