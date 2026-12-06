@@ -1,0 +1,93 @@
+# Slipbox for iPhone Duo. Generate the Xcode project with:  cd ios/Slipbox && xcodegen
+# The .xcodeproj is generated from this file; edit this file, not the project.
+name: Slipbox
+options:
+  bundleIdPrefix: app.slipbox
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "27.1"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+packages:
+  SlipboxCore:
+    path: ../SlipboxCore
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  Slipbox:
+    type: application
+    platform: iOS
+    sources:
+      - path: Slipbox
+    dependencies:
+      - package: SlipboxCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.slipbox.Slipbox
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: accent
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+        ENABLE_PREVIEWS: YES
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: Slipbox/Info.plist
+      properties:
+        CFBundleDisplayName: Slipbox
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, ar]
+        LSApplicationCategoryType: public.app-category.productivity
+        NSMicrophoneUsageDescription: Slipbox listens only while you dictate a slip, so you can catch a thought by speaking.
+        NSSpeechRecognitionUsageDescription: Slipbox turns what you dictate into the text of a slip. It recognises speech on the device where your language allows it.
+        UILaunchScreen:
+          UIColorName: bg
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIAppFonts:
+          - Newsreader.ttf
+          - Newsreader-Italic.ttf
+          - HankenGrotesk.ttf
+          - JetBrainsMono.ttf
+          - NotoNaskhArabic.ttf
+          - IBMPlexSansArabic-Regular.ttf
+          - IBMPlexSansArabic-Medium.ttf
+          - IBMPlexSansArabic-SemiBold.ttf
+
+  SlipboxTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: SlipboxTests
+    dependencies:
+      - target: Slipbox
+      - package: SlipboxCore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.slipbox.SlipboxTests
+
+schemes:
+  Slipbox:
+    build:
+      targets:
+        Slipbox: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - SlipboxTests
+        - package: SlipboxCore/SlipboxCoreTests

@@ -1,0 +1,475 @@
+import SwiftUI
+import SlipboxCore
+
+/// Page A of the Box tab: a segmented control choosing Sequence or Connections, bound to
+/// `app.boxSide` (handover section 6, Box row). Pushed in compact width, beside the note in regular.
+struct BoxSidePage: View {
+    let note: Note
+    let actions: BoxActions
+
+    @Environment(BoxStore.self) private var store
+    @Environment(AppState.self) private var app
+
+    var body: some View {
+        @Bindable var app = app
+        let backs = store.liveNotes.filter { $0.links.contains { $0.to == note.id } }
+        VStack(spacing: 12) {
+            Picker("This page shows", selection: $app.boxSide) {
+                Text("Sequence").tag(BoxSide.sequence)
+                Text("Connections · \(note.links.count + backs.count)").tag(BoxSide.connections)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 12)
+            .padding(.top, 12)
+
+            switch app.boxSide {
+            case .sequence: SequenceList(note: note, actions: actions)
+            case .connections: ConnectionsList(note: note, backs: backs, actions: actions)
+            }
+        }
+    }
+}
+
+// MARK: Sequence
+
+/// The full tree of live notes, indented by depth, with the current note marked. Scrolls to the
+/// current note when shown.
+private struct SequenceList: View {
+    let note: Note
+    let actions: BoxActions
+
+    @Environment(BoxStore.self) private var store
+    @Environment(AppState.self) private var app
+
+    var body: some View {
+        let notes = store.liveNotes
+        let continueId = nextChild(note.id, store.box.notes)
+        VStack(spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                SectionLabel("Sequence")
+                Spacer()
+                Button(action: random) {
+                    Label("Random", systemImage: "arrow.clockwise")
+                        .labelStyle(TrailingIconLabelStyle())
+                }
+                .buttonStyle(.plain)
+                .typeStyle(.control)
+                .foregroundStyle(.token(.accent))
+                .frame(minHeight: 44)
+            }
+            .padding(.horizontal, 20)
+
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(spacing: 1) {
+                        ForEach(notes) { n in
+                            TreeRow(note: n, current: n.id == note.id) { actions.open(n.id) }
+                                .id(n.id)
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 8)
+                }
+                .onAppear { proxy.scrollTo(note.id, anchor: .center) }
+                .onChange(of: note.id) { withAnimation { proxy.scrollTo(note.id, anchor: .center) } }
+            }
+
+            Button {
+                app.createAndOpen(continueId, in: store)
+            } label: {
+                Text("+ Continue the thought as \(isolatedID(continueId))")
+                    .typeStyle(.control)
+                    .foregroundStyle(.token(.accent))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(.token(.surface).opacity(0.4))
+                            .strokeBorder(.token(.accent), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                    }
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 12)
+            .padding(.bottom, 12)
+        }
+    }
+
+    private func random() {
+        let others = store.liveNotes.filter { $0.id != note.id }
+        guard let pick = others.randomElement() else {
+            store.showToast("You need a few more notes for that.")
+            return
+        }
+        actions.open(pick.id)
+    }
+}
+
+/// A row of the tree: the ID, then the title, indented by depth.
+private struct TreeRow: View {
+    let note: Note
+    let current: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(alignment: .firstTextBaseline, spacing: 9) {
+                IDText(note.id, style: .listID, color: current ? .accent : .muted)
+                    .frame(minWidth: 30, alignment: .leading)
+                Text(verbatim: jsTrim(note.title).isEmpty ? String(localized: "Untitled") : jsTrim(note.title))
+                    .typeStyle(current ? .controlStrong : .control)
+                    .foregroundStyle(.token(.ink))
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.leading, CGFloat(8 + (segs(note.id).count - 1) * 11))
+            .padding(.trailing, 8)
+            .frame(minHeight: 44)
+            .background {
+                if current {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.token(.surface).opacity(0.75))
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(current ? .isSelected : [])
+    }
+}
+
+/// Text first, icon after: "Random" followed by its symbol.
+private struct TrailingIconLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 5) {
+            configuration.title
+            configuration.icon.imageScale(.small)
+        }
+    }
+}
+
+// MARK: Connections
+
+/// In the sequence, links out with their reasons, backlinks, index entries and projects.
+private struct ConnectionsList: View {
+    let note: Note
+    let backs: [Note]
+    let actions: BoxActions
+
+    @Environment(BoxStore.self) private var store
+    @Environment(AppState.self) private var app
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                inSequence
+                linksOut
+                backlinks
+                indexEntries
+                usedIn
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+        }
+    }
+
+    // In the sequence: parent ↑, children ↳, next sibling ↓.
+    private var inSequence: some View {
+        let live = store.liveNotes
+        let byId = store.liveById
+        let parent = byId[parentOf(note.id)]
+        let kids = live.filter { parentOf($0.id) == note.id }
+        let sibs = live.filter { parentOf($0.id) == parentOf(note.id) }
+        let next = sibs.firstIndex { $0.id == note.id }.flatMap { sibs.indices.contains($0 + 1) ? sibs[$0 + 1] : nil }
+        var rows: [(arrow: String, note: Note)] = []
+        if let parent { rows.append(("↑", parent)) }
+        rows += kids.map { ("↳", $0) }
+        if let next { rows.append(("↓", next)) }
+
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                SectionLabel("In the sequence")
+                Spacer()
+                Button("See in graph") { app.showGraph(from: .box) }
+                    .buttonStyle(.plain)
+                    .typeStyle(.control)
+                    .foregroundStyle(.token(.accent))
+                    .frame(minHeight: 44)
+            }
+            ForEach(rows, id: \.note.id) { row in
+                Button { actions.open(row.note.id) } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        HStack(spacing: 4) {
+                            Text(verbatim: row.arrow).typeStyle(.listID).foregroundStyle(.token(.muted))
+                                .accessibilityHidden(true)
+                            IDText(row.note.id)
+                        }
+                        .frame(width: 56, alignment: .leading)
+                        Text(verbatim: trunc(row.note.title, 52))
+                            .typeStyle(.control)
+                            .foregroundStyle(.token(.ink))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var linksOut: some View {
+        let byId = store.liveById
+        let options = store.liveNotes.filter { n in n.id != note.id && !note.links.contains { $0.to == n.id } }
+        return VStack(alignment: .leading, spacing: 8) {
+            SectionLabel("Links out · \(note.links.count)")
+            ForEach(note.links, id: \.to) { link in
+                LinkCard(from: note.id, link: link, target: byId[link.to], state: store.box.linkTargetState(link.to), actions: actions)
+            }
+            Menu {
+                ForEach(options) { n in
+                    Button { store.addLink(from: note.id, to: n.id) } label: {
+                        Text(verbatim: "\(n.id) · \(trunc(n.title, 40))")
+                    }
+                }
+            } label: {
+                AddMenuLabel("+ Link to another note…")
+            }
+            .disabled(options.isEmpty)
+        }
+    }
+
+    private var backlinks: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            SectionLabel("Backlinks · \(backs.count)")
+            if backs.isEmpty {
+                Text("Nothing points here yet.")
+                    .typeStyle(.supporting)
+                    .foregroundStyle(.token(.muted))
+            }
+            ForEach(backs) { b in
+                let reason = b.links.first { $0.to == note.id }?.reason ?? ""
+                Button { actions.open(b.id) } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            IDText(b.id)
+                            Text(verbatim: trunc(b.title, 46))
+                                .typeStyle(.control)
+                                .foregroundStyle(.token(.ink))
+                        }
+                        if !reason.isEmpty {
+                            UserText(text: reason, style: .reason, color: .ink4)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var indexEntries: some View {
+        let index = store.box.index
+        let mine = index.filter { $0.ids.contains(note.id) }
+        let others = index.filter { !$0.ids.contains(note.id) }
+        return VStack(alignment: .leading, spacing: 8) {
+            SectionLabel("Index entries")
+            FlowLayout(spacing: 6) {
+                ForEach(mine, id: \.term) { e in
+                    Button { openLibrary(.index) } label: {
+                        Chip { Text(verbatim: e.term).typeStyle(.control).foregroundStyle(.token(.ink)) }
+                    }
+                    .buttonStyle(.plain)
+                    .frame(minHeight: 44)
+                }
+                if index.isEmpty {
+                    Button("Create your first index entry →") { openLibrary(.index) }
+                        .buttonStyle(.plain)
+                        .typeStyle(.control)
+                        .foregroundStyle(.token(.accent))
+                        .frame(minHeight: 44)
+                }
+                if !others.isEmpty {
+                    Menu {
+                        ForEach(others, id: \.term) { e in
+                            Button { store.pin(note.id, to: e.term) } label: { Text(verbatim: e.term) }
+                        }
+                    } label: {
+                        Text("+ Add")
+                            .typeStyle(.control)
+                            .foregroundStyle(.token(.ink4))
+                            .padding(.horizontal, 10)
+                            .frame(minHeight: 32)
+                            .background {
+                                Capsule().strokeBorder(.token(.ink).opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                            }
+                            .frame(minHeight: 44)
+                    }
+                    .accessibilityLabel(Text("+ Add"))
+                }
+            }
+        }
+    }
+
+    private var usedIn: some View {
+        let projects = store.box.projects
+        let mine = projects.filter { $0.items.contains(.note(id: note.id)) }
+        let others = projects.filter { !$0.items.contains(.note(id: note.id)) }
+        return VStack(alignment: .leading, spacing: 6) {
+            SectionLabel("Used in")
+            ForEach(mine) { p in
+                Button {
+                    app.openProject = p.id
+                    openLibrary(.projects)
+                } label: {
+                    Text("\(Text(localizedKind(p.kind))): \(Text(verbatim: p.title).italic())")
+                        .typeStyle(.control)
+                        .foregroundStyle(.token(.ink))
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+            }
+            Menu {
+                ForEach(others) { p in
+                    Button { store.addNote(note.id, toProject: p.id) } label: {
+                        Text("\(Text(localizedKind(p.kind))): \(Text(verbatim: trunc(p.title, 34)))")
+                    }
+                }
+            } label: {
+                AddMenuLabel("+ Add to a project…")
+            }
+            .disabled(others.isEmpty)
+        }
+    }
+
+    private func openLibrary(_ section: LibrarySection) {
+        app.librarySection = section
+        app.tab = .library
+    }
+}
+
+/// One link out: the target's ID and title, remove, and the reason field. A deleted or missing
+/// target is struck through with "The note this pointed to was deleted."
+private struct LinkCard: View {
+    let from: String
+    let link: SlipboxCore.Link
+    let target: Note?
+    let state: Box.LinkTarget
+    let actions: BoxActions
+
+    @Environment(BoxStore.self) private var store
+
+    var body: some View {
+        let gone = target == nil
+        let weak = !gone && jsTrim(link.reason).isEmpty
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Button { actions.open(link.to) } label: {
+                    IDText(link.to, style: .badge, color: gone ? .muted : .accent)
+                        .frame(minHeight: 32)
+                }
+                .buttonStyle(.plain)
+                .disabled(gone)
+                Group {
+                    if let target {
+                        Text(verbatim: trunc(target.title, 48))
+                    } else {
+                        Text(state == .deleted ? "Deleted note" : "Missing note").strikethrough()
+                    }
+                }
+                .typeStyle(.controlStrong)
+                .foregroundStyle(.token(gone ? .muted : .ink))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Button("Remove link", systemImage: "xmark") { store.removeLink(from: from, to: link.to) }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.plain)
+                    .imageScale(.small)
+                    .foregroundStyle(.token(.ink4))
+                    .frame(minWidth: 44, minHeight: 44)
+            }
+            if gone {
+                Text("The note this pointed to was deleted.")
+                    .typeStyle(.supporting)
+                    .foregroundStyle(.token(.muted))
+            } else {
+                TextField("Why is this link interesting?", text: Binding(
+                    get: { store.note(from)?.links.first { $0.to == link.to }?.reason ?? "" },
+                    set: { store.setReason(from: from, to: link.to, reason: $0) }), axis: .vertical)
+                    .typeStyle(.reason)
+                    .foregroundStyle(.token(.ink))
+                    .frame(minHeight: 32)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(.token(.surface).opacity(0.58))
+                .strokeBorder(weak ? .token(.accent).opacity(0.45) : gone ? .token(.ink).opacity(0.12) : .token(.surface).opacity(0.75),
+                              lineWidth: 1)
+        }
+    }
+}
+
+/// The dashed "+ Link to another note…" style of an add picker.
+private struct AddMenuLabel: View {
+    let text: LocalizedStringKey
+    init(_ text: LocalizedStringKey) { self.text = text }
+
+    var body: some View {
+        HStack {
+            Text(text)
+            Spacer()
+            Image(systemName: "chevron.down").imageScale(.small)
+        }
+        .typeStyle(.control)
+        .foregroundStyle(.token(.ink4))
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .background {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(.token(.surface).opacity(0.3))
+                .strokeBorder(.token(.ink).opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+        }
+    }
+}
+
+/// Wraps chips onto as many lines as they need.
+private struct FlowLayout: Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = arrange(width: proposal.width ?? .infinity, subviews: subviews)
+        return CGSize(width: proposal.width ?? rows.map(\.width).max() ?? 0, height: rows.last.map { $0.y + $0.height } ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for row in arrange(width: bounds.width, subviews: subviews) {
+            var x = bounds.minX
+            for i in row.items {
+                let size = subviews[i].sizeThatFits(.unspecified)
+                subviews[i].place(at: CGPoint(x: x, y: bounds.minY + row.y + (row.height - size.height) / 2),
+                                  proposal: ProposedViewSize(size))
+                x += size.width + spacing
+            }
+        }
+    }
+
+    private struct Row { var items: [Int] = []; var y: CGFloat = 0; var width: CGFloat = 0; var height: CGFloat = 0 }
+
+    private func arrange(width: CGFloat, subviews: Subviews) -> [Row] {
+        var rows: [Row] = []
+        var row = Row()
+        for i in subviews.indices {
+            let size = subviews[i].sizeThatFits(.unspecified)
+            if !row.items.isEmpty && row.width + spacing + size.width > width {
+                rows.append(row)
+                row = Row(y: row.y + row.height + spacing)
+            }
+            row.width += (row.items.isEmpty ? 0 : spacing) + size.width
+            row.height = max(row.height, size.height)
+            row.items.append(i)
+        }
+        if !row.items.isEmpty { rows.append(row) }
+        return rows
+    }
+}
