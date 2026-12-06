@@ -44,8 +44,9 @@ function Sidebar({ v }) {
         <div style={sx('position:relative')}>
           {me.menu && (
             <div style={sx("position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:5;background:rgba(var(--paper-rgb),.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(var(--glass),.8);box-shadow:0 18px 40px rgba(var(--shadow-rgb-2),.16);border-radius:14px;padding:6px;display:flex;flex-direction:column;font-size:13.5px;animation:rise .18s ease both")}>
-              <div style={sx('padding:8px 10px 10px;border-bottom:1px solid rgba(var(--ink-rgb),.08);margin-bottom:4px;display:flex;flex-direction:column;gap:2px')}><span style={sx('font-weight:600')}>{me.name}</span><span style={sx('font-size:12px;color:var(--ink-4);overflow:hidden;text-overflow:ellipsis')}>{me.syncText}</span></div>
+              <div style={sx('padding:8px 10px 10px;border-bottom:1px solid rgba(var(--ink-rgb),.08);margin-bottom:4px;display:flex;flex-direction:column;gap:2px')}><span style={sx('font-weight:600')}>{me.name}</span><span style={sx('font-size:12px;color:var(--ink-4);overflow:hidden;text-overflow:ellipsis')}>{me.signedIn ? `${me.email} · ${me.syncText}` : me.syncText}</span></div>
               <div onClick={me.settings} className="hv-ink" style={sx('padding:9px 10px;border-radius:8px;cursor:pointer')}>Settings &amp; data</div>
+              {me.syncOn && <div onClick={me.syncAction} className="hv-ink" style={sx('padding:9px 10px;border-radius:8px;cursor:pointer')}>{me.syncLabel}</div>}
               <div onClick={me.toggleTheme} className="hv-ink" style={sx('padding:9px 10px;border-radius:8px;cursor:pointer')}>{me.themeLabel}</div>
             <div onClick={me.exportJson} className="hv-ink" style={sx('padding:9px 10px;border-radius:8px;cursor:pointer')}>Download a backup</div>
               {me.canReveal && <div onClick={me.reveal} className="hv-ink" style={sx('padding:9px 10px;border-radius:8px;cursor:pointer')}>Show data file</div>}

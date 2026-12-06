@@ -10,9 +10,15 @@ npm install
 npm run dev      # Vite + Electron with hot reload
 npm start        # production build, then open it in Electron
 npm run dist     # installers for the current OS, written to release/ (dmg/zip, nsis, AppImage/deb)
+npm run test:unit   # the sync merge rules
+npm run test:sync   # two copies of the app syncing through the Firebase emulators (needs Java)
 npm test         # build, then an end-to-end smoke test in Electron (on headless Linux: xvfb-run -a npm test)
 npm run icon     # re-render build/icon.png from build/icon.svg (electron-builder makes .icns/.ico from it)
 ```
+
+## Sync
+
+Sign in under **Settings → Account & sync** (Google, an email link, or email and password) to keep the same slip-box on every computer. It needs a Firebase project: see [FIREBASE.md](FIREBASE.md). Without one, the app works on one computer as before.
 
 ## Where notes are stored
 
