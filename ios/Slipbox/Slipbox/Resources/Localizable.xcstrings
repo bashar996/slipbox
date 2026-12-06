@@ -1,0 +1,4834 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    " and " : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : " و"
+          }
+        }
+      }
+    },
+    ", p. %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "، ص %1$@"
+          }
+        }
+      }
+    },
+    ". " : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ". "
+          }
+        }
+      }
+    },
+    "‹ Library" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "› المكتبة"
+          }
+        }
+      }
+    },
+    "‹ Projects" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "› المشاريع"
+          }
+        }
+      }
+    },
+    "\"%@\" is already an entry." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» مدخل موجود بالفعل."
+          }
+        }
+      }
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %@ · %lld lit · %lld cited" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · %3$lld قراءة · %4$lld اقتباس"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ · %3$lld lit · %4$lld cited"
+          }
+        }
+      }
+    },
+    "%@ · %lld notes" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%@ · %lld ملاحظات"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%@ · %lld ملاحظة"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%@ · ملاحظة واحدة"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%@ · %lld ملاحظة"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%@ · ملاحظتان"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%@ · %lld ملاحظة"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$lld notes"
+          }
+        }
+      }
+    },
+    "%@ · n.d. · %lld lit · %lld cited" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · بلا تاريخ · %2$lld قراءة · %3$lld اقتباس"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · n.d. · %2$lld lit · %3$lld cited"
+          }
+        }
+      }
+    },
+    "%@ keeps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تبقى في %@"
+          }
+        }
+      }
+    },
+    "%@ new" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ الجديدة"
+          }
+        }
+      }
+    },
+    "%@ was deleted from the slip-box." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "حُذفت %@ من الصندوق."
+          }
+        }
+      }
+    },
+    "%@, %@, %lld links out, %lld in" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@، %2$@، روابط صادرة %3$lld، واردة %4$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, %3$lld links out, %4$lld in"
+          }
+        }
+      }
+    },
+    "%@, %@, %lld links out, %lld in, island" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@، %2$@، روابط صادرة %3$lld، واردة %4$lld، جزيرة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, %3$lld links out, %4$lld in, island"
+          }
+        }
+      }
+    },
+    "%@: %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@: %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
+        }
+      }
+    },
+    "%lld / 280" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld / 280"
+          }
+        }
+      }
+    },
+    "%lld days" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld أيام"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld يومًا"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يوم واحد"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld يومًا"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يومان"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld يومًا"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days · going stale" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld أيام · بدأت تتقادم"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld يومًا · بدأت تتقادم"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يوم واحد · بدأت تتقادم"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld يومًا · بدأت تتقادم"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يومان · بدأت تتقادم"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld يومًا · بدأت تتقادم"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day · going stale"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days · going stale"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days ago" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ %lld أيام"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ %lld يومًا"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ يوم"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ %lld يومًا"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ يومين"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ %lld أيام"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days ago"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld gaps to bridge" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld فجوات لردمها"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld فجوة لردمها"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "فجوة واحدة لردمها"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld فجوة لردمها"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "فجوتان لردمهما"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld فجوة لردمها"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld gap to bridge"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld gaps to bridge"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld h ago" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ %lld ساعات"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ %lld ساعة"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ ساعة"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ %lld ساعة"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ ساعتين"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ %lld ساعات"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld links out · %lld in" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صادرة %1$lld · واردة %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld links out · %2$lld in"
+          }
+        }
+      }
+    },
+    "%lld links without a reason" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld روابط بلا سبب"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld رابطًا بلا سبب"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "رابط واحد بلا سبب"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld رابطًا بلا سبب"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "رابطان بلا سبب"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld رابطًا بلا سبب"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld link without a reason"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld links without a reason"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld literature notes belong to a deleted source." : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ملاحظات قراءة تابعة لمصدر محذوف."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ملاحظة قراءة تابعة لمصدر محذوف."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ملاحظة قراءة واحدة تابعة لمصدر محذوف."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ملاحظة قراءة تابعة لمصدر محذوف."
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ملاحظتا قراءة تابعة لمصدر محذوف."
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ملاحظة قراءة تابعة لمصدر محذوف."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld literature note belong to a deleted source."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld literature notes belong to a deleted source."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld literature notes will be deleted with it. %lld permanent notes keep their text but lose the citation." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستُحذف معه %1$lld ملاحظات قراءة، وستحتفظ %2$lld ملاحظات دائمة بنصها لكنها ستفقد الإحالة."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld literature notes will be deleted with it. %2$lld permanent notes keep their text but lose the citation."
+          }
+        }
+      }
+    },
+    "%lld min ago" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ %lld دقائق"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ %lld دقيقة"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ دقيقة"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ %lld دقيقة"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ دقيقتين"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ %lld دقائق"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld months ago" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ %lld أشهر"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ %lld شهرًا"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ شهر"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ %lld شهرًا"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ شهرين"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "منذ %lld أشهر"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld month ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld months ago"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld notes" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ملاحظات"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ملاحظة"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ملاحظة واحدة"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ملاحظة"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ملاحظتان"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ملاحظة"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld note"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld notes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld notes · %lld in inbox · %lld sources · %lld literature notes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld ملاحظة · %2$lld في الوارد · %3$lld مصدر · %4$lld ملاحظة قراءة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld notes · %2$lld in inbox · %3$lld sources · %4$lld literature notes"
+          }
+        }
+      }
+    },
+    "%lld notes · ~%lld words" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld ملاحظات · ~%2$lld كلمات"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld notes · ~%2$lld words"
+          }
+        }
+      }
+    },
+    "%lld notes follow it in the sequence" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ملاحظات تليها في التسلسل"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ملاحظة تليها في التسلسل"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ملاحظة واحدة تليها في التسلسل"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ملاحظة تليها في التسلسل"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ملاحظتان تليها في التسلسل"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ملاحظة تليها في التسلسل"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld note follows it in the sequence"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld notes follow it in the sequence"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld notes link to it" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ملاحظات تشير إليها"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ملاحظة تشير إليها"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ملاحظة واحدة تشير إليها"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ملاحظة تشير إليها"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ملاحظتان تشير إليها"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ملاحظة تشير إليها"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld note links to it"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld notes link to it"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of 5 checks" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld من 5 فحوص"
+          }
+        }
+      }
+    },
+    "%lld slips waiting" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld بطاقات في الانتظار"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld بطاقة في الانتظار"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "بطاقة واحدة في الانتظار"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld بطاقة في الانتظار"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "بطاقتان في الانتظار"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld بطاقة في الانتظار"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld slip waiting"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld slips waiting"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld slips waiting in your inbox" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld بطاقات في انتظارك في الوارد"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld بطاقة في انتظارك في الوارد"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "بطاقة واحدة في انتظارك في الوارد"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld بطاقة في انتظارك في الوارد"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "بطاقتان في انتظارك في الوارد"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld بطاقة في انتظارك في الوارد"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld slip waiting in your inbox"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld slips waiting in your inbox"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld things to tend to" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld أمور بحاجة إلى عناية"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld أمرًا بحاجة إلى عناية"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "أمر واحد بحاجة إلى عناية"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld أمرًا بحاجة إلى عناية"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "أمران بحاجة إلى عناية"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld أمرًا بحاجة إلى عناية"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld thing to tend to"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld things to tend to"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "+ %lld more" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+ %lld أخرى"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+ %lld أخرى"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+ واحدة أخرى"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+ %lld أخرى"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+ اثنتان أخريان"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+ %lld أخرى"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "+ Add" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ إضافة"
+          }
+        }
+      }
+    },
+    "+ Add to a project…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ أضف إلى مشروع…"
+          }
+        }
+      }
+    },
+    "+ Add to entry…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ أضف إلى مدخل…"
+          }
+        }
+      }
+    },
+    "+ Bridge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ جسر"
+          }
+        }
+      }
+    },
+    "+ Continue the thought as %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+ تابع الفكرة برقم %@"
+          }
+        }
+      }
+    },
+    "+ Link to a note…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ اربط بملاحظة…"
+          }
+        }
+      }
+    },
+    "+ Link to another note…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ اربط بملاحظة أخرى…"
+          }
+        }
+      }
+    },
+    "+ Link to…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ اربط بـ…"
+          }
+        }
+      }
+    },
+    "+ Note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ ملاحظة"
+          }
+        }
+      }
+    },
+    "+ Pull in a note…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ اجلب ملاحظة…"
+          }
+        }
+      }
+    },
+    "~%lld words" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "~%lld كلمات"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "~%lld كلمة"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "~كلمة واحدة"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "~%lld كلمة"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "~كلمتان"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "~%lld كلمة"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "1 step" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطوة واحدة"
+          }
+        }
+      }
+    },
+    "2 steps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطوتان"
+          }
+        }
+      }
+    },
+    "A note's value is in its connections. Tend the box a little each day: give links their reasons, connect islands, make sure everything can be found." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قيمة الملاحظة في روابطها. اعتنِ بالصندوق قليلًا كل يوم: أعطِ الروابط أسبابها، واربط الجزر، وتأكد أن كل شيء يمكن العثور عليه."
+          }
+        }
+      }
+    },
+    "A source needs a title." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج المصدر إلى عنوان."
+          }
+        }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة"
+          }
+        }
+      }
+    },
+    "Add a link first" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف رابطًا أولًا"
+          }
+        }
+      }
+    },
+    "Add a link in the side panel" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف رابطًا من اللوحة الجانبية"
+          }
+        }
+      }
+    },
+    "Add a source, then keep brief literature notes in your own words, with the page." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف مصدرًا، ثم دوّن ملاحظات قراءة موجزة بكلماتك، مع رقم الصفحة."
+          }
+        }
+      }
+    },
+    "Add entry" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف مدخلًا"
+          }
+        }
+      }
+    },
+    "Add it, or a note above it, to an index entry" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضفها، أو ملاحظة فوقها، إلى مدخل في الفهرس"
+          }
+        }
+      }
+    },
+    "Add source" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف المصدر"
+          }
+        }
+      }
+    },
+    "Add the page so you can find it again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف رقم الصفحة لتجدها مجددًا."
+          }
+        }
+      }
+    },
+    "Add what you're reading first →" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف ما تقرأه أولًا ←"
+          }
+        }
+      }
+    },
+    "after %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "بعد %@"
+          }
+        }
+      }
+    },
+    "Another question" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سؤال آخر"
+          }
+        }
+      }
+    },
+    "Answer as %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أجب في %@"
+          }
+        }
+      }
+    },
+    "Answering: %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "إجابة عن: %@"
+          }
+        }
+      }
+    },
+    "Anything that occurs to you. You'll process it later." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أي شيء يخطر لك. ستعالجه لاحقًا."
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المظهر"
+          }
+        }
+      }
+    },
+    "Around this note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حول هذه الملاحظة"
+          }
+        }
+      }
+    },
+    "Article" : {
+      "comment" : "A source or project kind; stored in English, shown translated.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مقال"
+          }
+        }
+      }
+    },
+    "At least one link. A sentence on why it's interesting turns a link into a thought." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رابط واحد على الأقل. جملة عن سبب أهميته تحوّل الرابط إلى فكرة."
+          }
+        }
+      }
+    },
+    "Author" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المؤلف"
+          }
+        }
+      }
+    },
+    "Back" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رجوع"
+          }
+        }
+      }
+    },
+    "Backlinks · %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "روابط واردة · %lld"
+          }
+        }
+      }
+    },
+    "Backup downloaded." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نُزّلت النسخة الاحتياطية."
+          }
+        }
+      }
+    },
+    "becomes %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تصبح %@"
+          }
+        }
+      }
+    },
+    "Before you file it" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قبل أن تحفظها"
+          }
+        }
+      }
+    },
+    "Book" : {
+      "comment" : "A source or project kind; stored in English, shown translated.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "كتاب"
+          }
+        }
+      }
+    },
+    "Book chapter" : {
+      "comment" : "A source or project kind; stored in English, shown translated.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "فصل كتاب"
+          }
+        }
+      }
+    },
+    "Books, papers and talks you cite" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكتب والأوراق والمحاضرات التي تستشهد بها"
+          }
+        }
+      }
+    },
+    "Box" : {
+      "comment" : "Tab: the open note, its sequence and connections.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصندوق"
+          }
+        }
+      }
+    },
+    "Bridge · draft text, not a note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جسر · نص مسودة، لا ملاحظة"
+          }
+        }
+      }
+    },
+    "Brief, in your words, with the page" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موجزة، بكلماتك، مع رقم الصفحة"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        }
+      }
+    },
+    "Capture" : {
+      "comment" : "Tab: the slip pad for catching a thought.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التقاط"
+          }
+        }
+      }
+    },
+    "Catch a fleeting thought" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التقط فكرة عابرة"
+          }
+        }
+      }
+    },
+    "Center here" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توسيط هنا"
+          }
+        }
+      }
+    },
+    "Center on a random note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التمركز على ملاحظة عشوائية"
+          }
+        }
+      }
+    },
+    "Checklist and a question on every note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قائمة تحقق وسؤال على كل ملاحظة"
+          }
+        }
+      }
+    },
+    "Checklist only" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قائمة التحقق فقط"
+          }
+        }
+      }
+    },
+    "Choose a source…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر مصدرًا…"
+          }
+        }
+      }
+    },
+    "Choose the language in Settings. Slipbox opens in it next time." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اختر اللغة من الإعدادات. يفتح Slipbox بها في المرة القادمة."
+          }
+        }
+      }
+    },
+    "Choose where it goes in the sequence." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر موضعها في التسلسل."
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إغلاق"
+          }
+        }
+      }
+    },
+    "Connections" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الروابط"
+          }
+        }
+      }
+    },
+    "Connections · %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الروابط · %lld"
+          }
+        }
+      }
+    },
+    "Copy Markdown" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نسخ Markdown"
+          }
+        }
+      }
+    },
+    "Couldn't read that file." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت قراءة الملف."
+          }
+        }
+      }
+    },
+    "Couldn't save" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر الحفظ"
+          }
+        }
+      }
+    },
+    "Couldn't save your last change on this device. Storage may be full." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ آخر تغيير على هذا الجهاز. قد تكون مساحة التخزين ممتلئة."
+          }
+        }
+      }
+    },
+    "Create one →" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنشئ واحدًا ←"
+          }
+        }
+      }
+    },
+    "Create your first index entry →" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنشئ أول مدخل في الفهرس ←"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "داكن"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف"
+          }
+        }
+      }
+    },
+    "Delete \"%@\"?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف \"%1$@\"؟"
+          }
+        }
+      }
+    },
+    "Delete %@?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف %1$@؟"
+          }
+        }
+      }
+    },
+    "Delete all notes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احذف كل الملاحظات"
+          }
+        }
+      }
+    },
+    "Delete every note?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف كل الملاحظات؟"
+          }
+        }
+      }
+    },
+    "Delete everything" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احذف كل شيء"
+          }
+        }
+      }
+    },
+    "Delete note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احذف الملاحظة"
+          }
+        }
+      }
+    },
+    "Delete project" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احذف المشروع"
+          }
+        }
+      }
+    },
+    "Deleted %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حُذفت %1$@."
+          }
+        }
+      }
+    },
+    "Deleted note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملاحظة محذوفة"
+          }
+        }
+      }
+    },
+    "Depth" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العمق"
+          }
+        }
+      }
+    },
+    "Develop %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "طوّر %@"
+          }
+        }
+      }
+    },
+    "Develop →" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "طوّرها ←"
+          }
+        }
+      }
+    },
+    "Dictation isn't available for this language on this device. Type it instead." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الإملاء الصوتي غير متاح لهذه اللغة على هذا الجهاز. اكتبها بدلًا من ذلك."
+          }
+        }
+      }
+    },
+    "Dictation needs the microphone and speech recognition. Allow them in Settings, or type instead." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يحتاج الإملاء الصوتي إلى الميكروفون والتعرّف على الكلام. اسمح بهما في الإعدادات، أو اكتب بدلًا من ذلك."
+          }
+        }
+      }
+    },
+    "Discard: not useful" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاهل: غير مفيدة"
+          }
+        }
+      }
+    },
+    "Don't polish it. Just catch it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تُنقّحها. التقطها فقط."
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم"
+          }
+        }
+      }
+    },
+    "Download a backup" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنزيل نسخة احتياطية"
+          }
+        }
+      }
+    },
+    "Download backup (.json)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنزيل نسخة احتياطية (‎.json)"
+          }
+        }
+      }
+    },
+    "Draft copied as Markdown." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نُسخت المسودة بصيغة Markdown."
+          }
+        }
+      }
+    },
+    "Draft downloaded as Markdown." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نُزّلت المسودة بصيغة Markdown."
+          }
+        }
+      }
+    },
+    "Drafts assembled from notes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسودات تُبنى من الملاحظات"
+          }
+        }
+      }
+    },
+    "Edit" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحرير"
+          }
+        }
+      }
+    },
+    "Edited %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عُدّلت %1$@"
+          }
+        }
+      }
+    },
+    "Empty bridge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جسر فارغ"
+          }
+        }
+      }
+    },
+    "Entry points, not categories" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقاط دخول، لا تصنيفات"
+          }
+        }
+      }
+    },
+    "Entry points, not categories. A keyword points to one or two notes; the links and sequences do the rest." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقاط دخول لا تصنيفات. تشير الكلمة المفتاحية إلى ملاحظة أو اثنتين؛ والروابط والتسلسلات تتكفّل بالباقي."
+          }
+        }
+      }
+    },
+    "Essay" : {
+      "comment" : "A source or project kind; stored in English, shown translated.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مقالة"
+          }
+        }
+      }
+    },
+    "Every link says why" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل رابط يذكر السبب"
+          }
+        }
+      }
+    },
+    "Every slip-box starts with one note. The connections come later, on their own." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل صندوق يبدأ بملاحظة واحدة. الروابط تأتي لاحقًا، من تلقاء نفسها."
+          }
+        }
+      }
+    },
+    "Exit focus" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إنهاء التركيز"
+          }
+        }
+      }
+    },
+    "Explain it in a few sentences." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اشرحها في بضع جمل."
+          }
+        }
+      }
+    },
+    "Explain it in your own words" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اشرحها بكلماتك"
+          }
+        }
+      }
+    },
+    "Explain it in your own words, as if to someone who hasn't read the source. Type [[2a]] to link inline." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اشرحها بكلماتك، كأنك تخاطب من لم يقرأ المصدر. اكتب [[2a]] لإضافة رابط داخل النص."
+          }
+        }
+      }
+    },
+    "Explain it. Why is it true? What does it change about what you already know?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اشرحها. لماذا هي صحيحة؟ وماذا تغيّر فيما تعرفه؟"
+          }
+        }
+      }
+    },
+    "Export" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تصدير"
+          }
+        }
+      }
+    },
+    "Export as Markdown" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تصدير بصيغة Markdown"
+          }
+        }
+      }
+    },
+    "File as %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "احفظ برقم %@"
+          }
+        }
+      }
+    },
+    "File it behind the note it builds on. It takes the next ID in that sequence, permanently." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احفظها خلف الملاحظة التي تبني عليها. ستأخذ الرقم التالي في ذلك التسلسل، بشكل دائم."
+          }
+        }
+      }
+    },
+    "Filed as %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حُفظت برقم %1$@."
+          }
+        }
+      }
+    },
+    "Filed. This note can stand on its own." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حُفظت. هذه الملاحظة قائمة بذاتها."
+          }
+        }
+      }
+    },
+    "Finding" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوصول"
+          }
+        }
+      }
+    },
+    "Fleeting notes are reminders, not knowledge. Process each within a day or two, or let it go." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملاحظات العابرة تذكيرات لا معرفة. عالج كلًّا منها خلال يوم أو يومين، أو دعها تذهب."
+          }
+        }
+      }
+    },
+    "Focus" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تركيز"
+          }
+        }
+      }
+    },
+    "Go read something. Capture is one tap away." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اذهب واقرأ شيئًا. الالتقاط على بُعد نقرة واحدة."
+          }
+        }
+      }
+    },
+    "Good afternoon" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مساء الخير"
+          }
+        }
+      }
+    },
+    "Good evening" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مساء الخير"
+          }
+        }
+      }
+    },
+    "Good morning" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "صباح الخير"
+          }
+        }
+      }
+    },
+    "Graph" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الشبكة"
+          }
+        }
+      }
+    },
+    "Haven't seen these in a while" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم ترها منذ مدة"
+          }
+        }
+      }
+    },
+    "How the box hangs together" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كيف يترابط الصندوق"
+          }
+        }
+      }
+    },
+    "If this is true, what follows from it?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إن كان هذا صحيحًا، فما الذي يترتب عليه؟"
+          }
+        }
+      }
+    },
+    "If you wrote \"and also\", split it" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إن كتبت «وأيضًا»، فقسّمها"
+          }
+        }
+      }
+    },
+    "Import backup…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استيراد نسخة احتياطية…"
+          }
+        }
+      }
+    },
+    "Imported." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تم الاستيراد."
+          }
+        }
+      }
+    },
+    "In the sequence" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في التسلسل"
+          }
+        }
+      }
+    },
+    "Inbox" : {
+      "comment" : "Tab: fleeting slips waiting to be processed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوارد"
+          }
+        }
+      }
+    },
+    "Inbox is clear" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوارد فارغ"
+          }
+        }
+      }
+    },
+    "Inbox zero." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوارد فارغ."
+          }
+        }
+      }
+    },
+    "Index" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفهرس"
+          }
+        }
+      }
+    },
+    "Index entries" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مداخل الفهرس"
+          }
+        }
+      }
+    },
+    "Islands · %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الجزر · %lld"
+          }
+        }
+      }
+    },
+    "Islands: no links in or out" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جزر: بلا روابط واردة أو صادرة"
+          }
+        }
+      }
+    },
+    "It's in my words" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إنها بكلماتي"
+          }
+        }
+      }
+    },
+    "It's one idea" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إنها فكرة واحدة"
+          }
+        }
+      }
+    },
+    "Jump back in" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تابع من حيث توقفت"
+          }
+        }
+      }
+    },
+    "just now" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الآن"
+          }
+        }
+      }
+    },
+    "Just the tools" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأدوات فقط"
+          }
+        }
+      }
+    },
+    "Keep one idea per note. The second becomes the next note in this sequence and links back." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فكرة واحدة لكل ملاحظة. تصبح الثانية الملاحظة التالية في هذا التسلسل وترتبط بالأولى."
+          }
+        }
+      }
+    },
+    "keeps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحتفظ"
+          }
+        }
+      }
+    },
+    "Kind" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النوع"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللغة"
+          }
+        }
+      }
+    },
+    "Last opened %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آخر فتح %1$@"
+          }
+        }
+      }
+    },
+    "Legend" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المفتاح"
+          }
+        }
+      }
+    },
+    "Library" : {
+      "comment" : "Tab: literature notes, sources, index, graph, projects and settings.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكتبة"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خفيف"
+          }
+        }
+      }
+    },
+    "Link it to at least one note." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اربطها بملاحظة واحدة على الأقل."
+          }
+        }
+      }
+    },
+    "Link with a reason" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رابط بسبب"
+          }
+        }
+      }
+    },
+    "Link without a reason" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رابط بلا سبب"
+          }
+        }
+      }
+    },
+    "Linked %@ → %@. Say why in the list above." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رُبطت %1$@ ← %2$@. اذكر السبب في القائمة أعلاه."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Linked %1$@ → %2$@. Say why in the list above."
+          }
+        }
+      }
+    },
+    "Linked to at least one note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مرتبطة بملاحظة واحدة على الأقل"
+          }
+        }
+      }
+    },
+    "Links out · %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "روابط صادرة · %lld"
+          }
+        }
+      }
+    },
+    "Links without a reason" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "روابط بلا سبب"
+          }
+        }
+      }
+    },
+    "Listening… tap to stop" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أستمع… انقر للإيقاف"
+          }
+        }
+      }
+    },
+    "Literature" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القراءة"
+          }
+        }
+      }
+    },
+    "Literature note saved." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حُفظت ملاحظة القراءة."
+          }
+        }
+      }
+    },
+    "Literature notes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملاحظات القراءة"
+          }
+        }
+      }
+    },
+    "Literature notes belong to a source." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملاحظات القراءة تنتمي إلى مصدر."
+          }
+        }
+      }
+    },
+    "Looks like a quote. Rephrase it, or keep the quote short and note the page." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبدو اقتباسًا. أعد صياغتها، أو اختصر الاقتباس وسجّل رقم الصفحة."
+          }
+        }
+      }
+    },
+    "Markdown downloaded." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نُزّل ملف Markdown."
+          }
+        }
+      }
+    },
+    "Method coaching" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرشاد المنهج"
+          }
+        }
+      }
+    },
+    "Missing note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملاحظة مفقودة"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المزيد"
+          }
+        }
+      }
+    },
+    "More actions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إجراءات أخرى"
+          }
+        }
+      }
+    },
+    "More than four notes here. Point to one entry note and let it link the rest." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أكثر من أربع ملاحظات هنا. أشِر إلى ملاحظة مدخل واحدة ودعها تربط البقية."
+          }
+        }
+      }
+    },
+    "Move down" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انقل لأسفل"
+          }
+        }
+      }
+    },
+    "Move the second idea here." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انقل الفكرة الثانية إلى هنا."
+          }
+        }
+      }
+    },
+    "Move up" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انقل لأعلى"
+          }
+        }
+      }
+    },
+    "Never start from a blank page. Pull notes in, put them in order, then bridge the gaps." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تبدأ أبدًا من صفحة فارغة. اجلب الملاحظات، ورتّبها، ثم اردم الفجوات."
+          }
+        }
+      }
+    },
+    "New capture" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "التقاط جديد"
+          }
+        }
+      }
+    },
+    "New keyword…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كلمة مفتاحية جديدة…"
+          }
+        }
+      }
+    },
+    "New project title…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عنوان مشروع جديد…"
+          }
+        }
+      }
+    },
+    "Next slip" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البطاقة التالية"
+          }
+        }
+      }
+    },
+    "Next slip (%lld)" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "البطاقة التالية (%lld)"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "البطاقة التالية (%lld)"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "البطاقة التالية (%lld)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "البطاقة التالية (%lld)"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "البطاقة التالية (%lld)"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "البطاقة التالية (%lld)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "No connections yet. Link it to something, or continue the thought." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا روابط بعد. اربطها بشيء ما، أو تابع الفكرة."
+          }
+        }
+      }
+    },
+    "No entries yet. Add a keyword you'd think to look up." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا مداخل بعد. أضف كلمة مفتاحية قد تبحث عنها."
+          }
+        }
+      }
+    },
+    "No explanation yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا شرح بعد."
+          }
+        }
+      }
+    },
+    "No literature notes yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا ملاحظات قراءة بعد."
+          }
+        }
+      }
+    },
+    "No note %@ yet. IDs are given when you file a note behind its neighbour." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا ملاحظة برقم %1$@ بعد. تُمنح الأرقام عند حفظ ملاحظة خلف جارتها."
+          }
+        }
+      }
+    },
+    "No notes yet. Add one from a note's side panel." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا ملاحظات بعد. أضف واحدة من اللوحة الجانبية لأي ملاحظة."
+          }
+        }
+      }
+    },
+    "No notes yet. Pull some in below, or from any note's side panel." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا ملاحظات بعد. اجلب بعضها من الأسفل، أو من اللوحة الجانبية لأي ملاحظة."
+          }
+        }
+      }
+    },
+    "No source: my own thinking" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا مصدر: تفكيري الخاص"
+          }
+        }
+      }
+    },
+    "No sources yet. Add the book or paper you're reading." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا مصادر بعد. أضف الكتاب أو الورقة التي تقرؤها."
+          }
+        }
+      }
+    },
+    "Not done" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لم يكتمل"
+          }
+        }
+      }
+    },
+    "Not reachable from the index" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن الوصول إليها من الفهرس"
+          }
+        }
+      }
+    },
+    "Not yet confirmed" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تُؤكَّد بعد"
+          }
+        }
+      }
+    },
+    "Note ID \"%@\" isn't a valid Luhmann ID." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "رقم الملاحظة «%@» ليس رقم لومان صالحًا."
+          }
+        }
+      }
+    },
+    "Notes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملاحظات"
+          }
+        }
+      }
+    },
+    "Nothing connects %@ and %@ yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا شيء يربط %1$@ و %2$@ بعد."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nothing connects %1$@ and %2$@ yet."
+          }
+        }
+      }
+    },
+    "Nothing matches \"%@\"." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا نتائج لـ «%1$@»."
+          }
+        }
+      }
+    },
+    "Nothing points here yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا شيء يشير إلى هنا بعد."
+          }
+        }
+      }
+    },
+    "Nothing references this source yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا شيء يشير إلى هذا المصدر بعد."
+          }
+        }
+      }
+    },
+    "Nothing to map yet. The graph grows as you file and link notes." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا شيء لرسمه بعد. تنمو الشبكة كلما حفظت الملاحظات وربطتها."
+          }
+        }
+      }
+    },
+    "Nothing to review until you've filed a few notes." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا شيء للمراجعة حتى تحفظ بضع ملاحظات."
+          }
+        }
+      }
+    },
+    "Nothing to tend to" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا شيء يحتاج إلى عناية"
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف"
+          }
+        }
+      }
+    },
+    "One idea only" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فكرة واحدة فقط"
+          }
+        }
+      }
+    },
+    "One idea, in full sentences, as if for someone who hasn't read what you read." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فكرة واحدة، بجمل كاملة، كأنك تكتب لمن لم يقرأ ما قرأت."
+          }
+        }
+      }
+    },
+    "Open" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح"
+          }
+        }
+      }
+    },
+    "Open %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح %1$@"
+          }
+        }
+      }
+    },
+    "Open note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح الملاحظة"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح Settings"
+          }
+        }
+      }
+    },
+    "Opens literature notes for this source." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يفتح ملاحظات القراءة لهذا المصدر."
+          }
+        }
+      }
+    },
+    "Opens literature notes." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يفتح ملاحظات القراءة."
+          }
+        }
+      }
+    },
+    "Opens the index." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يفتح الفهرس."
+          }
+        }
+      }
+    },
+    "Opens the note." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يفتح الملاحظة."
+          }
+        }
+      }
+    },
+    "Outline" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المخطط"
+          }
+        }
+      }
+    },
+    "p." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ص"
+          }
+        }
+      }
+    },
+    "Page" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصفحة"
+          }
+        }
+      }
+    },
+    "Paper" : {
+      "comment" : "A source or project kind; stored in English, shown translated.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ورقة بحثية"
+          }
+        }
+      }
+    },
+    "Permanent" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دائمة"
+          }
+        }
+      }
+    },
+    "Pick a slip to process it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر بطاقة لمعالجتها."
+          }
+        }
+      }
+    },
+    "Podcast" : {
+      "comment" : "A source or project kind; stored in English, shown translated.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "بودكاست"
+          }
+        }
+      }
+    },
+    "Previous slip" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البطاقة السابقة"
+          }
+        }
+      }
+    },
+    "Process ›" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عالج ‹"
+          }
+        }
+      }
+    },
+    "Process your inbox →" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عالج الوارد ←"
+          }
+        }
+      }
+    },
+    "Processing %lld of %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "معالجة %1$lld من %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Processing %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Projects" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشاريع"
+          }
+        }
+      }
+    },
+    "Random" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "عشوائي"
+          }
+        }
+      }
+    },
+    "Random note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملاحظة عشوائية"
+          }
+        }
+      }
+    },
+    "Re-reading old notes next to new ones is where surprise connections come from." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة قراءة الملاحظات القديمة بجانب الجديدة هي مصدر الروابط المفاجئة."
+          }
+        }
+      }
+    },
+    "Reachable from the index" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن الوصول إليها من الفهرس"
+          }
+        }
+      }
+    },
+    "Read with a pen in hand" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اقرأ والقلم في يدك"
+          }
+        }
+      }
+    },
+    "Reading" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القراءة"
+          }
+        }
+      }
+    },
+    "Ready to file." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جاهزة للحفظ."
+          }
+        }
+      }
+    },
+    "Ready, though a link without a reason is easy to forget." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جاهزة، لكن الرابط بلا سبب يسهل نسيانه."
+          }
+        }
+      }
+    },
+    "Recent" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأخيرة"
+          }
+        }
+      }
+    },
+    "Recent slips" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بطاقات حديثة"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة"
+          }
+        }
+      }
+    },
+    "Remove \"%@\"?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة «%1$@»؟"
+          }
+        }
+      }
+    },
+    "Remove bridge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أزل الجسر"
+          }
+        }
+      }
+    },
+    "Remove entry" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أزل المدخل"
+          }
+        }
+      }
+    },
+    "Remove from draft" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أزل من المسودة"
+          }
+        }
+      }
+    },
+    "Remove from entry" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أزل من المدخل"
+          }
+        }
+      }
+    },
+    "Remove link" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أزل الرابط"
+          }
+        }
+      }
+    },
+    "Remove source" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أزل المصدر"
+          }
+        }
+      }
+    },
+    "Rephrase before filing." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعد الصياغة قبل الحفظ."
+          }
+        }
+      }
+    },
+    "Replace" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استبدل"
+          }
+        }
+      }
+    },
+    "Replace your slip-box?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استبدال صندوقك؟"
+          }
+        }
+      }
+    },
+    "Report" : {
+      "comment" : "A source or project kind; stored in English, shown translated.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تقرير"
+          }
+        }
+      }
+    },
+    "Review" : {
+      "comment" : "Tab: maintenance queues.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المراجعة"
+          }
+        }
+      }
+    },
+    "Save literature note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احفظ ملاحظة القراءة"
+          }
+        }
+      }
+    },
+    "Save to inbox" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احفظ في الوارد"
+          }
+        }
+      }
+    },
+    "Saved on this device" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "محفوظ على هذا الجهاز"
+          }
+        }
+      }
+    },
+    "Saved to inbox. Process it within a day or two." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حُفظت في الوارد. عالجها خلال يوم أو يومين."
+          }
+        }
+      }
+    },
+    "Saving…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ الحفظ…"
+          }
+        }
+      }
+    },
+    "Search" : {
+      "comment" : "Search tab and toolbar button.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بحث"
+          }
+        }
+      }
+    },
+    "Search by ID or words…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث بالرقم أو الكلمات…"
+          }
+        }
+      }
+    },
+    "Search notes, sources, index… or type an ID like 2a1" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث في الملاحظات والمصادر والفهرس… أو اكتب رقمًا مثل 2a1"
+          }
+        }
+      }
+    },
+    "See in graph" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اعرض في الشبكة"
+          }
+        }
+      }
+    },
+    "Selected" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المحددة"
+          }
+        }
+      }
+    },
+    "Sequence" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التسلسل"
+          }
+        }
+      }
+    },
+    "Sequence (Folgezettel)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسلسل (Folgezettel)"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإعدادات"
+          }
+        }
+      }
+    },
+    "Settings & data" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإعدادات والبيانات"
+          }
+        }
+      }
+    },
+    "Short, selective, in your own words, with the page. They stay with their source. The thinking happens when you develop them into permanent notes." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قصيرة وانتقائية وبكلماتك، مع رقم الصفحة. تبقى مع مصدرها. يحدث التفكير حين تطوّرها إلى ملاحظات دائمة."
+          }
+        }
+      }
+    },
+    "Show the sequence" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض التسلسل"
+          }
+        }
+      }
+    },
+    "Slip discarded." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تجاهل البطاقة."
+          }
+        }
+      }
+    },
+    "Slip-box" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصندوق"
+          }
+        }
+      }
+    },
+    "Source" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المصدر"
+          }
+        }
+      }
+    },
+    "Source added. Take literature notes as you read it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أُضيف المصدر. دوّن ملاحظات القراءة أثناء قراءته."
+          }
+        }
+      }
+    },
+    "Sources" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المصادر"
+          }
+        }
+      }
+    },
+    "Speak" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحدّث"
+          }
+        }
+      }
+    },
+    "Split" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قسّم"
+          }
+        }
+      }
+    },
+    "Split into %@ and %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قُسمت إلى %1$@ و %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Split into %1$@ and %2$@."
+          }
+        }
+      }
+    },
+    "Split into two notes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قسّم إلى ملاحظتين"
+          }
+        }
+      }
+    },
+    "Split it" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قسّمها"
+          }
+        }
+      }
+    },
+    "Split note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قسّم الملاحظة"
+          }
+        }
+      }
+    },
+    "SRC" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مصدر"
+          }
+        }
+      }
+    },
+    "Start a new line of thought" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ خطًّا جديدًا من التفكير"
+          }
+        }
+      }
+    },
+    "Start a project when a cluster of notes wants to become something." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ مشروعًا حين تريد مجموعة من الملاحظات أن تصير شيئًا."
+          }
+        }
+      }
+    },
+    "Start with a one-line claim." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ بادّعاء في سطر واحد."
+          }
+        }
+      }
+    },
+    "State it as a claim" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صُغها كادّعاء"
+          }
+        }
+      }
+    },
+    "State the idea as a claim" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صُغ الفكرة كادّعاء"
+          }
+        }
+      }
+    },
+    "State the second idea as a claim" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صُغ الفكرة الثانية كادّعاء"
+          }
+        }
+      }
+    },
+    "Step %lld of 3" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الخطوة %lld من 3"
+          }
+        }
+      }
+    },
+    "Step %lld of 3, complete" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الخطوة %lld من 3، مكتملة"
+          }
+        }
+      }
+    },
+    "Strong" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قوي"
+          }
+        }
+      }
+    },
+    "System" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النظام"
+          }
+        }
+      }
+    },
+    "Talk" : {
+      "comment" : "A source or project kind; stored in English, shown translated.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "محاضرة"
+          }
+        }
+      }
+    },
+    "That file doesn't look like a Slipbox export: no notes found." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يبدو هذا الملف تصديرًا من Slipbox: لم يُعثر على ملاحظات."
+          }
+        }
+      }
+    },
+    "That file is over 10 MB. Is it the right one?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حجم الملف أكبر من 10 ميغابايت. هل هو الملف الصحيح؟"
+          }
+        }
+      }
+    },
+    "That file isn't valid JSON." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا الملف ليس JSON صالحًا."
+          }
+        }
+      }
+    },
+    "That source is already in your list." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا المصدر موجود في قائمتك."
+          }
+        }
+      }
+    },
+    "The box is in good shape. Every link has a reason and every note can be found." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصندوق في حال جيدة. لكل رابط سبب ويمكن العثور على كل ملاحظة."
+          }
+        }
+      }
+    },
+    "The ID %@ stays reserved so the sequence never shifts; links to it will show as deleted." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبقى الرقم %1$@ محجوزًا كي لا يتغير التسلسل أبدًا، وستظهر الروابط إليه كمحذوفة."
+          }
+        }
+      }
+    },
+    "The note this pointed to was deleted." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حُذفت الملاحظة التي كان يشير إليها."
+          }
+        }
+      }
+    },
+    "The notes stay in your slip-box. Only this draft and its bridges are removed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى الملاحظات في صندوقك. تُزال هذه المسودة وجسورها فقط."
+          }
+        }
+      }
+    },
+    "The notes stay; only this entry point goes. %lld notes may become unreachable from the index." : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "تبقى الملاحظات؛ يُزال مدخل الفهرس هذا فقط. قد يتعذّر الوصول إلى %lld ملاحظات من الفهرس."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "تبقى الملاحظات؛ يُزال مدخل الفهرس هذا فقط. قد يتعذّر الوصول إلى %lld ملاحظة من الفهرس."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "تبقى الملاحظات؛ يُزال مدخل الفهرس هذا فقط. قد يتعذّر الوصول إلى ملاحظة واحدة من الفهرس."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "تبقى الملاحظات؛ يُزال مدخل الفهرس هذا فقط. قد يتعذّر الوصول إلى %lld ملاحظة من الفهرس."
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "تبقى الملاحظات؛ يُزال مدخل الفهرس هذا فقط. قد يتعذّر الوصول إلى ملاحظتان من الفهرس."
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "تبقى الملاحظات؛ يُزال مدخل الفهرس هذا فقط. قد يتعذّر الوصول إلى %lld ملاحظة من الفهرس."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The notes stay; only this entry point goes. %lld note may become unreachable from the index."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The notes stay; only this entry point goes. %lld notes may become unreachable from the index."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Thesis chapter" : {
+      "comment" : "A source or project kind; stored in English, shown translated.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "فصل أطروحة"
+          }
+        }
+      }
+    },
+    "This clears notes, slips, sources, literature notes, index and projects. It can't be undone. Download a backup first." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يمسح هذا الملاحظات والبطاقات والمصادر وملاحظات القراءة والفهرس والمشاريع. لا يمكن التراجع عنه. نزّل نسخة احتياطية أولًا."
+          }
+        }
+      }
+    },
+    "This page shows" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعرض هذه الصفحة"
+          }
+        }
+      }
+    },
+    "This repeats the slip word for word. Say it differently; that's where the understanding happens." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا يكرر البطاقة حرفيًا. قلها بطريقة أخرى؛ فهنا يحدث الفهم."
+          }
+        }
+      }
+    },
+    "This replaces everything with %lld notes, %lld slips and %lld sources from %@. Download a backup first if you're unsure." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيستبدل هذا كل شيء بـ %1$lld ملاحظة و%2$lld بطاقة و%3$lld مصدر من %4$@. نزّل نسخة احتياطية أولًا إن لم تكن متأكدًا."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This replaces everything with %1$lld notes, %2$lld slips and %3$lld sources from %4$@. Download a backup first if you're unsure."
+          }
+        }
+      }
+    },
+    "This will be your first permanent note, so there's nothing to link to yet. That's fine." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستكون هذه أول ملاحظة دائمة لديك، فلا شيء تربطها به بعد. لا بأس."
+          }
+        }
+      }
+    },
+    "Tick when it isn't a paraphrase of the source" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضع علامة حين لا تكون إعادة صياغة للمصدر"
+          }
+        }
+      }
+    },
+    "Title" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العنوان"
+          }
+        }
+      }
+    },
+    "today" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم"
+          }
+        }
+      }
+    },
+    "Too long for a literature note. Keep only what you'll need, in your words." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "طويلة جدًا لملاحظة قراءة. احتفظ بما ستحتاجه فقط، بكلماتك."
+          }
+        }
+      }
+    },
+    "Two notes share the ID %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ملاحظتان تشتركان في الرقم %@."
+          }
+        }
+      }
+    },
+    "Type delete to confirm" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اكتب delete للتأكيد"
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تراجع"
+          }
+        }
+      }
+    },
+    "Untitled" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا عنوان"
+          }
+        }
+      }
+    },
+    "Untitled project" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشروع بلا عنوان"
+          }
+        }
+      }
+    },
+    "Used in" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مستخدمة في"
+          }
+        }
+      }
+    },
+    "What does the author say, in your words? Two or three sentences." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ماذا يقول المؤلف، بكلماتك؟ جملتان أو ثلاث."
+          }
+        }
+      }
+    },
+    "What does this explain that you couldn't explain before?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ماذا تفسّر هذه مما لم تكن تستطيع تفسيره من قبل؟"
+          }
+        }
+      }
+    },
+    "What else does it connect to, and why?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بماذا ترتبط أيضًا، ولماذا؟"
+          }
+        }
+      }
+    },
+    "What just occurred to you?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما الذي خطر لك للتو؟"
+          }
+        }
+      }
+    },
+    "What would someone who disagrees with this say?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ماذا سيقول من يخالف هذا الرأي؟"
+          }
+        }
+      }
+    },
+    "What you read, how you find it, and what you write from it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما تقرؤه، وكيف تجده، وما تكتبه منه."
+          }
+        }
+      }
+    },
+    "What's the idea, in your own words?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما الفكرة، بكلماتك أنت؟"
+          }
+        }
+      }
+    },
+    "Where else have you seen the same pattern?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أين رأيت النمط نفسه أيضًا؟"
+          }
+        }
+      }
+    },
+    "Which note does this follow?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أيّ ملاحظة تليها هذه؟"
+          }
+        }
+      }
+    },
+    "Which note you already have does this contradict?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أيّ ملاحظة لديك تناقضها هذه؟"
+          }
+        }
+      }
+    },
+    "While reading" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أثناء القراءة"
+          }
+        }
+      }
+    },
+    "Whole box" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصندوق كله"
+          }
+        }
+      }
+    },
+    "Why is this connection interesting?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لماذا هذه الصلة مثيرة للاهتمام؟"
+          }
+        }
+      }
+    },
+    "Why is this link interesting?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لماذا هذا الرابط مثير للاهتمام؟"
+          }
+        }
+      }
+    },
+    "Working title" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عنوان مبدئي"
+          }
+        }
+      }
+    },
+    "Workshop" : {
+      "comment" : "A source or project kind; stored in English, shown translated.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ورشة عمل"
+          }
+        }
+      }
+    },
+    "Write a bridge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتب جسرًا"
+          }
+        }
+      }
+    },
+    "Write it for someone who hasn't read the source. One idea per note." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتبها لمن لم يقرأ المصدر. فكرة واحدة لكل ملاحظة."
+          }
+        }
+      }
+    },
+    "Write permanent note 1" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتب الملاحظة الدائمة 1"
+          }
+        }
+      }
+    },
+    "Write the sentence that gets the reader from one note to the next." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتب الجملة التي تنقل القارئ من ملاحظة إلى التالية."
+          }
+        }
+      }
+    },
+    "Writing" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكتابة"
+          }
+        }
+      }
+    },
+    "Written in your own words" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مكتوبة بكلماتك"
+          }
+        }
+      }
+    },
+    "Year" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السنة"
+          }
+        }
+      }
+    },
+    "Year should be a number, like 2017." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يجب أن تكون السنة رقمًا، مثل 2017."
+          }
+        }
+      }
+    },
+    "yesterday" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أمس"
+          }
+        }
+      }
+    },
+    "You have no index entries yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا مداخل في فهرسك بعد."
+          }
+        }
+      }
+    },
+    "You need a few more notes for that." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحتاج إلى بضع ملاحظات أخرى لذلك."
+          }
+        }
+      }
+    },
+    "Your data" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بياناتك"
+          }
+        }
+      }
+    },
+    "Your first note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملاحظتك الأولى"
+          }
+        }
+      }
+    },
+    "Your first permanent note will appear here as %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ستظهر ملاحظتك الدائمة الأولى هنا برقم %@."
+          }
+        }
+      }
+    },
+    "Your reference manager. Every literature note and permanent note can point back here." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مدير مراجعك. كل ملاحظة قراءة وملاحظة دائمة يمكن أن تشير إلى هنا."
+          }
+        }
+      }
+    },
+    "Your slip-box is empty" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صندوقك فارغ"
+          }
+        }
+      }
+    },
+    "Your slip-box is empty." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صندوقك فارغ."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

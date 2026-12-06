@@ -27,7 +27,7 @@ User-facing messages come back as values (`ProcessStatus`, `LitWarning`, `Import
 cd ios/SlipboxCore && swift test        # on a Mac with Xcode, or any Swift 6 toolchain
 ```
 
-56 tests in 8 suites, all passing on Swift 6.4.3:
+66 tests in 10 suites, all passing on Swift 6.4.3 (56 for the rules below, 10 for sync):
 
 - **M2:** every row of the M2 table.
 - **M3, logic half:** a backup made by the web app imports as the same box; an export → import → export round trip is identical apart from `exportedAt`; deleted IDs stay reserved after reload.
@@ -35,6 +35,58 @@ cd ios/SlipboxCore && swift test        # on a Mac with Xcode, or any Swift 6 to
 
 `Tests/make-fixtures.cjs` rebuilds the fixtures (a web-app backup and the web app's Markdown) from `reference/logic/slipbox-core.js`, at the same fixed clock the tests use.
 
-## Not done yet: needs Xcode 27.1 and the Duo simulator
+## Sync (Firebase)
 
-M1 (the Xcode project, fonts, colour assets, String Catalog, the five tabs on the strip) and everything with a screen: M4 to M10 and the store half of M3 (force-quit survival). The handover asks for the iOS 27 APIs to be confirmed in the SDK first (section 12), which can only happen in Xcode.
+`Sync.swift` in SlipboxCore holds the sync rules, shared exactly with the desktop app: the Firestore layout, merging, and keeping both notes when two devices file the same ID. 10 tests cover them, including reading every document the desktop writes. Wiring Firebase into the app is next; the plan and the code are in [`SYNC.md`](SYNC.md).
+
+## The app: `Slipbox/`
+
+```bash
+cd ios/Slipbox && xcodegen        # generates Slipbox.xcodeproj from project.yml
+```
+
+`project.yml` is the source of truth for the project: iOS 27.1 (the first release with the fold APIs), iPhone only, `SlipboxCore` as a local package, and a test action that runs the app's tests and the core's.
+
+| Path | Holds |
+| --- | --- |
+| `App/` | `SlipboxApp`; `RootView` (the five tabs in a system `TabView` with the Inbox and Review badges, the search and settings sheets, the toast, saving on background, ⌘K and ⌘N); `AppState` (navigation and unsent drafts, restored per scene) |
+| `Store/` | `BoxStore`: the box in memory, `update(_:)` behind every named mutation, saving debounced by 300 ms and flushed on background, and toasts. `BoxPersistence`: one JSON file in Application Support, in the backup envelope's format, written atomically |
+| `Shared/` | `Posture` (compact, open, portrait, book or tabletop, from the size class and the fold's reserved region), `TwoPage` (pages A and B in a split `ArrangementView`), components, the localized wording of core messages, the toast, and the export documents |
+| `Features/` | One folder per tab (Capture, Inbox, Box, Review, Library, Projects), plus Graph, Search, Settings and the debug-only Specimen. Each folder adds its own store mutations in a `BoxStore` extension |
+| `Theme/` | Colour tokens (`.token(.ink)`), the type scale (`.typeStyle(.noteTitle)`), and the backdrop |
+| `Resources/` | Colours generated from `tokens.json` by `Tools/make-colors.swift`, the five OFL font families with their licences, `Localizable.xcstrings` and `InfoPlist.xcstrings` (en, ar) |
+| `SlipboxTests/` | M3, store half: changes survive a reload (a force quit), a deleted ID stays reserved after a reload, and first launch is empty |
+
+Debug launch arguments for checking screens: `-SlipboxSample`, `-SlipboxTab inbox`, `-SlipboxNote 2a1`, `-SlipboxLibrary lit|sources|index|graph|projects`.
+
+### What was checked
+
+Builds clean. All 60 tests pass: 56 core and 4 store. Every screen was checked in light, dark and Arabic on the iPhone 18 Pro simulator (compact width) with the sample box.
+
+| Milestone | Checked on the simulator |
+| --- | --- |
+| M1 | Five tabs on `bg` with the blobs; the specimen; all eight fonts load |
+| M3 | A reload keeps changes; deleted IDs stay reserved (unit tests) |
+| M5 | 2a1 shows the breadcrumb, the source line, 4/5 and "1 link without a reason"; `[[3c]]` + Done adds the link once; split gives 2a1a with "Split from 2a1."; deleting 2a states its counts and opens 2; an empty new note disappears. Undo is checked from the code only (the toast closed first) |
+| M6 | Saving updates the badge; the status line steps through its messages; pasting the slip text shows "Rephrase before filing."; "after 2a · becomes 2a3"; "Filed as 2a3." with "Next slip (6)"; Discard and Undo restore the slip's position |
+| M7 | "6 things to tend to" and badge 6; a reason row stays until leaving Review; linking island 4 clears Islands; the graph draws the core's nodes and edges in three styles; selecting fills the card; Back from a note returns to it |
+| M8 | Rule results (281 and 601 characters, L-51, Develop on L-21, source errors, removal counts, the gap and bridge) run against the core; lists, the index error and the bridge replacing the gap checked on screen |
+| M9 | Search for "2a" and "divers" matches M2, and the results open the right places; coaching writes the preference; Settings in three appearances |
+
+The Arabic in the catalog comes from `reference/logic/slipbox-i18n.js`. It was generated by running the prototype's own translation function on every key, so its dictionary, sentence patterns and four plural forms carry over. The 60 strings that are new in this app, plus the source and project kinds and the permission texts, are hand-translated and marked "needs review" (section 12).
+
+### Decisions and differences
+
+- **Search is a toolbar button, not a tab.** On iPhone the tab bar holds five items. A sixth search tab pushes Review and Library behind "More", and the system then attaches search to every tab. A toolbar button matches section 3.
+- **The two pages are an `ArrangementView`, not a `NavigationSplitView`.** Its split style puts the pages side by side when the space is wider than tall and stacks them when taller, and it adapts to the fold. That answers section 12's question about inner portrait and tabletop. Navigation stays outside it, as Apple's guidance asks.
+- **Language uses the system's per-app setting.** The Language row in Settings opens it. Section 9 allows this. The switch takes effect when the app next opens; state restoration brings back the screen.
+- **Icons follow the design's glyphs, not section 8's table.** Each SF Symbol is the closest match to the prototype's glyph, drawn as an outline: `pencil` ✎, `rectangle` ▱, `rectangle.grid.1x3` ▤, `checkmark` ✓, `line.3.horizontal` ≡, `chevron.backward` ‹, `arrow.forward` →, `circle.circle` ◎, `arrow.clockwise` ↻, `arrow.up`/`arrow.down` ↑↓. Edit, Focus and Export are words, as in the design. SF Symbols has no parallelogram, so Inbox is a plain rectangle.
+- **The tab badges use the system colour.** SwiftUI's tab badge has no colour option, so Inbox is not yellow and Review is not rust.
+- **Some text follows the prototype over the handover,** as section 2 asks: "Haven't seen these in a while" for the resurface queue, "Write a bridge" on gap rows, and "Settings & data".
+
+## Not done yet
+
+- **The Duo postures are not checked.** Xcode 27.2 has the iPhone Duo device type, but the installed iOS 27.2 runtime (24B8117) does not support it: `simctl create` fails with "Incompatible device". Everything specific to regular width was checked only by reading the code: the right-edge strip, the two pages, book and tabletop, focus mode, the fold-aware toast and graph card, and the toolbar overflow. Those checks wait for a runtime that supports the Duo.
+- **Dictation** builds on `SpeechAnalyzer`, but granting or denying permission and live speech were not tested on the simulator. Whether on-device Arabic recognition exists on the Duo is still open (section 12).
+- **M10, the quality pass, has not been done as a separate pass.** That covers the full VoiceOver loop, the largest Dynamic Type size, Reduce Motion, Reduce Transparency and Increase Contrast, plural forms for 1, 2, 5 and 11 on every screen, and side-by-side comparison with the ten designed screens. The support is in the code: accessibility labels, the "Step 1 of 3" announcements, graph nodes as accessibility elements, opaque pages under Reduce Transparency and Increase Contrast, the one-page fallback at accessibility sizes, and fades under Reduce Motion.
+- **English singulars in strings with two or more counts** still read in the plural, for example "1 links out · 0 in" in the graph card. Strings with one count, the delete message and the project meta line have proper plural forms.

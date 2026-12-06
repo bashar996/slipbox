@@ -1,21 +1,22 @@
-// Your Firebase project's settings. Fill these in from the Firebase console (see FIREBASE.md), then rebuild.
-// They identify the project; they are not secrets (Firestore security rules protect the data).
-// While apiKey is empty, sync is switched off and the app works on this computer only.
-const firebaseConfig = {
-  apiKey: "AIzaSyB7yWjAalcGUQB7VBfcXzwopvIifk4QsCA",
-  authDomain: "slipbox-31294.firebaseapp.com",
-  projectId: "slipbox-31294",
-  storageBucket: "slipbox-31294.firebasestorage.app",
-  messagingSenderId: "811423350813",
-  appId: "1:811423350813:web:2bfa56dc24170fde1986f4",
-  measurementId: "G-9LBVQCPVY6"
+// Your Firebase project's settings come from desktop/.env.local, a file on your computer that Git ignores,
+// so they never reach GitHub. Copy .env.example to .env.local, fill it in (FIREBASE.md), then rebuild.
+// While the API key is empty, sync is switched off and the app works on this computer only.
+const env = import.meta.env || {};
+
+export const firebaseConfig = {
+  apiKey: env.VITE_FIREBASE_API_KEY || '',
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || '',
+  projectId: env.VITE_FIREBASE_PROJECT_ID || '',
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || '',
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+  appId: env.VITE_FIREBASE_APP_ID || ''
 };
 
 // "Continue with Google" on desktop: a Google OAuth client of type "Desktop app", in the same Google Cloud
-// project as Firebase (FIREBASE.md, step 5). Google treats a desktop client's secret as public.
+// project as Firebase (FIREBASE.md, step 5).
 export const googleDesktopClient = {
-  clientId: '',
-  clientSecret: ''
+  clientId: env.VITE_GOOGLE_DESKTOP_CLIENT_ID || '',
+  clientSecret: env.VITE_GOOGLE_DESKTOP_CLIENT_SECRET || ''
 };
 
 // The port Slipbox listens on, on this computer only, for the link in a sign-in email.

@@ -2,7 +2,9 @@
 
 Sync keeps your slip-box the same on every computer you sign in on. It needs a Firebase project of your own; the free plan is plenty. Until it's set up, Slipbox works as before, on one computer.
 
-It takes about 15 minutes. You'll end up with a few values to paste into `src/sync/config.js`. They identify your project; they aren't passwords, and the security rules below are what keep the notes private.
+It takes about 15 minutes. You'll end up with a few values to paste into a file called **`desktop/.env.local`**, which stays on your computer: Git ignores it, so it never reaches GitHub, even though the repository is public.
+
+**First:** in the `desktop` folder, make a copy of `.env.example` and name it `.env.local`. In Terminal: `cd desktop && cp .env.example .env.local`, then open `.env.local` in any text editor.
 
 ## 1. Create the project
 
@@ -13,7 +15,7 @@ It takes about 15 minutes. You'll end up with a few values to paste into `src/sy
 
 1. In the project, click the gear icon → **Project settings** → **General**.
 2. Under **Your apps**, click the **`</>`** (Web) icon. Name it `Slipbox desktop`. Leave Hosting unticked. Click **Register app**.
-3. You'll see a block like `const firebaseConfig = { apiKey: "…", authDomain: "…", … }`. Copy those values into `firebaseConfig` in `src/sync/config.js`.
+3. You'll see a block like `const firebaseConfig = { apiKey: "…", authDomain: "…", … }`. Copy each value into the matching line of `.env.local`, without quotes: `apiKey` → `VITE_FIREBASE_API_KEY=`, `authDomain` → `VITE_FIREBASE_AUTH_DOMAIN=`, and so on.
 
 ## 3. Switch on the three ways to sign in
 
@@ -36,7 +38,7 @@ Google doesn't allow its sign-in page inside apps, so Slipbox opens your normal 
 1. Go to <https://console.cloud.google.com/apis/credentials> and pick the **same project** at the top. Firebase created it.
 2. If asked to configure the **OAuth consent screen** first: choose **External**, app name `Slipbox`, your email for both email fields, and save. Under **Audience** (or **Test users**), add your own Google address. While the app is in "Testing", only the accounts you list can use Google sign-in.
 3. Back on **Credentials**: **Create credentials → OAuth client ID → Application type: Desktop app**, name it `Slipbox desktop`, **Create**.
-4. Copy the **Client ID** and **Client secret** into `googleDesktopClient` in `src/sync/config.js`. For desktop apps, Google treats this secret as public.
+4. Copy the **Client ID** and **Client secret** into `VITE_GOOGLE_DESKTOP_CLIENT_ID=` and `VITE_GOOGLE_DESKTOP_CLIENT_SECRET=` in `.env.local`.
 
 Skip this step if you only want email sign-in: the Google button stays hidden until the Client ID is filled in.
 
@@ -49,6 +51,12 @@ npm run dist      # then install from release/
 ```
 
 Open **Settings → Account & sync** and sign in. Do the same on each computer, with the same account.
+
+## About these values and a public repository
+
+- **`.env.local` is never committed.** `.gitignore` lists it, so `git add` skips it. To check, run `git status`: it should not show `.env.local`.
+- **The built app does contain them.** Every app that talks to Firebase does, and anyone with the app could read them. That's expected: the Firebase values only identify your project, and Google treats a desktop app's "client secret" as not truly secret. What protects your notes is the security rules in step 4: each account can read only its own data.
+- **If a value was ever pushed to GitHub by mistake,** create a new one: delete the OAuth client and make another (step 5), or restrict the API key in Google Cloud → Credentials.
 
 ## How it behaves
 
