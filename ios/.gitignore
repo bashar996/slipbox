@@ -2,3 +2,6 @@
 .swiftpm/
 xcuserdata/
 DerivedData/
+
+# Firebase settings for the iPhone app: on your computer only, never on GitHub
+GoogleService-Info.plist

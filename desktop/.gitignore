@@ -3,3 +3,7 @@ dist/
 release/
 firebase-debug.log
 firestore-debug.log
+
+# Your Firebase settings: on your computer only, never on GitHub
+.env.local
+.env.*.local
