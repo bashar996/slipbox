@@ -27,13 +27,17 @@ User-facing messages come back as values (`ProcessStatus`, `LitWarning`, `Import
 cd ios/SlipboxCore && swift test        # on a Mac with Xcode, or any Swift 6 toolchain
 ```
 
-56 tests in 8 suites, all passing on Swift 6.4.3:
+66 tests in 10 suites, all passing on Swift 6.4.3 (56 for the rules below, 10 for sync):
 
 - **M2:** every row of the M2 table.
 - **M3, logic half:** a backup made by the web app imports as the same box; an export → import → export round trip is identical apart from `exportedAt`; deleted IDs stay reserved after reload.
 - **Rule halves of M5, M6, M8:** checks on 2a1; `[[3c]]` added once; split to 2a1a; deleting 2a and undoing; the status line in order; filing as 2a3; discard and undo; 281/601 characters; L-51; Develop; source and index errors; the gap and bridge; Markdown identical to the web app.
 
 `Tests/make-fixtures.cjs` rebuilds the fixtures (a web-app backup and the web app's Markdown) from `reference/logic/slipbox-core.js`, at the same fixed clock the tests use.
+
+## Sync (Firebase)
+
+`Sync.swift` in SlipboxCore holds the sync rules, shared exactly with the desktop app: the Firestore layout, merging, and keeping both notes when two devices file the same ID. 10 tests cover them, including reading every document the desktop writes. Wiring Firebase into the app is next; the plan and the code are in [`SYNC.md`](SYNC.md).
 
 ## The app: `Slipbox/`
 
