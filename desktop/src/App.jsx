@@ -4,6 +4,7 @@ import React from 'react';
 import { SB } from './core.js';
 import { Shell } from './ui/Shell.jsx';
 import { getThemeSetting, setThemeSetting, watchSystemTheme, resolveTheme } from './theme.js';
+import { Sync, syncConfigured, googleConfigured, friendly } from './sync/engine.js';
 
 const LOCAL_KEY = 'slipbox.desktop.v1'; // fallback storage when running outside Electron (plain browser)
 const blankProc = (fid, source) => ({ fid, title: '', body: '', parent: null, links: [], q: '', source: source || '' });
@@ -15,7 +16,7 @@ const MOD = IS_MAC ? '⌘' : 'Ctrl ';
 const TITLE_BAR = !!(bridge() && bridge().platform === 'darwin');
 
 export default class App extends React.Component {
-  state = { theme: getThemeSetting(), dark: false, ready: false, profile: { name: '' }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', proc: null, w: typeof window !== 'undefined' ? window.innerWidth : 1400, navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', err: '' }, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, split: null, acct: false, settings: false, confirm: null, toast: null, sync: 'synced', importErr: '', revTouched: {}, dataPath: '' };
+  state = { cloud: { checked: false, user: null, status: 'off', error: '', at: 0 }, acctForm: { mode: 'link', email: '', password: '', busy: '', sent: false, paste: '', info: '' }, theme: getThemeSetting(), dark: false, ready: false, profile: { name: '' }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', proc: null, w: typeof window !== 'undefined' ? window.innerWidth : 1400, navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', err: '' }, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, split: null, acct: false, settings: false, confirm: null, toast: null, sync: 'synced', importErr: '', revTouched: {}, dataPath: '' };
   palRef = el => { if (el) setTimeout(() => el.focus(), 0); };
   capRef = el => { if (el) setTimeout(() => el.focus(), 0); };
   titleRef = el => { if (el && !el.value) setTimeout(() => el.focus(), 0); };
@@ -42,6 +43,7 @@ export default class App extends React.Component {
     if (!res.ok) { this._readOnly = true; this.setState({ ready: true, d: SB.EMPTY(), sync: 'error' }); this.toast(res.error || 'Couldn\'t open your slip-box.'); return; }
     this.loadBox(res.data, res.userName || 'there', res.dataPath || '');
     if (res.recovered) this.toast(res.recovered);
+    this.startSync();
   }
   loadBox(v, fallbackName, dataPath) {
     let d, cur = null, view = 'note', prefs = { coach: 'strong' }, profile = { name: fallbackName };
@@ -58,6 +60,34 @@ export default class App extends React.Component {
     this.setState({ d, cur: '2a1', view: 'note', proc: null, proj: d.projects[0].id, editing: false, focus: false, confirm: null, settings: false });
     this.toast('Loaded the sample slip-box: notes on cognitive diversity and design process.');
   }
+  // --- sync (Firebase) --------------------------------------------------------
+  startSync() {
+    if (!syncConfigured || this.sync || this._readOnly) return;
+    this.sync = new Sync({
+      getBox: () => this.state.d,
+      // A box changed elsewhere: take it, keeping the open note if it still exists.
+      setBox: (d, renamed) => {
+        this.setState(st => { const live = d.notes.filter(n => !n.deleted).sort((a, b) => SB.cmpId(a.id, b.id)); const moved = renamed.find(([from]) => from === st.cur); const cur = moved ? moved[1] : live.some(n => n.id === st.cur) ? st.cur : (live[0] ? live[0].id : null); return { d, cur }; });
+        renamed.forEach(([from, to]) => this.toast(`Two computers filed ${from} at once. This one's note is now ${to}.`));
+      },
+      onState: patch => this.setState(st => ({ cloud: Object.assign({}, st.cloud, patch) }))
+    });
+    this.sync.start();
+    const pending = this.sync.pendingEmail();
+    if (pending) this.setState(st => ({ acctForm: Object.assign({}, st.acctForm, { email: pending, sent: true }) }));
+  }
+  setAcct(patch) { this.setState(st => ({ acctForm: Object.assign({}, st.acctForm, patch) })); }
+  // Runs a sign-in step with a busy flag and the error shown in the form.
+  async acctRun(busy, fn, ok) {
+    this.setAcct({ busy, info: '' }); this.setState(st => ({ cloud: Object.assign({}, st.cloud, { error: '' }) }));
+    try { await fn(); this.setAcct(Object.assign({ busy: '' }, ok || {})); }
+    catch (e) { this.setAcct({ busy: '' }); this.setState(st => ({ cloud: Object.assign({}, st.cloud, { error: friendly(e) }) })); }
+  }
+  async signOutSync() {
+    await this.sync.signOut();
+    this.setAcct({ password: '', sent: false, paste: '', info: '' });
+    this.toast('Signed out. Your notes stay on this computer.');
+  }
   snapshot() { const s = this.state; return JSON.stringify({ app: 'slipbox', version: 2, d: s.d, cur: s.cur, view: s.view, prefs: s.prefs, profile: s.profile }); }
   componentDidUpdate() {
     const s = this.state; if (!s.ready || !s.d || this._readOnly) return;
@@ -65,6 +95,7 @@ export default class App extends React.Component {
     if (l && l.d === s.d && l.cur === s.cur && l.view === s.view && l.prefs === s.prefs && l.profile === s.profile) return;
     this._last = { d: s.d, cur: s.cur, view: s.view, prefs: s.prefs, profile: s.profile };
     if (!l) return;
+    if (l.d !== s.d && this.sync) this.sync.schedule(s.d);
     this._dirty = true;
     if (s.sync !== 'saving') this.setState({ sync: 'saving' });
     clearTimeout(this._sv); this._sv = setTimeout(() => this.flush(false), 350);
@@ -419,6 +450,32 @@ export default class App extends React.Component {
       hasLast: !!lastN, lastId: lastN ? lastN.id : '', lastTitle: lastN ? T(lastN.title, 60) : '', openLast: () => lastN && this.go(lastN.id) };
     return { srcRows, srcDraft, srcEmpty: !d.sources.length, idxRows, idxEmpty: !d.index.length, termDraft, termErr, hasTermErr: !!termErr, onTerm: e => this.setState({ termDraft: e.target.value, termErr: '' }), onTermKey: e => { if (e.key === 'Enter') addTerm(); }, addTerm, projList, PR, projDraft: s.projDraft, onProjDraft: e => this.setState({ projDraft: e.target.value }), onProjKey: e => { if (e.key === 'Enter') addProject(); }, addProject, projEmpty: !d.projects.length, C };
   }
+  vAccount(s) {
+    const c = s.cloud, f = s.acctForm, EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const needEmail = () => { if (!EMAIL_RE.test(f.email.trim())) throw new Error(f.email.trim() ? 'That doesn\'t look like an email address.' : 'Enter your email first.'); };
+    const statusText = { syncing: 'Syncing…', synced: 'Synced', offline: 'Offline · changes will sync when you\'re back', error: 'Couldn\'t sync', off: 'Connecting…' }[c.status] || '';
+    return {
+      configured: syncConfigured, checked: c.checked, signedIn: !!c.user, signedOut: syncConfigured && c.checked && !c.user,
+      email: c.user ? c.user.email : '', via: c.user ? (c.user.provider === 'google' ? 'Signed in with Google' : 'Signed in with email') : '',
+      initials: c.user ? (c.user.name || c.user.email || '?').split(/[\s@.]+/).filter(Boolean).map(x => x[0]).join('').slice(0, 2).toUpperCase() : '',
+      statusText, statusColor: c.status === 'error' ? 'var(--accent)' : c.status === 'offline' ? 'var(--gold)' : c.status === 'synced' ? 'var(--green)' : 'var(--faint)',
+      error: c.error, hasError: !!c.error, info: f.info, hasInfo: !!f.info, busy: f.busy,
+      google: googleConfigured, passwordMode: f.mode === 'password', linkMode: f.mode === 'link', sent: f.sent,
+      formEmail: f.email, password: f.password, paste: f.paste,
+      onEmail: e => this.setAcct({ email: e.target.value }), onPassword: e => this.setAcct({ password: e.target.value }), onPaste: e => this.setAcct({ paste: e.target.value }),
+      usePassword: () => this.setAcct({ mode: 'password', info: '' }), useLink: () => this.setAcct({ mode: 'link', info: '' }),
+      doGoogle: () => this.acctRun('google', () => this.sync.google()),
+      doLink: () => this.acctRun('link', async () => { needEmail(); await this.sync.sendEmailLink(f.email); }, { sent: true }),
+      doPaste: () => this.acctRun('paste', () => this.sync.completeEmailLink(f.paste.trim(), f.email), { sent: false, paste: '' }),
+      differentEmail: () => { this.sync.cancelEmailLink(); this.setAcct({ sent: false, paste: '', info: '' }); },
+      doSignIn: () => this.acctRun('signin', async () => { needEmail(); await this.sync.signIn(f.email, f.password); }, { password: '' }),
+      doSignUp: () => this.acctRun('signup', async () => { needEmail(); await this.sync.signUp(f.email, f.password); }, { password: '' }),
+      doReset: () => this.acctRun('reset', async () => { needEmail(); await this.sync.resetPassword(f.email); }, { info: 'We sent a link to reset your password. Check your inbox.' }),
+      onKey: e => { if (e.key === 'Enter') { if (f.mode === 'password') this.vAccount(this.state).doSignIn(); else this.vAccount(this.state).doLink(); } },
+      signOut: () => this.signOutSync(),
+      openSettings: () => this.setState({ settings: true, acct: false, navOpen: false, importErr: '' })
+    };
+  }
   vOverlays(s, d, notes, byId, curId, mobile, rv) {
     const T = SB.trunc;
     const cap = { open: s.cap, text: s.capText, ref: this.capRef, close: () => this.setState({ cap: false }), stop: e => e.stopPropagation(), onText: e => this.setState({ capText: e.target.value }), save: () => this.saveCap(), onKey: e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); this.saveCap(); } }, hint: `${IS_MAC ? '⌘' : 'Ctrl+'}↵ save · esc close` };
@@ -459,14 +516,15 @@ export default class App extends React.Component {
     const b = bridge();
     const themeDefs = [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']];
     const ST = s.settings ? {
+      acc: this.vAccount(s),
       appearance: themeDefs.map(([v, l]) => ({ key: v, label: l, on: s.theme === v, bg: s.theme === v ? 'var(--ink)' : 'transparent', color: s.theme === v ? 'var(--paper)' : 'var(--ink-3)', pick: () => this.setTheme(v) })), open: true, close: () => this.setState({ settings: false, importErr: '' }), stop: e => e.stopPropagation(), name: s.profile.name,
-      where: s.dataPath ? 'Your notes are saved on this computer, in one file.' : 'Your notes are saved in this browser.', dataPath: s.dataPath, canReveal: !!(b && b.reveal), reveal: () => b && b.reveal(),
+      where: (s.dataPath ? 'Your notes are saved on this computer, in one file.' : 'Your notes are saved in this browser.') + (s.cloud.user ? ' They also sync to your account.' : ' Nothing leaves this computer.'), dataPath: s.dataPath, canReveal: !!(b && b.reveal), reveal: () => b && b.reveal(),
       onName: e => { const v = e.target.value; this.setState(st => ({ profile: Object.assign({}, st.profile, { name: v }) })); },
       coach: coachDefs.map(([v, l, sub]) => ({ key: v, label: l, sub, bg: s.prefs.coach === v ? 'var(--ink)' : 'rgba(var(--glass),.6)', color: s.prefs.coach === v ? 'var(--paper)' : 'var(--ink)', subColor: s.prefs.coach === v ? 'rgba(var(--paper-rgb-3),.75)' : 'var(--muted)', pick: () => this.setState({ prefs: Object.assign({}, s.prefs, { coach: v }) }) })),
       stats: `${notes.length} note${notes.length === 1 ? '' : 's'} · ${d.fleeting.length} in inbox · ${d.sources.length} source${d.sources.length === 1 ? '' : 's'} · ${d.lit.length} literature note${d.lit.length === 1 ? '' : 's'}`,
       exportJson: () => this.exportJson(), exportMd: () => this.exportMd(), onImport: e => this.importFile(e), importErr: s.importErr, hasImportErr: !!s.importErr,
       sample: () => { if (!d.notes.length && !d.fleeting.length && !d.sources.length) { this.loadSample(); return; } this.setState({ confirm: { title: 'Replace with the sample slip-box?', body: 'This replaces your notes, slips, sources, index and projects with the sample about cognitive diversity and design process. Download a backup first if you want to keep them.', ok: 'Load sample', danger: true, requireText: 'replace', run: () => this.loadSample() } }); },
-      wipe: () => this.setState({ confirm: { title: 'Delete every note?', body: 'This clears notes, slips, sources, literature notes, index and projects. It can\'t be undone. Download a backup first.', ok: 'Delete everything', danger: true, requireText: 'delete', run: () => { this.setState({ d: SB.EMPTY(), cur: null, proc: null, proj: null, confirm: null, settings: false, view: 'note' }); this.toast('Your slip-box is empty.'); } } })
+      wipe: () => this.setState({ confirm: { title: 'Delete every note?', body: (s.cloud.user ? 'This clears notes, slips, sources, literature notes, index and projects on every computer signed in to your account.' : 'This clears notes, slips, sources, literature notes, index and projects.') + ' It can\'t be undone. Download a backup first.', ok: 'Delete everything', danger: true, requireText: 'delete', run: () => { this.setState({ d: SB.EMPTY(), cur: null, proc: null, proj: null, confirm: null, settings: false, view: 'note' }); this.toast('Your slip-box is empty.'); } } })
     } : { open: false };
     const TO = s.toast ? { open: true, msg: s.toast.msg, hasAction: !!s.toast.fn && !!s.toast.label, label: s.toast.label, run: () => { const f = s.toast.fn; this.setState({ toast: null }); if (f) f(); }, close: () => this.setState({ toast: null }), bottom: mobile && !s.focus ? '86px' : '22px' } : { open: false };
     const tabDefs = [['capture', 'Capture', () => this.nav({ view: 'capture' })], ['inbox', 'Inbox', () => this.nav({ view: 'inbox' })], ['note', 'Box', () => this.nav({ view: 'note', cur: curId })], ['search', 'Search', () => this.setState({ pal: { open: true, q: '', sel: 0 } })], ['more', 'More', () => this.setState({ navOpen: true })]];
@@ -511,9 +569,10 @@ export default class App extends React.Component {
     const sourceOpts = d.sources.map(x => ({ id: x.id, label: `${x.author} — ${T(x.title, 38)}` }));
     const name = (s.profile.name || '').trim() || 'You';
     const initials = name.split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
-    const syncText = s.sync === 'error' ? 'Couldn\'t save' : s.sync === 'saving' ? 'Saving…' : 'Saved on this computer';
+    const acc = this.vAccount(s), signedIn = acc.signedIn;
+    const syncText = s.sync === 'error' ? 'Couldn\'t save' : signedIn ? acc.statusText : s.sync === 'saving' ? 'Saving…' : 'Saved on this computer';
     const b = bridge();
-    const me = { name, initials, syncText, syncColor: s.sync === 'error' ? 'var(--accent)' : s.sync === 'saving' ? 'var(--faint)' : 'var(--green)', menu: s.acct, toggle: () => this.setState({ acct: !s.acct }), settings: () => this.setState({ settings: true, acct: false, navOpen: false, importErr: '' }), exportJson: () => this.exportJson(), canReveal: !!(b && b.reveal), reveal: () => { this.setState({ acct: false }); if (b) b.reveal(); }, themeLabel: s.dark ? 'Light mode' : 'Dark mode', toggleTheme: () => this.toggleDark() };
+    const me = { name, initials, syncText, syncColor: s.sync === 'error' ? 'var(--accent)' : signedIn ? acc.statusColor : s.sync === 'saving' ? 'var(--faint)' : 'var(--green)', syncOn: acc.configured, signedIn, email: acc.email, syncLabel: signedIn ? 'Sign out' : 'Sign in to sync…', syncAction: () => { this.setState({ acct: false }); if (signedIn) this.signOutSync(); else acc.openSettings(); }, menu: s.acct, toggle: () => this.setState({ acct: !s.acct }), settings: () => this.setState({ settings: true, acct: false, navOpen: false, importErr: '' }), exportJson: () => this.exportJson(), canReveal: !!(b && b.reveal), reveal: () => { this.setState({ acct: false }); if (b) b.reveal(); }, themeLabel: s.dark ? 'Light mode' : 'Dark mode', toggleTheme: () => this.toggleDark() };
     const banner = s.sync === 'error' ? { show: true, text: this._readOnly ? 'Couldn\'t open your slip-box file, so changes won\'t be saved. Check the file and restart Slipbox.' : 'Couldn\'t save your last change to disk. Download a backup so nothing is lost.', bg: 'rgba(var(--accent-rgb),.08)', border: 'rgba(var(--accent-rgb),.25)', color: 'var(--accent-ink)', hasAction: true, label: 'Download a backup', run: () => this.exportJson() } : { show: false };
 
     return Object.assign({ booting: false, L, nav, tree, treeEmpty: !notes.length, sourceOpts, me, banner, viewTitle: views[s.view] || 'Slipbox',

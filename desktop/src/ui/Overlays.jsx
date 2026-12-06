@@ -57,12 +57,75 @@ function Split({ v }) {
   );
 }
 
+const FIELD = 'background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:11px 12px;font-size:14.5px;outline:0;min-width:0';
+const PRIMARY = "min-height:42px;background:var(--ink);color:var(--paper);border:0;border-radius:10px;padding:0 16px;font:600 13.5px 'Hanken Grotesk';cursor:pointer";
+const SECONDARY = "min-height:42px;background:rgba(var(--glass),.7);border:1px solid var(--rule);border-radius:10px;padding:0 16px;font:600 13.5px 'Hanken Grotesk';cursor:pointer;color:var(--ink)";
+const busyLabel = (a, key, idle, busy) => a.busy === key ? busy : idle;
+
+// Settings → Account & sync: sign in (Google, an email link, or a password) to keep the box in step across computers.
+function Account({ a }) {
+  if (!a.configured) return (
+    <section style={sx('display:flex;flex-direction:column;gap:8px')}>
+      <span style={sx(LABEL)}>Account &amp; sync</span>
+      <span style={sx('font-size:13px;line-height:1.5;color:var(--ink-4)')}>Sync isn't set up in this build. Add your Firebase project's settings (see FIREBASE.md) and rebuild to sync across computers.</span>
+    </section>
+  );
+  const msg = a.hasError ? <span role="alert" style={sx('font-size:12.5px;color:var(--accent)')}>{a.error}</span> : a.hasInfo ? <span role="status" style={sx('font-size:12.5px;color:var(--ink-3)')}>{a.info}</span> : null;
+  if (a.signedIn) return (
+    <section style={sx('display:flex;flex-direction:column;gap:10px')}>
+      <span style={sx(LABEL)}>Account &amp; sync</span>
+      <div style={sx('display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(var(--glass),.55);border:1px solid rgba(var(--glass),.8)')}>
+        <span style={sx("flex:none;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:600 13px 'Hanken Grotesk'")}>{a.initials}</span>
+        <span style={sx('flex:1;min-width:0;display:flex;flex-direction:column;gap:2px')}>
+          <span style={sx('font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis')}>{a.email}</span>
+          <span style={sx('display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-4)')}><span style={sx(`width:7px;height:7px;border-radius:50%;background:${a.statusColor}`)} />{a.statusText} · {a.via}</span>
+        </span>
+        <button onClick={a.signOut} style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.16);border-radius:8px;padding:8px 12px;font:500 12.5px 'Hanken Grotesk';color:var(--ink-3);cursor:pointer")}>Sign out</button>
+      </div>
+      <span style={sx('font-size:12.5px;color:var(--ink-4)')}>Every computer signed in to this account shares the same slip-box. Signing out keeps the notes on this computer.</span>
+      {msg}
+    </section>
+  );
+  if (!a.checked) return null;
+  return (
+    <section style={sx('display:flex;flex-direction:column;gap:10px')}>
+      <span style={sx(LABEL)}>Account &amp; sync</span>
+      <span style={sx('font-size:13px;line-height:1.5;color:var(--ink-3)')}>Sign in to keep your slip-box in sync across your computers. Your notes stay on this computer too.</span>
+      {a.google && <button onClick={a.doGoogle} disabled={!!a.busy} style={sx(SECONDARY)}>{busyLabel(a, 'google', 'Continue with Google', 'Finish in your browser…')}</button>}
+      {a.google && <div style={sx('display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)')}><div style={sx('flex:1;height:1px;background:rgba(var(--ink-rgb),.1)')} />or<div style={sx('flex:1;height:1px;background:rgba(var(--ink-rgb),.1)')} /></div>}
+      {a.sent && a.linkMode ? <>
+        <div style={sx("font:500 19px/1.3 'Newsreader'")}>Check your inbox</div>
+        <span style={sx('font-size:13px;line-height:1.5;color:var(--ink-3)')}>We sent a sign-in link to <b>{a.formEmail}</b>. Open it on this computer while Slipbox is open, and you'll be signed in here. Or paste the link:</span>
+        <div style={sx('display:flex;gap:8px;flex-wrap:wrap')}>
+          <input aria-label="Sign-in link" value={a.paste} onChange={a.onPaste} placeholder="Paste the link from the email" style={sx(`${FIELD};flex:1;min-width:200px`)} />
+          <button onClick={a.doPaste} disabled={!!a.busy || !a.paste.trim()} style={sx(`${PRIMARY};opacity:${a.paste.trim() ? 1 : .35}`)}>{busyLabel(a, 'paste', 'Sign in', 'Signing in…')}</button>
+        </div>
+        <div style={sx('display:flex;justify-content:space-between;font-size:13px')}><a onClick={a.differentEmail} style={sx('color:var(--ink-4)')}>Use a different email</a><a onClick={a.doLink}>{busyLabel(a, 'link', 'Send again', 'Sending…')}</a></div>
+      </> : <>
+        <input aria-label="Email" type="email" autoComplete="email" value={a.formEmail} onChange={a.onEmail} onKeyDown={a.onKey} placeholder="you@example.com" style={sx(FIELD)} />
+        {a.passwordMode && <input aria-label="Password" type="password" autoComplete="current-password" value={a.password} onChange={a.onPassword} onKeyDown={a.onKey} placeholder="Password" style={sx(FIELD)} />}
+        {a.linkMode && <button onClick={a.doLink} disabled={!!a.busy} style={sx(PRIMARY)}>{busyLabel(a, 'link', 'Email me a sign-in link', 'Sending…')}</button>}
+        {a.passwordMode && <div style={sx('display:flex;gap:8px;flex-wrap:wrap')}>
+          <button onClick={a.doSignIn} disabled={!!a.busy} style={sx(`${PRIMARY};flex:1`)}>{busyLabel(a, 'signin', 'Sign in', 'Signing in…')}</button>
+          <button onClick={a.doSignUp} disabled={!!a.busy} style={sx(`${SECONDARY};flex:1`)}>{busyLabel(a, 'signup', 'Create account', 'Creating…')}</button>
+        </div>}
+        <div style={sx('display:flex;justify-content:space-between;gap:10px;font-size:13px')}>
+          {a.linkMode ? <a onClick={a.usePassword} style={sx('color:var(--ink-4)')}>Use a password instead</a> : <a onClick={a.useLink} style={sx('color:var(--ink-4)')}>Email me a link instead</a>}
+          {a.passwordMode && <a onClick={a.doReset}>{busyLabel(a, 'reset', 'Forgot password?', 'Sending…')}</a>}
+        </div>
+      </>}
+      {msg}
+    </section>
+  );
+}
+
 function Settings({ v }) {
   const { ST, L } = v;
   return (
     <div onClick={ST.close} style={sx(`position:fixed;inset:0;z-index:52;background:rgba(var(--scrim-rgb),.18);${BACK};align-items:${L.modalAlign};padding:${L.modalPad}`)}>
       <div onClick={ST.stop} role="dialog" aria-label="Settings" style={sx(`width:100%;max-width:580px;max-height:${L.modalMaxH};overflow:auto;box-sizing:border-box;background:rgba(var(--paper-rgb),.92);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid rgba(var(--glass),.8);box-shadow:0 30px 80px rgba(var(--shadow-rgb-2),.25);border-radius:${L.modalRadius};padding:24px;display:flex;flex-direction:column;gap:22px;animation:rise .2s ease both`)}>
         <div style={sx('display:flex;justify-content:space-between;align-items:center')}><span style={sx("font:500 24px 'Newsreader'")}>Settings</span><button onClick={ST.close} aria-label="Close" style={sx('min-width:40px;min-height:40px;background:transparent;border:0;font-size:18px;cursor:pointer;color:var(--ink-4)')}>×</button></div>
+        <Account a={ST.acc} />
         <section style={sx('display:flex;flex-direction:column;gap:10px')}>
           <span style={sx(LABEL)}>You</span>
           <label style={sx('display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink-3)')}>Name<input value={ST.name} onChange={ST.onName} placeholder="What should Slipbox call you?" style={sx('background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:9px 10px;font-size:14px;outline:0')} /></label>
@@ -82,7 +145,7 @@ function Settings({ v }) {
         <section style={sx('display:flex;flex-direction:column;gap:10px')}>
           <span style={sx(LABEL)}>Your data</span>
           <span style={sx('font-size:13px;color:var(--ink-3)')}>{ST.stats}</span>
-          <div style={sx('display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--ink-4)')}><span>{ST.where} Nothing leaves this computer.</span>{ST.dataPath && <span style={sx("font:500 11px 'JetBrains Mono';color:var(--muted);overflow-wrap:anywhere")}>{ST.dataPath}{ST.canReveal && <> · <a onClick={ST.reveal} style={sx("font-family:'Hanken Grotesk';font-size:12px;font-weight:600")}>Show in folder</a></>}</span>}</div>
+          <div style={sx('display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--ink-4)')}><span>{ST.where}</span>{ST.dataPath && <span style={sx("font:500 11px 'JetBrains Mono';color:var(--muted);overflow-wrap:anywhere")}>{ST.dataPath}{ST.canReveal && <> · <a onClick={ST.reveal} style={sx("font-family:'Hanken Grotesk';font-size:12px;font-weight:600")}>Show in folder</a></>}</span>}</div>
           <div style={sx('display:flex;gap:8px;flex-wrap:wrap')}>
             <button onClick={ST.exportJson} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:9px 13px;font:600 12.5px 'Hanken Grotesk';cursor:pointer")}>Download backup (.json)</button>
             <button onClick={ST.exportMd} style={sx(DATA_BTN)}>Export as Markdown</button>

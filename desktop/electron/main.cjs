@@ -3,6 +3,7 @@ const { app, BrowserWindow, ipcMain, dialog, Menu, shell, nativeTheme } = requir
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const auth = require('./auth.cjs');
 
 const DEV_URL = process.env.VITE_DEV_SERVER_URL;
 // SLIPBOX_DATA_DIR lets tests (or a second profile) point at another folder.
@@ -55,6 +56,11 @@ ipcMain.handle('box:load', () => Object.assign(readBox(), { userName: defaultNam
 ipcMain.handle('box:save', (_e, json) => writeBox(json));
 ipcMain.on('box:saveSync', (e, json) => { e.returnValue = writeBox(json); });
 ipcMain.handle('box:reveal', () => { shell.showItemInFolder(dataFile()); return true; });
+// Before the first sync merges this computer's box with the cloud's, keep a copy of it as it was.
+ipcMain.handle('box:snapshot', (_e, json) => {
+  try { const f = path.join(dataDir(), `slipbox.before-sync-${new Date().toISOString().slice(0, 10)}.json`); if (!fs.existsSync(f)) fs.writeFileSync(f, json, 'utf8'); return { ok: true }; }
+  catch (e) { return { ok: false, error: e.message }; }
+});
 
 ipcMain.handle('file:save', async (e, { name, text, filters }) => {
   const win = BrowserWindow.fromWebContents(e.sender);
@@ -95,7 +101,9 @@ function createWindow() {
     // macOS: no title bar; the traffic lights float over the app's own background (see the 38px strip in Shell).
     ...(process.platform === 'darwin' ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 16, y: 13 } } : {}),
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
-    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true }
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true,
+      // Test runs point sync at the local Firebase emulators.
+      additionalArguments: process.env.SLIPBOX_FIREBASE_EMULATOR ? [`--slipbox-emulator=${process.env.SLIPBOX_FIREBASE_EMULATOR}`] : [] }
   });
   win.once('ready-to-show', () => win.show());
   // Never open other pages inside the app; send real links to the browser.
@@ -144,6 +152,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     if (process.platform === 'darwin' && !app.isPackaged && app.dock) app.dock.setIcon(path.join(__dirname, '..', 'build', 'icon.png'));
     loadThemeSource();
+    auth.setup(() => win);
     buildMenu();
     createWindow();
     app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
