@@ -239,3 +239,24 @@ The graph's filters decide what shows at full strength; the rest is dimmed to a 
 Where it sits: in Library on two pages, the filters take page A, beside the graph on page B (the board's side panel); from the Box tab on two pages they are on page A above the selected note; on one page, the Filters button beside the graph's mode opens them in a sheet. Every chip is a button with its Selected state; a dimmed node says "dimmed by the filters" to VoiceOver. Core: `GraphFilter`, `applyGraphFilter` (`GraphFilterTests`). `FlowLayout` moved to Shared for the chips.
 
 Checked: Duo open flat in Library (whole box, 2a1 · 1 step and Sequence off: 6 of 16 notes, the rest dimmed, only 2a1's links strong); iPhone 18 Pro, the Filters sheet, 2a1 · 2 steps.
+
+## Suggested links (item 12)
+
+Page A of the Box tab has a fourth view, **Might connect · 3**: notes that share ideas with the open one, found on the device by matching words (`suggestLinks` in SlipboxCore). Words are lower-cased and lightly stemmed ("framings" meets "framing"; Arabic drops its article), common words in English and Arabic are left out, rarer words count more (weighted by how few notes use them), and a shared two-word phrase ("shared frame") counts more again. It skips notes already linked either way, the note's parent and children, and pairs you have marked Not related. At most three, each with three match-strength marks and "Both mention *shared frame*, *judge*, *team*".
+
+It never links by itself. **Link…** opens "Why are they linked?" on page B, as dragging across the fold does, and the link is made only once you write why; the row can also be dragged across the fold or linked from its menu. **Not related** hides that pair (with Undo); those answers stay on this device (UserDefaults), not in the synced box, so the Mac would offer the pair again once it gets suggestions. Below: **Linked · 5**, the notes it already connects with. With four views, page A shows the switcher as a pop-up menu when the segments don't fit at full length.
+
+Checked on the Duo open flat on 2a1: 1, 2a2 and 1a1 offered; Link… on 2a2 opened the reason card with Link disabled until a reason was written, then linked it (2a2 moved to Linked); Not related on 1 hid it, with Undo. Not done from the board: highlighting the shared words in the note's text on page B.
+
+## Highlights import (item 13)
+
+Library › Literature notes › **Bring in highlights…** opens the import:
+
+- **Kindle**: the Kindle app's Export notebook (the HTML file it emails) or My Clippings.txt from a Kindle. Repeated highlights (Kindle keeps every edit) count once; a note on a highlight comes along as "Your note: …".
+- **Readwise**: paste the access token once. It is kept in the Keychain on this iPhone (`ReadwiseToken`, this device only), never in note data or sync; **Forget token** removes it. Sync reads every page of Readwise's export API.
+- **PDF**: its highlight annotations, read by PDFKit with each page's label, and any note on them.
+- **Paper book**: opens Photo of a page (item 10).
+
+Then one page lists the books ("12 new" or "Up to date") and the other one book's highlights, each a toggle, all new ones kept to start with; **New · All** shows what is already in the box too, greyed. **Send 11 to inbox** puts each kept highlight in the inbox as a slip ("“quote” (p. 112)", origin "Kindle · Range"), adds the source if the box doesn't have it, and keeps **one literature note per book** listing the highlights with their pages (a later import adds to the same note). Nothing becomes a permanent note until it is written. A highlight already in the box (as a slip, in a literature note or in a note's text) is skipped and never sent twice. Core: `parseMyClippings`, `parseKindleNotebook`, `parseReadwiseExport`, `Box.importHighlights`, `Box.hasHighlight` (`HighlightsTests`). The box's data model is unchanged, so sync carries it as it is.
+
+Checked on the Duo open flat, with files loaded through the debug-only `-SlipboxHighlights <path>` launch argument (the Files picker can't be driven in the simulator; it does open from the Kindle and PDF rows): a My Clippings file gave 2 books, Range 3 new and The Difference 1 new (its other highlight is already a literature note); with one left out, Send 3 to inbox made 3 slips, the Range source and its literature note with "(p. 112)" and "(p. 77)". A PDF with highlight annotations gave its title, author, page labels and note. Not checked: Readwise with a real token (Bashar's step).

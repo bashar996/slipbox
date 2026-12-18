@@ -75,6 +75,8 @@ struct BoxTab: View {
             path = []
             if app.linkDraft?.from != app.currentNote { app.linkDraft = nil }
         }
+        // A link started on the pushed page A (Might connect's "Link…") is finished on the note.
+        .onChange(of: app.linkDraft?.id) { _, id in if id != nil && !posture.isRegular { path = [] } }
         .onChange(of: app.graphOrigin) { if app.graphOrigin == .box { path = [] } }
         .onChange(of: app.tab) { old, new in
             // Leaving the Box tab counts as navigating away from an empty new note.
