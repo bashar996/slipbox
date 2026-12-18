@@ -47,7 +47,7 @@ public func suggestLinks(for id: String, in notes: [Note], notRelated: Set<Strin
         guard score >= 2.6 else { continue }
         // Words already in a shared phrase aren't named twice.
         let inPhrase = Set(phrases.flatMap { $0.split(separator: " ").map(String.init) })
-        let named = phrases.sorted { idfSum($0, idf) > idfSum($1, idf) }.map { mine.bigrams[$0]! }
+        let named = phrases.sorted { idfSum($0, idf) > idfSum($1, idf) || (idfSum($0, idf) == idfSum($1, idf) && $0 < $1) }.map { mine.bigrams[$0]! }
             + words.filter { !inPhrase.contains($0) && idf($0) > 0 }.sorted { idf($0) > idf($1) || (idf($0) == idf($1) && $0 < $1) }.map { mine.words[$0]! }
         let strength = score >= 7 ? 3 : score >= 4.5 ? 2 : 1
         out.append(LinkSuggestion(id: other.id, shared: Array(named.prefix(3)), score: score, strength: strength))
@@ -68,7 +68,11 @@ struct WordBag {
     init(_ note: Note) {
         let text = note.title + "\n" + plain(note.body).replacing(/\[\[[^\]]*\]\]/, with: " ")
         var prev: (stem: String, surface: String)?
-        for raw in text.split(whereSeparator: { !($0.isLetter || $0.isNumber || $0 == "'" || $0 == "’") }) {
+        // Phrases never cross a line break or punctuation: split into clauses first.
+        let clauses = text.split(whereSeparator: { ".,;:!?()\n\"“”—–،؛؟".contains($0) })
+        for clause in clauses {
+        prev = nil
+        for raw in clause.split(whereSeparator: { !($0.isLetter || $0.isNumber || $0 == "'" || $0 == "’") }) {
             let surface = String(raw).trimmingCharacters(in: CharacterSet(charactersIn: "'’"))
             let lower = surface.lowercased()
             guard lower.count >= 3, !wordStopList.contains(lower), !lower.allSatisfy(\.isNumber) else { prev = nil; continue }
@@ -79,6 +83,7 @@ struct WordBag {
                 if bigrams[key] == nil { bigrams[key] = p.surface + " " + lower }
             }
             prev = (s, lower)
+        }
         }
     }
 }
