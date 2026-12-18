@@ -64,3 +64,26 @@ struct CaptureTests {
         #expect(try! JSONDecoder().decode(WidgetSnapshot.self, from: data) == s)
     }
 }
+
+@Suite("Share sheet")
+struct ShareSheetTests {
+    @Test func composesThoughtQuoteAndSource() {
+        let clip = SharedClip(quote: "“In open critique, the first confident framing tends to become everyone’s framing.”",
+                              title: "How critique shapes design teams", url: "https://www.example.com/crit",
+                              thought: " Silent sketching first? ")
+        #expect(clip.slipText == """
+        Silent sketching first?
+        “In open critique, the first confident framing tends to become everyone’s framing.”
+        — How critique shapes design teams · https://www.example.com/crit
+        """)
+        #expect(clip.host == "example.com")
+        #expect(clip.origin.label == "Shared from example.com")
+    }
+
+    @Test func handlesMissingParts() {
+        #expect(SharedClip().slipText == "")
+        #expect(SharedClip(quote: "just text").slipText == "“just text”")
+        #expect(SharedClip(url: "https://a.org").slipText == "— https://a.org")
+        #expect(SharedClip(quote: "q").origin.label == "Shared")
+    }
+}

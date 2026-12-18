@@ -160,3 +160,41 @@ extension Box {
         return WidgetSnapshot(inbox: fleeting.count, stale: stale, revisit: Array(cards), written: now)
     }
 }
+
+// MARK: The share sheet
+
+/// What the share sheet received: a quote (the selection or shared text), the page it came from, and the
+/// user's own thought about it.
+public struct SharedClip: Equatable, Sendable {
+    public var quote: String
+    public var title: String
+    public var url: String
+    public var thought: String
+    public init(quote: String = "", title: String = "", url: String = "", thought: String = "") {
+        self.quote = quote; self.title = title; self.url = url; self.thought = thought
+    }
+
+    /// The page's host without "www.", for the source card and the origin.
+    public var host: String? {
+        guard let h = URL(string: jsTrim(url))?.host(), !h.isEmpty else { return nil }
+        return h.hasPrefix("www.") ? String(h.dropFirst(4)) : h
+    }
+
+    /// The slip: the thought first (it is the user's), then the quote in quotation marks, then where it came
+    /// from. Empty when there is nothing to save.
+    public var slipText: String {
+        var parts: [String] = []
+        let thought = jsTrim(self.thought), quote = jsTrim(self.quote), title = jsTrim(self.title), url = jsTrim(self.url)
+        if !thought.isEmpty { parts.append(thought) }
+        if !quote.isEmpty {
+            let bare = quote.trimmingCharacters(in: CharacterSet(charactersIn: "\"“”«»"))
+            parts.append("“\(bare)”")
+        }
+        let source = [title, url].filter { !$0.isEmpty }
+        if !source.isEmpty { parts.append("— " + source.joined(separator: " · ")) }
+        return parts.joined(separator: "\n")
+    }
+
+    /// "Shared from example.com", or "Shared" when there is no page.
+    public var origin: CaptureOrigin { .shared(app: host) }
+}

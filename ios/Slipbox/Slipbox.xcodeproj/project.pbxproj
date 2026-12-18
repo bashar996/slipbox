@@ -7,12 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		07F595BF5C7CB2713A02800F /* SlipboxShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5AB033EE5B5D0E28B9E82362 /* SlipboxShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		0A78583A24CE4FC264A5C193 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95BE62BDB6811F6FB3DE6852 /* ShareViewController.swift */; };
+		138E35A5919E3F7704A4801F /* SharedContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36961765EA961DEE58FA2218 /* SharedContainer.swift */; };
 		1556C5C9C5D0A56385B73D22 /* BoxStore+Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8601024C0BFA493DEE33D37 /* BoxStore+Settings.swift */; };
 		1ABF3552D49D09040919CF9B /* GraphScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56257431AD15089B03D0FEA8 /* GraphScreen.swift */; };
 		1D811A2CCC1FFB9352BEACE0 /* ProjectToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27639138D277D2F06408E4BF /* ProjectToolbar.swift */; };
 		1D92463BEF8453645579072F /* ProcessPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1493B0544FF8E0D72217AD7 /* ProcessPage.swift */; };
 		1FC79B339E57EC866FF66ED7 /* BoxPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7844EC69625C4ECCC7E071A2 /* BoxPersistence.swift */; };
 		2396CD40FA69ADE15822BF96 /* BoxStore+Box.swift in Sources */ = {isa = PBXBuildFile; fileRef = 717DA3C9A23AA0A0B6F07778 /* BoxStore+Box.swift */; };
+		28E188D85C67D142DD8EE542 /* QuickSlipIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDB78F91B09421A0CB8C2D30 /* QuickSlipIntent.swift */; };
 		29F48A70BD6ADADFFBF52540 /* OriginIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CA891C4940D24CB43BC54A1 /* OriginIcon.swift */; };
 		2AAF64F95EF3F12EBA1EE965 /* ReviewTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDAB4D7B9F88670741FA65CC /* ReviewTab.swift */; };
 		2D2614E528E5975FFD90F1A2 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A99666F972A20EBBBBC664ED /* AppState.swift */; };
@@ -25,10 +29,12 @@
 		5074DB05CCB7CA195C11CEE2 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 6316F9D6E192622898ACD4F2 /* GoogleSignIn */; };
 		56FDA53E41C67E2929615418 /* ProjectsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 731DE51133165788E10138EE /* ProjectsStore.swift */; };
 		5AA3834AC541E74C1B1059EC /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB66658BB0746576F1E11041 /* Preferences.swift */; };
+		5BD9960FE2D9C357469727CB /* SlipboxCore in Frameworks */ = {isa = PBXBuildFile; productRef = A179944DE8A0525260B000C0 /* SlipboxCore */; };
 		5C913DF5BA244340A6495118 /* SharedContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36961765EA961DEE58FA2218 /* SharedContainer.swift */; };
 		5D90EFAFD37FCF3456D75C0E /* SlipboxWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E24CD67A026577BF18E38DB9 /* SlipboxWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5F7937BEC74FDD5357B47850 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0250046AC53ADF7FFF413498 /* SearchView.swift */; };
 		6482E4472EDC7FE58EE38E31 /* NotoNaskhArabic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D828291691F39649ECE7C675 /* NotoNaskhArabic.ttf */; };
+		65230E35EC8811316A18B16B /* Preprocess.js in Resources */ = {isa = PBXBuildFile; fileRef = B6EF8E098C8D762E92E563A9 /* Preprocess.js */; };
 		65811475C0F152AEEE06C1BC /* BoxTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDBE791A10114D5D5E1ECB74 /* BoxTab.swift */; };
 		65B52F16E7C64ED3475E6039 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79C8E2A252DCB67EF2B43B20 /* SettingsView.swift */; };
 		66DB0D81E8822061A1B47DA4 /* IBMPlexSansArabic-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = EA5C760ED3678C8C569E6C14 /* IBMPlexSansArabic-Regular.ttf */; };
@@ -52,6 +58,7 @@
 		99E7E9873082710D6CF1B874 /* SlipboxWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C7199E4DD12355DBA5BF2C3 /* SlipboxWidgets.swift */; };
 		9D4059C1BCA59DC2F6BBC7B7 /* LibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DFA745C8EA2DCFAD8DE28F3 /* LibraryStore.swift */; };
 		9F86F53B366DADA2AB9935D7 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 568F1906C972F61B0CEEA1AE /* Localizable.xcstrings */; };
+		A079381ECA669330FCF681C6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 11F3500E06FA89FABB1F8E30 /* Assets.xcassets */; };
 		A1BFBB8E716CAB70E0F73B39 /* BoxSidePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC5FC2B1093129BC63592861 /* BoxSidePage.swift */; };
 		A6B4777F1A161A1832D44E00 /* IBMPlexSansArabic-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 30D95A2DDFE92A216F6DEE6D /* IBMPlexSansArabic-SemiBold.ttf */; };
 		A83B884261622253E02C6FE5 /* KeyboardDismiss.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38643B3E400C677D518BEB9D /* KeyboardDismiss.swift */; };
@@ -75,6 +82,7 @@
 		E084022669DE186DEA2D6D5C /* LibraryList.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0F22909FEB2E3DD613CB5C8 /* LibraryList.swift */; };
 		E30D8A7D11B01119887978D4 /* BoxStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A213AEACDBC02085BACA3BB /* BoxStore.swift */; };
 		E3D044F030E14F71A5A3C221 /* BoxStore+Inbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE66B915112AB17C2063A37C /* BoxStore+Inbox.swift */; };
+		E68BF9B102C2CE2FA80874D5 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3E1D44726B2072E919E72513 /* Localizable.xcstrings */; };
 		E77C59730F6B642EDB5C4929 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 097B677786F30A6A09071B41 /* GoogleService-Info.plist */; };
 		EBA2B7D86C238EBE31DAA6E8 /* Posture.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF25D45FE7C2A8A44741CA6B /* Posture.swift */; };
 		EDBCB11AD8285CE555589CD0 /* LibraryStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEFD5C52A4239D813C2452B7 /* LibraryStyles.swift */; };
@@ -93,6 +101,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		51D8E589433442BB3191F8A0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5ED02A8D9D372CA6F67DD47D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E145E8184102F3AB1F084DB3;
+			remoteInfo = SlipboxShare;
+		};
 		726C47A314918E68DE073489 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 5ED02A8D9D372CA6F67DD47D /* Project object */;
@@ -117,6 +132,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				5D90EFAFD37FCF3456D75C0E /* SlipboxWidgets.appex in Embed Foundation Extensions */,
+				07F595BF5C7CB2713A02800F /* SlipboxShare.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -146,6 +162,7 @@
 		38CAA90CADD2925003730E85 /* CoreStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreStrings.swift; sourceTree = "<group>"; };
 		3997D6F58B68678EE84D08C4 /* SlipboxCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SlipboxCore; path = ../SlipboxCore; sourceTree = SOURCE_ROOT; };
 		3A9BB5B93F05570953AB4D85 /* TwoPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoPage.swift; sourceTree = "<group>"; };
+		3E1D44726B2072E919E72513 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		417DEC453B56929438BCB47A /* OFL-Newsreader.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-Newsreader.txt"; sourceTree = "<group>"; };
 		482A73A05493EE40D720317B /* ProjectDraftView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDraftView.swift; sourceTree = "<group>"; };
 		4947CFF55B700311CCB9888D /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
@@ -155,6 +172,7 @@
 		568F1906C972F61B0CEEA1AE /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		58D91ACC84FCA1802A7E0586 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		5945774A8F4F0B849913A6D4 /* Newsreader-Italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Newsreader-Italic.ttf"; sourceTree = "<group>"; };
+		5AB033EE5B5D0E28B9E82362 /* SlipboxShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SlipboxShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5AE6A37AFF0AD0EF8A276B81 /* CaptureTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureTab.swift; sourceTree = "<group>"; };
 		5BAC9E68ADC63F4493F69449 /* BoxWelcome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoxWelcome.swift; sourceTree = "<group>"; };
 		5D423CC0CFC683883D76AD16 /* QuickSlipSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickSlipSheet.swift; sourceTree = "<group>"; };
@@ -170,11 +188,15 @@
 		90CB9B157A05F776328E6F41 /* NotePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotePage.swift; sourceTree = "<group>"; };
 		93055154537BAC7C11EA2751 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9370CE3D5F4C8480D149A232 /* ProjectListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectListView.swift; sourceTree = "<group>"; };
+		95BE62BDB6811F6FB3DE6852 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		99E4FCA6D2966DBB1D860FD6 /* SpecimenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpecimenView.swift; sourceTree = "<group>"; };
 		99EEF3D1D5F3841C88C853B3 /* SlipboxApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlipboxApp.swift; sourceTree = "<group>"; };
+		A55406F6364E95188DCEAB0A /* SlipboxShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SlipboxShare.entitlements; sourceTree = "<group>"; };
 		A99666F972A20EBBBBC664ED /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		AF063B921C10322E66E4660A /* CaptureIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureIntents.swift; sourceTree = "<group>"; };
+		B6EF8E098C8D762E92E563A9 /* Preprocess.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Preprocess.js; sourceTree = "<group>"; };
 		BB0A282F98E4AC3E7BEF6C4D /* SlipboxTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SlipboxTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BD551066FBAE4C58A8759236 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		BDB78F91B09421A0CB8C2D30 /* QuickSlipIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickSlipIntent.swift; sourceTree = "<group>"; };
 		BDBE791A10114D5D5E1ECB74 /* BoxTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoxTab.swift; sourceTree = "<group>"; };
 		BE4FF6F7F7C1F7390975E6A9 /* IBMPlexSansArabic-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexSansArabic-Medium.ttf"; sourceTree = "<group>"; };
@@ -235,6 +257,14 @@
 				6F1F7A9EA823D787E98B3320 /* SlipboxCore in Frameworks */,
 				893FB231CB6048C66E84D086 /* WidgetKit.framework in Frameworks */,
 				489526A7D98F957351F0112E /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF53B80259D0245B9FDEAEB5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5BD9960FE2D9C357469727CB /* SlipboxCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -313,6 +343,7 @@
 			isa = PBXGroup;
 			children = (
 				18724DBA3D7BE84F3ACFE8CB /* Slipbox.app */,
+				5AB033EE5B5D0E28B9E82362 /* SlipboxShare.appex */,
 				BB0A282F98E4AC3E7BEF6C4D /* SlipboxTests.xctest */,
 				E24CD67A026577BF18E38DB9 /* SlipboxWidgets.appex */,
 			);
@@ -419,6 +450,18 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
+		90FA7FDA5860977E8F436F3C /* SlipboxShare */ = {
+			isa = PBXGroup;
+			children = (
+				BD551066FBAE4C58A8759236 /* Info.plist */,
+				3E1D44726B2072E919E72513 /* Localizable.xcstrings */,
+				B6EF8E098C8D762E92E563A9 /* Preprocess.js */,
+				95BE62BDB6811F6FB3DE6852 /* ShareViewController.swift */,
+				A55406F6364E95188DCEAB0A /* SlipboxShare.entitlements */,
+			);
+			path = SlipboxShare;
+			sourceTree = "<group>";
+		};
 		96F247FEC323EDF5ECD9A541 /* Theme */ = {
 			isa = PBXGroup;
 			children = (
@@ -499,6 +542,7 @@
 				0C0DB084DEF2CE14ADE34799 /* AppShared */,
 				EE80B0CEB7E75019729DA081 /* Packages */,
 				676A42F85F671B43E36F86D1 /* Slipbox */,
+				90FA7FDA5860977E8F436F3C /* SlipboxShare */,
 				8EE3631A1786324BBA8CD4D8 /* SlipboxTests */,
 				9DE8D78C4D87FAC854571B24 /* SlipboxWidgets */,
 				F1F3903C0756107617745EC8 /* Frameworks */,
@@ -593,6 +637,7 @@
 			);
 			dependencies = (
 				CA11230135D54797E499C1BA /* PBXTargetDependency */,
+				25B1BEFEE9817D935E4A7581 /* PBXTargetDependency */,
 			);
 			name = Slipbox;
 			packageProductDependencies = (
@@ -604,6 +649,26 @@
 			productName = Slipbox;
 			productReference = 18724DBA3D7BE84F3ACFE8CB /* Slipbox.app */;
 			productType = "com.apple.product-type.application";
+		};
+		E145E8184102F3AB1F084DB3 /* SlipboxShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 11227B5504C040EEC16974AC /* Build configuration list for PBXNativeTarget "SlipboxShare" */;
+			buildPhases = (
+				9209CE28A8E412232E4F7936 /* Sources */,
+				CE7F68958F88E5BB39962CAA /* Resources */,
+				FF53B80259D0245B9FDEAEB5 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SlipboxShare;
+			packageProductDependencies = (
+				A179944DE8A0525260B000C0 /* SlipboxCore */,
+			);
+			productName = SlipboxShare;
+			productReference = 5AB033EE5B5D0E28B9E82362 /* SlipboxShare.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -621,6 +686,9 @@
 						ProvisioningStyle = Automatic;
 					};
 					648B5F1E756D90D09BA0386D = {
+						ProvisioningStyle = Automatic;
+					};
+					E145E8184102F3AB1F084DB3 = {
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -647,12 +715,23 @@
 			targets = (
 				648B5F1E756D90D09BA0386D /* Slipbox */,
 				583C9342FF191F72985B9A8F /* SlipboxWidgets */,
+				E145E8184102F3AB1F084DB3 /* SlipboxShare */,
 				27B5BBA8F828D5BBB0D4E7C1 /* SlipboxTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		CE7F68958F88E5BB39962CAA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A079381ECA669330FCF681C6 /* Assets.xcassets in Resources */,
+				E68BF9B102C2CE2FA80874D5 /* Localizable.xcstrings in Resources */,
+				65230E35EC8811316A18B16B /* Preprocess.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		D749CD29FDBB237A7A61E7B8 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -755,6 +834,16 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		9209CE28A8E412232E4F7936 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				28E188D85C67D142DD8EE542 /* QuickSlipIntent.swift in Sources */,
+				0A78583A24CE4FC264A5C193 /* ShareViewController.swift in Sources */,
+				138E35A5919E3F7704A4801F /* SharedContainer.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BAC42BC0735D54ECD4D4A4F0 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -768,6 +857,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		25B1BEFEE9817D935E4A7581 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E145E8184102F3AB1F084DB3 /* SlipboxShare */;
+			targetProxy = 51D8E589433442BB3191F8A0 /* PBXContainerItemProxy */;
+		};
 		CA11230135D54797E499C1BA /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 583C9342FF191F72985B9A8F /* SlipboxWidgets */;
@@ -920,6 +1014,27 @@
 			};
 			name = Release;
 		};
+		7A69B2411394C95BD2BD57EF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = SlipboxShare/SlipboxShare.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SlipboxShare/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.slipbox.Slipbox.Share;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 		9B1542DAA78CA5731784D045 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -955,6 +1070,27 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = app.slipbox.Slipbox;
 				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		CAB5965573D63D2A688A45B4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = SlipboxShare/SlipboxShare.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SlipboxShare/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.slipbox.Slipbox.Share;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -1038,6 +1174,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		11227B5504C040EEC16974AC /* Build configuration list for PBXNativeTarget "SlipboxShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CAB5965573D63D2A688A45B4 /* Debug */,
+				7A69B2411394C95BD2BD57EF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		3E4DE7C5B01AFAAA518B559D /* Build configuration list for PBXNativeTarget "SlipboxWidgets" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -1110,6 +1255,10 @@
 			productName = FirebaseAuth;
 		};
 		9D4B6D7995A723E1934E7D60 /* SlipboxCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SlipboxCore;
+		};
+		A179944DE8A0525260B000C0 /* SlipboxCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SlipboxCore;
 		};
