@@ -68,6 +68,9 @@ final class AppState {
     var quickSlip: QuickSlipRequest?
     /// A link being made on page B ("Why are they linked?"), after a drop or a pick.
     var linkDraft: LinkDraft?
+    /// A "[[" being typed in the note's body, and a suggestion picked for it (item 5).
+    var inlineLink: InlineLinkState?
+    var inlineLinkPick: InlineLinkPick?
 
     var snapshot: Snapshot {
         Snapshot(tab: tab, currentNote: currentNote, editing: editing, boxSide: boxSide, librarySection: librarySection,

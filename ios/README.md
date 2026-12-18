@@ -155,3 +155,19 @@ clear it), or later from the small menu under each link on page A's Connections 
   counts as resolved once a third note links to both sides. The Mac's Review lists them too, and both
   apps count them in the "things to tend to" total. The face-off view comes with item 7.
 - The Mac shows types in Review and keeps them in its data; type chips on the Mac are D2.
+
+## `[[` suggestions (item 5)
+
+Typing `[[` in a note's body opens suggestions for the text after it, up to the caret:
+
+- **Two pages (Duo open):** page A turns into the list ("[[ diver · 6 notes"), with the typed text marked in each title and a line on how linked the note is and its source. It goes back to Sequence or Connections when the link is done.
+- **One page (closed, compact width, Focus):** the same list, shorter, sits just above the keyboard.
+- Rows rank like search: exact ID, ID prefix, title, body. With nothing typed yet, recently opened notes. The note being edited is never offered.
+- **New note “…”** files a note after this one (the next free child ID), titles it with what was typed, and links it.
+- Picking writes `[[id]]` in place of `[[query` (and swallows a `]]` already there), puts the caret after it, and keeps the keyboard up. The link itself is made when editing ends, as before.
+- Hardware keyboard: ↑ ↓ move, Return picks, Escape closes. VoiceOver announces the list when it opens; each row reads its ID and title.
+- The list closes on a line break, `]`, a second `[`, or more than 40 characters.
+
+In SlipboxCore: `openInlineLink(in:caret:)`, `completeInlineLink(in:_:id:)` and `inlineLinkSuggestions(_:in:excluding:)` (Text.swift), with offsets in UTF-16 like the Mac app, so D1 can share the rules. Tests: `InlineLinkTests`.
+
+Checked in the Duo simulator: open (page A list, pick 1a) and closed (list above the keyboard, New note “quiet” → `[[2a1a]]`).

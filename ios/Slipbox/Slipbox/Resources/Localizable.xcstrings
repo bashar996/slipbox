@@ -6035,6 +6035,76 @@
           }
         }
       }
+    },
+    "1 note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ملاحظة واحدة"
+          }
+        }
+      }
+    },
+    "Notes matching %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ملاحظات تطابق %@"
+          }
+        }
+      }
+    },
+    "New note “%@”" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ملاحظة جديدة «%@»"
+          }
+        }
+      }
+    },
+    "Linked from 1 note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مرتبطة من ملاحظة واحدة"
+          }
+        }
+      }
+    },
+    "Linked from %lld notes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مرتبطة من %lld ملاحظات"
+          }
+        }
+      }
+    },
+    "Link suggestions. Pick a note to link." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اقتراحات الروابط. اختر ملاحظة لربطها."
+          }
+        }
+      }
+    },
+    "Created %@. It's in the sequence for later." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أُنشئت %@. إنها في التسلسل لوقت لاحق."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -13,6 +13,11 @@ struct BoxSidePage: View {
     var body: some View {
         @Bindable var app = app
         let backs = store.liveNotes.filter { $0.links.contains { $0.to == note.id } }
+        if let state = app.inlineLink, state.noteId == note.id {
+            // Typing "[[" on page B turns this page into the list of notes to link (item 5).
+            ScrollView { InlineLinkSuggestionList(state: state) }
+                .transition(.opacity)
+        } else {
         VStack(spacing: 12) {
             Picker("This page shows", selection: $app.boxSide) {
                 Text("Sequence").tag(BoxSide.sequence)
@@ -26,6 +31,7 @@ struct BoxSidePage: View {
             case .sequence: SequenceList(note: note, actions: actions)
             case .connections: ConnectionsList(note: note, backs: backs, actions: actions)
             }
+        }
         }
     }
 }
