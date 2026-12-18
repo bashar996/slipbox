@@ -79,3 +79,41 @@ button:active:not(:disabled){transform:scale(.97)}
 
 /* macOS: the 38px strip under the traffic lights moves the window */
 .drag{-webkit-app-region:drag}
+
+/* --- Live Markdown (D1). Shared by the editor (.sbx-ed) and the reading view (.sbx-fmt). ------------- */
+.sbx-ed{outline:0;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:var(--accent);min-height:220px;cursor:text}
+.sbx-ed[data-empty="1"]::before{content:attr(data-placeholder);color:var(--faint);position:absolute;pointer-events:none}
+.sbx-ed .ln{border-radius:6px;padding:0 6px;margin:0 -6px;transition:background-color .15s ease}
+.sbx-ed .ln.cur{background:rgba(var(--ink-rgb),.045)}
+.sbx-ed .mk{display:none}
+.sbx-ed .ln.cur .mk{display:inline;color:var(--faint);font-weight:400;font-style:normal;text-decoration:none;background:transparent}
+.sbx-fmt .b,.sbx-ed .b{font-weight:650}
+.sbx-fmt .i,.sbx-ed .i{font-style:italic}
+.sbx-fmt .s,.sbx-ed .s{text-decoration:line-through;text-decoration-color:rgba(var(--ink-rgb),.55)}
+.sbx-fmt .m,.sbx-ed .m{background:var(--hl);border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sbx-fmt .c,.sbx-ed .c{font-family:'JetBrains Mono';font-size:.8em;background:rgba(var(--ink-rgb),.06);border-radius:4px;padding:0 3px}
+.sbx-ed .l{font-family:'JetBrains Mono';font-size:.78em;font-weight:600;color:var(--accent)}
+.sbx-ed .ln:not(.cur) .l:not(.mk){background:rgba(var(--accent-rgb),.07);padding:1px 5px;border-radius:4px}
+.sbx-ed .ln.cur .l.mk{color:var(--accent)}
+/* line kinds: headings grow, quotes get a rule, list and task markers draw as a bullet or a box */
+.sbx-ed .k-h{font-weight:600;line-height:1.25}
+.sbx-ed .h1,.sbx-fmt .h1{font-size:1.3em}.sbx-ed .h2,.sbx-fmt .h2{font-size:1.16em}.sbx-ed .h3,.sbx-fmt .h3{font-size:1.05em}
+.sbx-ed .ln:not(.cur) .pfx-h{display:none}
+.sbx-ed .k-q,.sbx-fmt .k-q{border-left:2px solid var(--accent);border-radius:0;padding-left:12px;margin-left:0;color:var(--ink-3);font-style:italic}
+.sbx-ed .ln:not(.cur) .pfx-q{display:none}
+.sbx-ed .pfx{color:var(--faint)}
+.sbx-ed .ln:not(.cur) .pfx-li,.sbx-ed .ln:not(.cur) .pfx-task{position:relative;color:transparent;display:inline-block;white-space:pre}
+.sbx-ed .ln:not(.cur) .pfx-li::before{content:'•';position:absolute;left:.15em;color:var(--ink-4)}
+.sbx-ed .ln:not(.cur) .pfx-task::before{content:'';position:absolute;left:.05em;top:50%;width:.8em;height:.8em;transform:translateY(-50%);border:1.5px solid var(--ink-4);border-radius:4px;box-sizing:border-box;cursor:pointer}
+.sbx-ed .ln.k-done:not(.cur) .pfx-task::before{background:var(--ink);border-color:var(--ink)}
+.sbx-ed .ln.k-done:not(.cur) .pfx-task::after{content:'✓';position:absolute;left:.2em;top:50%;transform:translateY(-52%);font-size:.6em;color:var(--paper)}
+.sbx-ed .ln.k-done:not(.cur){color:var(--muted)}
+/* reading view */
+.sbx-fmt .l{font-family:'JetBrains Mono';font-size:.78em;font-weight:600;background:rgba(var(--accent-rgb),.07);padding:1px 5px;border-radius:4px}
+.sbx-fmt .rl{display:block}
+.sbx-fmt .k-li,.sbx-fmt .k-task{display:flex;gap:.5em}
+.sbx-fmt .k-li::before{content:'•';color:var(--ink-4)}
+.sbx-fmt .box{flex:none;width:.8em;height:.8em;margin-top:.38em;border:1.5px solid var(--ink-4);border-radius:4px;box-sizing:border-box;display:grid;place-items:center;font-size:.6em;color:var(--paper)}
+.sbx-fmt .k-done .box{background:var(--ink);border-color:var(--ink)}
+.sbx-fmt .k-done{color:var(--muted)}
+.sbx-fmt .k-h{font-weight:600}

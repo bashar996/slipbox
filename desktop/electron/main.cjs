@@ -62,6 +62,12 @@ ipcMain.handle('box:snapshot', (_e, json) => {
   catch (e) { return { ok: false, error: e.message }; }
 });
 
+// The Format menu works only while a note's text has focus (HIG: unavailable commands are dimmed).
+ipcMain.on('menu:format', (_e, on) => {
+  const m = Menu.getApplicationMenu(); if (!m) return;
+  for (const id of ['bold', 'italic', 'highlight', 'strike', 'code', 'heading', 'bullet', 'task', 'quote', 'link']) { const it = m.getMenuItemById('fmt:' + id); if (it) it.enabled = !!on; }
+});
+
 ipcMain.handle('file:save', async (e, { name, text, filters }) => {
   const win = BrowserWindow.fromWebContents(e.sender);
   const res = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), name), filters: filters || [] });
@@ -130,6 +136,21 @@ function buildMenu() {
       ...(mac ? [] : [{ type: 'separator' }, { role: 'quit' }])
     ] },
     { role: 'editMenu' },
+    // Formatting in a note's text (D1). Same Markdown as the iPhone; the page applies it to the open editor.
+    { label: 'Format', submenu: [
+      { label: 'Bold', accelerator: 'CmdOrCtrl+B', click: send('fmt:bold'), id: 'fmt:bold', enabled: false },
+      { label: 'Italic', accelerator: 'CmdOrCtrl+I', click: send('fmt:italic'), id: 'fmt:italic', enabled: false },
+      { label: 'Highlight', accelerator: 'CmdOrCtrl+Shift+H', click: send('fmt:highlight'), id: 'fmt:highlight', enabled: false },
+      { label: 'Strikethrough', accelerator: 'CmdOrCtrl+Shift+X', click: send('fmt:strike'), id: 'fmt:strike', enabled: false },
+      { label: 'Code', accelerator: 'CmdOrCtrl+E', click: send('fmt:code'), id: 'fmt:code', enabled: false },
+      { type: 'separator' },
+      { label: 'Heading', accelerator: 'CmdOrCtrl+Alt+1', click: send('fmt:heading'), id: 'fmt:heading', enabled: false },
+      { label: 'Bulleted List', accelerator: 'CmdOrCtrl+Shift+7', click: send('fmt:bullet'), id: 'fmt:bullet', enabled: false },
+      { label: 'Checklist', accelerator: 'CmdOrCtrl+Shift+L', click: send('fmt:task'), id: 'fmt:task', enabled: false },
+      { label: 'Quote', accelerator: "CmdOrCtrl+'", click: send('fmt:quote'), id: 'fmt:quote', enabled: false },
+      { type: 'separator' },
+      { label: 'Link to a Note…', accelerator: 'CmdOrCtrl+L', click: send('fmt:link'), id: 'fmt:link', enabled: false }
+    ] },
     { label: 'View', submenu: [
       { label: 'Toggle Sidebar', accelerator: 'CmdOrCtrl+\\', click: send('sidebar') },
       { label: 'Toggle Focus Mode', accelerator: 'CmdOrCtrl+Shift+F', click: send('focus') },

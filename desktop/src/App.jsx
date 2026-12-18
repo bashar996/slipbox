@@ -2,6 +2,7 @@
 // Desktop changes: no accounts (one local slip-box saved to disk), native save dialogs, menu commands.
 import React from 'react';
 import { SB } from './core.js';
+import { formatLine, formattedText, inlineLinkSuggestions, stripMarkers, S as FS } from './format.js';
 import { Shell } from './ui/Shell.jsx';
 import { getThemeSetting, setThemeSetting, watchSystemTheme, resolveTheme } from './theme.js';
 import { Sync, syncConfigured, googleConfigured, friendly } from './sync/engine.js';
@@ -122,10 +123,11 @@ export default class App extends React.Component {
     else if (cmd === 'settings') this.setState({ settings: true, acct: false, navOpen: false, importErr: '' });
     else if (cmd === 'sidebar') { if (s.w >= 900) this.toggleSide(); else this.setState({ navOpen: !s.navOpen }); }
     else if (cmd === 'focus') { if (s.view === 'note' && s.cur) this.setFocus(); }
+    else if (cmd.startsWith('fmt:')) { const ed = this._ed; if (ed && ed.root && document.activeElement === ed.root) ed.format(cmd.slice(4)); }
   }
   handleKey(e) {
     const s = this.state; if (!s.ready || !s.d) return;
-    const tag = e.target && e.target.tagName, typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    const tag = e.target && e.target.tagName, typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!(e.target && e.target.isContentEditable);
     if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); this.setState(st => ({ pal: { open: !st.pal.open, q: '', sel: 0 } })); return; }
     if (e.key === 'Escape') {
       if (s.pal.open) return this.setState({ pal: { open: false, q: '', sel: 0 } });
@@ -228,7 +230,19 @@ export default class App extends React.Component {
     if (!n) return { N: { has: false, empty: true, start: () => this.create('1'), capture: () => this.openCap(), read: () => this.nav({ view: d.sources.length ? 'lit' : 'sources' }), process: () => this.nav({ view: 'inbox' }), hasInbox: d.fleeting.length > 0, inboxText: `${d.fleeting.length} slip${d.fleeting.length === 1 ? '' : 's'} waiting in your inbox`, canSample: !all.length && !d.fleeting.length && !d.sources.length, sample: () => this.loadSample() } };
     const editing = s.editing || (!n.title && !n.body);
     const crumbs = SB.lineage(n.id).slice(1).reverse().filter(id => byId[id]).map(id => ({ id, short: T(byId[id].title, 22), go: () => this.go(id) }));
-    const paras = (n.body || '').split(/\n\s*\n/).filter(x => x.trim()).map(par => ({ segs: par.split(/(\[\[[0-9a-z]+\]\])/).filter(Boolean).map(t => { const m = t.match(/^\[\[([0-9a-z]+)\]\]$/); if (!m) return { isText: true, isLink: false, isBroken: false, text: t }; const ok = !!byId[m[1]]; return { isText: false, isLink: ok, isBroken: !ok, id: m[1], tip: ok ? byId[m[1]].title : 'No note with this ID', go: e => { e.stopPropagation(); if (ok) this.go(m[1]); } }; }) }));
+    // Reading view: paragraphs, then lines, each read by format.js (same rules as the editor and the iPhone).
+    const CLS = [[FS.bold, 'b'], [FS.italic, 'i'], [FS.strike, 's'], [FS.mark, 'm'], [FS.code, 'c']];
+    const paras = (n.body || '').split(/\n\s*\n/).filter(x => x.trim()).map(par => ({ lines: par.split('\n').map(line => {
+      const f = formatLine(line);
+      const kind = f.kind === 'heading' ? `k-h h${f.level}` : f.kind === 'task' ? (f.done ? 'k-task k-done' : 'k-task') : f.kind === 'bullet' ? 'k-li' : f.kind === 'quote' ? 'k-q' : '';
+      const segs = formattedText(f, line).map(r => {
+        const cls = CLS.filter(([b]) => r.style & b).map(([, c]) => c).join(' ');
+        if (!r.link) return { isText: true, isLink: false, isBroken: false, text: r.text, cls };
+        const ok = !!byId[r.link];
+        return { isText: false, isLink: ok, isBroken: !ok, id: r.link, cls, tip: ok ? byId[r.link].title : 'No note with this ID', go: e => { e.stopPropagation(); if (ok) this.go(r.link); } };
+      });
+      return { cls: 'rl ' + kind, task: f.kind === 'task', done: !!f.done, segs };
+    }) }));
     const src = d.sources.find(x => x.id === n.source);
     const real = n.links.filter(l => byId[l.to]).length, missing = n.links.filter(l => byId[l.to] && !l.reason.trim()).length;
     const reach = SB.reachable(n.id, d.index);
@@ -256,7 +270,11 @@ export default class App extends React.Component {
       toggleEdit: () => editing ? this.finishEdit(n.id) : this.setState({ editing: true }), startEdit: () => this.setState({ editing: true }),
       focusLabel: focus ? 'Exit focus' : 'Focus', toggleFocus: () => this.setFocus(!focus),
       onTitle: e => { const v = e.target.value.replace(/\n/g, ' '); this.updNote(n.id, x => { x.title = v; }); },
-      onBody: e => { const v = e.target.value; this.updNote(n.id, x => { x.body = v; }); },
+      setBody: v => this.updNote(n.id, x => { x.body = v; }),
+      edApi: ed => { this._ed = ed; },
+      edFocus: on => { const b = bridge(); if (b && b.setFormatMenu) b.setFormatMenu(on); },
+      suggest: q => inlineLinkSuggestions(q, notes, n.id).map(id => ({ id, title: T(byId[id].title, 60) })),
+      newLinked: title => { const id = SB.nextChild(n.id, this.state.d.notes); const now = Date.now(); this.upd(dd => { dd.notes.push(SB.mk({ id, title: title.trim(), created: now, edited: now, visited: now })); }); this.toast(`Created ${id}. It's in the sequence for later.`, `Open ${id}`, () => this.go(id)); return id; },
       onSource: e => { const v = e.target.value; this.updNote(n.id, x => { x.source = v; }); },
       onPage: e => { const v = e.target.value; this.updNote(n.id, x => { x.page = v; }); },
       hasPrompt: !!n.prompt && editing, prompt: n.prompt || '',
@@ -375,7 +393,7 @@ export default class App extends React.Component {
       modes: [seg(g.mode, 'local', 'Around this note', () => this.setState({ graph: Object.assign({}, g, { mode: 'local', sel: null }) })), seg(g.mode, 'whole', 'Whole box', () => this.setState({ graph: Object.assign({}, g, { mode: 'whole', sel: null }) }))],
       showDepth: g.mode === 'local', depths: [seg(g.depth, 1, '1 step', () => this.setState({ graph: Object.assign({}, g, { depth: 1 }) })), seg(g.depth, 2, '2 steps', () => this.setState({ graph: Object.assign({}, g, { depth: 2 }) }))],
       centerId: center, centerTitle: T(byId[center].title, 60), count: gr.count,
-      selId: sel, selTitle: (sn.title || '').trim() || 'Untitled', selExcerpt: T(SB.plain(sn.body).replace(/\n+/g, ' '), 180), selStats: `${lc} link${lc === 1 ? '' : 's'} out · ${bc} in`, selIsland: !lc && !bc,
+      selId: sel, selTitle: (sn.title || '').trim() || 'Untitled', selExcerpt: T(SB.plain(stripMarkers(sn.body)).replace(/\n+/g, ' '), 180), selStats: `${lc} link${lc === 1 ? '' : 's'} out · ${bc} in`, selIsland: !lc && !bc,
       canCenter: g.mode === 'local' && sel !== center, open: () => this.go(sel), recenter: () => this.setState({ cur: sel, graph: Object.assign({}, g, { sel: null }) }), clear: () => this.setState({ graph: Object.assign({}, g, { sel: null }) }),
       islands: islandList.slice(0, 8).map(n => ({ id: n.id, title: T(n.title, 44), pick: () => this.setState({ cur: n.id, graph: Object.assign({}, g, { mode: 'local', sel: null }) }) })), hasIslands: islandList.length > 0, islandCount: islandList.length
     } };
@@ -429,7 +447,7 @@ export default class App extends React.Component {
         const n = byId[it.id];
         if (!n) { rows.push({ isNote: false, isBridge: false, isGap: false, isGone: true, key: 'x' + k, id: it.id, remove: () => edit(p => { p.items.splice(k, 1); }) }); return; }
         if (prevNote && !bridged && !SB.connected(prevNote, it.id, byId)) { gaps++; const at = k; rows.push({ isNote: false, isBridge: false, isGap: true, isGone: false, key: 'g' + k, gapText: `Nothing connects ${prevNote} and ${it.id} yet.`, addBridge: () => edit(p => { p.items.splice(at, 0, { t: 'b', text: '' }); }) }); }
-        const ps = SB.plain(n.body).split(/\n\s*\n/).filter(x => x.trim());
+        const ps = SB.plain(stripMarkers(n.body)).split(/\n\s*\n/).filter(x => x.trim());
         rows.push({ isNote: true, isBridge: false, isGap: false, isGone: false, key: 'n' + k, id: n.id, title: (n.title || '').trim() || 'Untitled', paras: ps.map(t => ({ t })), go: () => this.go(n.id), up: () => edit(p => { if (k > 0) { const t = p.items[k - 1]; p.items[k - 1] = p.items[k]; p.items[k] = t; } }), down: () => edit(p => { if (k < p.items.length - 1) { const t = p.items[k + 1]; p.items[k + 1] = p.items[k]; p.items[k] = t; } }), remove: () => edit(p => { p.items.splice(k, 1); }) });
         prevNote = it.id; bridged = false;
       });
@@ -498,7 +516,7 @@ export default class App extends React.Component {
         cmds.forEach(([l, k, f]) => push('Commands', k || '›', l, '', f));
       } else {
         const scored = notes.map(n => { const t = (n.title || '').toLowerCase(), b = (n.body || '').toLowerCase(); const sc = n.id === q ? 0 : n.id.startsWith(q) ? 1 : t.includes(q) ? 2 : b.includes(q) ? 3 : 9; return { n, sc, bi: b.indexOf(q) }; }).filter(x => x.sc < 9).sort((a, b) => a.sc - b.sc || SB.cmpId(a.n.id, b.n.id)).slice(0, 8);
-        scored.forEach(({ n, sc, bi }) => push('Notes', n.id, T(n.title, 70), sc === 3 ? '…' + SB.plain(n.body).slice(Math.max(0, bi - 30), bi + 60).replace(/\n+/g, ' ') + '…' : '', () => this.go(n.id)));
+        scored.forEach(({ n, sc, bi }) => push('Notes', n.id, T(n.title, 70), sc === 3 ? '…' + stripMarkers(SB.plain(n.body).slice(Math.max(0, bi - 30), bi + 60)).replace(/\n+/g, ' ') + '…' : '', () => this.go(n.id)));
         d.sources.filter(x => (x.title + ' ' + x.author).toLowerCase().includes(q)).slice(0, 3).forEach(x => push('Sources', 'SRC', T(x.title, 60), x.author + (x.year ? ' · ' + x.year : ''), () => this.nav({ view: 'lit', lit: { src: x.id, text: '', page: '' } })));
         d.lit.filter(l => l.text.toLowerCase().includes(q)).slice(0, 3).forEach(l => push('Literature', l.id, T(l.text, 70), '', () => this.nav({ view: 'lit' })));
         d.index.filter(e => e.term.toLowerCase().includes(q)).slice(0, 3).forEach(e => push('Index', '#', e.term, `${e.ids.filter(i => byId[i]).length} notes`, () => this.nav({ view: 'index' })));

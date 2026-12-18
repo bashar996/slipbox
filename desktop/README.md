@@ -12,7 +12,7 @@ npm start        # production build, then open it in Electron
 npm run dist     # installers for the current OS, written to release/ (dmg/zip, nsis, AppImage/deb)
 npm run test:unit   # the sync merge rules
 npm run test:sync   # two copies of the app syncing through the Firebase emulators (needs Java)
-npm test         # build, then an end-to-end smoke test in Electron (on headless Linux: xvfb-run -a npm test)
+npm test         # build, then end-to-end tests in Electron: smoke.mjs and features.mjs (on headless Linux: xvfb-run -a npm test)
 npm run icon     # re-render build/icon.png from build/icon.svg (electron-builder makes .icns/.ico from it)
 ```
 
@@ -37,8 +37,15 @@ Each save writes a temp file and renames it into place, and the previous version
 | `electron/main.cjs` | Window, menu, single-instance lock, file storage, native save dialogs |
 | `electron/preload.cjs` | The narrow `window.slipbox` bridge (load, save, saveFile, reveal, menu events) |
 | `src/core.js` | The design's `slipbox-core.js`: Luhmann IDs, graph layout, review, Markdown export, sample data |
+| `src/format.js` | Live Markdown and `[[` rules, shared with the iPhone (`ios/SlipboxCore` Formatting.swift) |
+| `src/ui/Editor.jsx` | The note text editor: live Markdown, `[[` popover, its own undo |
 | `src/App.jsx` | The design's `Component` logic (state and view models), adapted for local storage |
 | `src/ui/*.jsx` | The design's template as JSX, with style values unchanged (`sx()` turns the CSS strings into style objects) |
+
+## Writing and linking
+
+- **Live Markdown.** A note's text shows its formatting as you type: `**bold**`, `_italic_`, `==highlight==`, `~~strike~~`, `` `code` ``, `# heading`, `- list`, `- [ ] task`, `> quote`. The markers show only on the line you're typing on. ⌘B, ⌘I and ⌘⇧H work, and the **Format** menu has the rest. The rules are `src/format.js`, a port of the iPhone's `Formatting.swift`, so both apps read a note the same way.
+- **`[[` links.** Typing `[[` opens a list of notes (↑↓ to move, ↩ to pick, esc to close). “New note” files a note right after this one and links it.
 
 ## Differences from the design prototype
 

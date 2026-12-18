@@ -1,6 +1,7 @@
 import React from 'react';
 import { sx } from '../sx.js';
 import { PAPER, GLASS, LABEL } from './common.js';
+import { LiveEditor } from './Editor.jsx';
 
 const STEP = 'display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:16px;border-radius:14px;background:rgba(var(--glass),.55);border:1px solid rgba(var(--glass),.8);cursor:pointer';
 const STEP_NUM = "width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:600 12px 'JetBrains Mono'";
@@ -31,7 +32,8 @@ function Article({ v }) {
       <div style={sx("font:600 14px 'JetBrains Mono';color:var(--accent)")}>{N.id}</div>
       {N.editing && <>
         <textarea ref={N.titleRef} value={N.title} onChange={N.onTitle} placeholder="State the idea as a claim" rows={1} style={sx(`field-sizing:content;resize:none;border:0;outline:0;background:transparent;padding:0;margin:0;font:500 ${L.titleSize}/1.15 'Newsreader';letter-spacing:-.01em`)} />
-        <textarea value={N.body} onChange={N.onBody} placeholder="Explain it in your own words, as if to someone who hasn't read the source. Type [[2a]] to link inline." style={sx(`field-sizing:content;min-height:220px;resize:none;border:0;outline:0;background:rgba(var(--paper-rgb-4),.5);border-radius:10px;padding:12px 14px;margin:0 -14px;font:400 ${L.bodySize}/1.6 'Newsreader'`)} />
+        <LiveEditor key={N.id} value={N.body} onChange={N.setBody} suggest={N.suggest} onNewNote={N.newLinked} api={N.edApi} onFocusChange={N.edFocus} label={`Text of note ${N.id}`} placeholder="Explain it in your own words, as if to someone who hasn't read the source. Type [[ to link a note." style={sx(`padding:2px 0;font:400 ${L.bodySize}/1.6 'Newsreader'`)} />
+        <div style={sx('font-size:12px;color:var(--muted);margin-top:-8px')}>**bold** · _italic_ · ==highlight== · - list · &gt; quote · [[ links a note · Format menu for more</div>
         <div style={sx('display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ink-4)')}>
           <span style={sx("font:500 11px 'JetBrains Mono';background:var(--blue-bg);color:var(--blue);padding:2px 6px;border-radius:4px")}>SRC</span>
           <select value={N.source} onChange={N.onSource} style={sx('background:rgba(var(--glass),.7);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;font-size:13px;max-width:min(320px,100%);min-width:0')}><option value="">No source: my own thinking</option>{v.sourceOpts.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
@@ -42,11 +44,16 @@ function Article({ v }) {
         <h1 onClick={N.startEdit} style={sx(`margin:0;font:500 ${L.titleSize}/1.15 'Newsreader';letter-spacing:-.01em;text-wrap:pretty;cursor:text;overflow-wrap:anywhere`)}>{N.titleShown}</h1>
         <div onClick={N.startEdit} style={sx('display:flex;flex-direction:column;gap:14px;cursor:text')}>
           {N.paras.map((p, i) => (
-            <p key={i} style={sx(`margin:0;font:400 ${L.bodySize}/1.62 'Newsreader';text-wrap:pretty;overflow-wrap:anywhere`)}>
-              {p.segs.map((sg, j) => sg.isLink ? <a key={j} onClick={sg.go} title={sg.tip} style={sx("font-family:'JetBrains Mono';font-size:.78em;font-weight:600;background:rgba(var(--accent-rgb),.07);padding:1px 5px;border-radius:4px")}>→ {sg.id}</a>
-                : sg.isBroken ? <span key={j} title={sg.tip} style={sx("font-family:'JetBrains Mono';font-size:.78em;color:var(--faint);text-decoration:line-through;background:rgba(var(--ink-rgb),.05);padding:1px 5px;border-radius:4px")}>→ {sg.id}</span>
-                : <span key={j}>{sg.text}</span>)}
-            </p>
+            <div key={i} className="sbx-fmt" style={sx(`margin:0;font:400 ${L.bodySize}/1.62 'Newsreader';text-wrap:pretty;overflow-wrap:anywhere`)}>
+              {p.lines.map((ln, k) => (
+                <span key={k} className={ln.cls}>
+                  {ln.task && <span className="box" role="img" aria-label={ln.done ? 'Done' : 'Not done'}>{ln.done ? '✓' : ''}</span>}
+                  <span>{ln.segs.map((sg, j) => sg.isLink ? <a key={j} onClick={sg.go} title={sg.tip} className={sg.cls} style={sx("font-family:'JetBrains Mono';font-size:.78em;font-weight:600;background:rgba(var(--accent-rgb),.07);padding:1px 5px;border-radius:4px")}>→ {sg.id}</a>
+                    : sg.isBroken ? <span key={j} title={sg.tip} style={sx("font-family:'JetBrains Mono';font-size:.78em;color:var(--faint);text-decoration:line-through;background:rgba(var(--ink-rgb),.05);padding:1px 5px;border-radius:4px")}>→ {sg.id}</span>
+                    : <span key={j} className={sg.cls || undefined}>{sg.text}</span>)}</span>
+                </span>
+              ))}
+            </div>
           ))}
           {N.noBody && <p style={sx("margin:0;font:italic 400 17px/1.5 'Newsreader';color:var(--faint)")}>No explanation yet. Click to write one.</p>}
         </div>
