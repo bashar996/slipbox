@@ -10,6 +10,19 @@ import UIKit
 /// covers the root's bar, so it needs its own.
 extension View {
     func keyboardDismissControls() -> some View { modifier(KeyboardDismissControls()) }
+
+    /// Taps in this view leave the keyboard up (formatting controls, the [[ suggestions).
+    func keepsKeyboard() -> some View { modifier(KeepsKeyboard()) }
+}
+
+private struct KeepsKeyboard: ViewModifier {
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { TapOutsideDelegate.shared.keep[id] = $0 }
+            .onDisappear { TapOutsideDelegate.shared.keep[id] = nil }
+    }
 }
 
 /// Ends editing in the whole app, whichever field has the keyboard.
@@ -45,14 +58,29 @@ private struct KeyboardDismissControls: ViewModifier {
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
                 keyboardShown = false
             }
+            // A fold can move the keyboard off screen without a hide notification.
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidChangeFrameNotification)) { note in
+                guard let end = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
+                      let screen = note.object as? UIScreen else { return }
+                let onScreen = end.height > 0 && end.intersection(screen.bounds).height > 1
+                if keyboardShown != onScreen { keyboardShown = onScreen }
+            }
     }
 }
 
-/// The thin bar that sits on top of the keyboard: Done on the trailing side.
+/// The thin bar that sits on top of the keyboard: formatting while a note's body has the keyboard
+/// (unless the page shows its own rail), and Done on the trailing side.
 private struct KeyboardDoneBar: View {
+    @Environment(AppState.self) private var app
+
     var body: some View {
-        HStack {
-            Spacer(minLength: 0)
+        HStack(spacing: 0) {
+            if let editor = app.barEditor, editor.isFocused {
+                FormattingBarItems(controller: editor)
+                Divider().frame(height: 24)
+            } else {
+                Spacer(minLength: 0)
+            }
             Button {
                 dismissKeyboard()
             } label: {
@@ -69,6 +97,7 @@ private struct KeyboardDoneBar: View {
         }
         .background(.bar)
         .overlay(alignment: .top) { Divider() }
+        .keepsKeyboard()
     }
 }
 
@@ -99,12 +128,18 @@ private struct TapOutsideToDismiss: UIViewRepresentable {
 @MainActor
 private final class TapOutsideDelegate: NSObject, UIGestureRecognizerDelegate {
     static let shared = TapOutsideDelegate()
+    /// Areas, in window coordinates, where a tap leaves the keyboard up.
+    var keep: [UUID: CGRect] = [:]
 
     @objc func tapped(_ recognizer: UITapGestureRecognizer) {
         recognizer.view?.endEditing(true)
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        if let window = touch.window {
+            let p = touch.location(in: window)
+            if keep.values.contains(where: { $0.contains(p) }) { return false }
+        }
         var view = touch.view
         while let v = view {
             if v is UITextField || v is UITextView || v is UISearchBar { return false }

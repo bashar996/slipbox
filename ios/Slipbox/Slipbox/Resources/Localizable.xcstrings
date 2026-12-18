@@ -6105,6 +6105,116 @@
           }
         }
       }
+    },
+    "Bold" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "غامق"
+          }
+        }
+      }
+    },
+    "Italic" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مائل"
+          }
+        }
+      }
+    },
+    "Highlight" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تظليل"
+          }
+        }
+      }
+    },
+    "Strikethrough" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يتوسطه خط"
+          }
+        }
+      }
+    },
+    "Code" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "رمز"
+          }
+        }
+      }
+    },
+    "Heading" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "عنوان"
+          }
+        }
+      }
+    },
+    "List" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "قائمة"
+          }
+        }
+      }
+    },
+    "Checklist" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "قائمة تحقق"
+          }
+        }
+      }
+    },
+    "Quote" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اقتباس"
+          }
+        }
+      }
+    },
+    "Link to note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اربط بملاحظة"
+          }
+        }
+      }
+    },
+    "Formatting" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "التنسيق"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

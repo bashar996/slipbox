@@ -48,6 +48,7 @@
 		74FDCD0B1D71E632D5FA5505 /* ProjectDraftView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 482A73A05493EE40D720317B /* ProjectDraftView.swift */; };
 		759CA1D07299CA28E2CE19F2 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58D91ACC84FCA1802A7E0586 /* Components.swift */; };
 		793863664CF5A3EAA83AB989 /* Documents.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2ADC3A5EBC4C8C0402F86BF /* Documents.swift */; };
+		7A8C903D4C849D14E8573ED2 /* MarkdownEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE77B21CC58A46DFDE2BA16 /* MarkdownEditor.swift */; };
 		7ED7F44E0AAAEBF9CD65833C /* IBMPlexSansArabic-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BE4FF6F7F7C1F7390975E6A9 /* IBMPlexSansArabic-Medium.ttf */; };
 		80E8BF86EB09A1B1D790E26F /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 08631352763155CCFBE240CE /* Localizable.xcstrings */; };
 		85678F08D169288AC027D602 /* LibraryTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CB77BDDA0A788B14164B387 /* LibraryTab.swift */; };
@@ -57,6 +58,7 @@
 		8CDF7F8BB05096868F442718 /* OFL-HankenGrotesk.txt in Resources */ = {isa = PBXBuildFile; fileRef = F04D9CDB27D8D4D2B2FA168E /* OFL-HankenGrotesk.txt */; };
 		9137951878E6F840259E89A9 /* LinkTypeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DFFFD040B502BCF51631853 /* LinkTypeViews.swift */; };
 		92E0239EA7EB1294704D16F7 /* HankenGrotesk.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C6993BE344AEDCADD7E1FC01 /* HankenGrotesk.ttf */; };
+		963DED0F71F6AFBE3094744C /* MarkdownViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F0F7A720849FCB8721AAE6 /* MarkdownViews.swift */; };
 		99D06864F56864576F38A474 /* TwoPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A9BB5B93F05570953AB4D85 /* TwoPage.swift */; };
 		99E7E9873082710D6CF1B874 /* SlipboxWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C7199E4DD12355DBA5BF2C3 /* SlipboxWidgets.swift */; };
 		9D4059C1BCA59DC2F6BBC7B7 /* LibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DFA745C8EA2DCFAD8DE28F3 /* LibraryStore.swift */; };
@@ -170,6 +172,8 @@
 		417DEC453B56929438BCB47A /* OFL-Newsreader.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-Newsreader.txt"; sourceTree = "<group>"; };
 		482A73A05493EE40D720317B /* ProjectDraftView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDraftView.swift; sourceTree = "<group>"; };
 		4947CFF55B700311CCB9888D /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		49F0F7A720849FCB8721AAE6 /* MarkdownViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownViews.swift; sourceTree = "<group>"; };
+		4AE77B21CC58A46DFDE2BA16 /* MarkdownEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownEditor.swift; sourceTree = "<group>"; };
 		4C7199E4DD12355DBA5BF2C3 /* SlipboxWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlipboxWidgets.swift; sourceTree = "<group>"; };
 		56257431AD15089B03D0FEA8 /* GraphScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphScreen.swift; sourceTree = "<group>"; };
 		5660F8ED4ED0CB3D95D0614A /* LiteratureNotesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiteratureNotesView.swift; sourceTree = "<group>"; };
@@ -364,6 +368,8 @@
 				D2ADC3A5EBC4C8C0402F86BF /* Documents.swift */,
 				38643B3E400C677D518BEB9D /* KeyboardDismiss.swift */,
 				1DFFFD040B502BCF51631853 /* LinkTypeViews.swift */,
+				4AE77B21CC58A46DFDE2BA16 /* MarkdownEditor.swift */,
+				49F0F7A720849FCB8721AAE6 /* MarkdownViews.swift */,
 				0CA891C4940D24CB43BC54A1 /* OriginIcon.swift */,
 				FF25D45FE7C2A8A44741CA6B /* Posture.swift */,
 				DB66658BB0746576F1E11041 /* Preferences.swift */,
@@ -819,6 +825,8 @@
 				24389518B519245FD78F9102 /* LinkComposer.swift in Sources */,
 				9137951878E6F840259E89A9 /* LinkTypeViews.swift in Sources */,
 				BD445BEC018A59B1D445DC2D /* LiteratureNotesView.swift in Sources */,
+				7A8C903D4C849D14E8573ED2 /* MarkdownEditor.swift in Sources */,
+				963DED0F71F6AFBE3094744C /* MarkdownViews.swift in Sources */,
 				AD76F7E6C431DDB98BC824D3 /* NotePage.swift in Sources */,
 				29F48A70BD6ADADFFBF52540 /* OriginIcon.swift in Sources */,
 				EBA2B7D86C238EBE31DAA6E8 /* Posture.swift in Sources */,

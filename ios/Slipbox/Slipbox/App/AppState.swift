@@ -71,6 +71,9 @@ final class AppState {
     /// A "[[" being typed in the note's body, and a suggestion picked for it (item 5).
     var inlineLink: InlineLinkState?
     var inlineLinkPick: InlineLinkPick?
+    /// The note editor whose formatting goes in the bar above the keyboard (item 6); nil when the page
+    /// shows its own rail.
+    var barEditor: MarkdownEditorController?
 
     var snapshot: Snapshot {
         Snapshot(tab: tab, currentNote: currentNote, editing: editing, boxSide: boxSide, librarySection: librarySection,

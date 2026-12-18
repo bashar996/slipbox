@@ -171,3 +171,22 @@ Typing `[[` in a note's body opens suggestions for the text after it, up to the 
 In SlipboxCore: `openInlineLink(in:caret:)`, `completeInlineLink(in:_:id:)` and `inlineLinkSuggestions(_:in:excluding:)` (Text.swift), with offsets in UTF-16 like the Mac app, so D1 can share the rules. Tests: `InlineLinkTests`.
 
 Checked in the Duo simulator: open (page A list, pick 1a) and closed (list above the keyboard, New note “quiet” → `[[2a1a]]`).
+
+## Formatting (item 6)
+
+The body is still plain Markdown text (sync, export and the Mac see the same characters). What changed is how it's written and read:
+
+- **As you type:** `**bold**`, `_italic_` or `*italic*`, `~~strike~~`, `==highlight==`, `` `code` ``, `[[id]]`; lines starting `# `, `> `, `- ` and `- [ ] `. Styles nest and combine on one line (`**bold _italic_ inside**`, `***both***`).
+- **Markers only on the current line:** elsewhere `**`, `_`, `[[` and the rest are hidden and only the styling shows; on the line with the caret they show small and faint. List and checklist markers stay visible, muted.
+- **Select, then style:** selected text gets Bold, Italic, Highlight, Strikethrough and Code at the top of the edit menu. ⌘B and ⌘I work from a keyboard. Styling a styled selection removes the markers.
+- **Symbol rail on the Duo:** with two pages, a column on the note's page while the body has the keyboard: Bold, Italic, Highlight, Heading, List, Quote, Link to note, Code (it scrolls when the keyboard leaves little room). With one page the same controls sit in the bar above the keyboard, before Done. Buttons show which styles are on at the caret (and say so to VoiceOver), and never put the keyboard away.
+- **Reading:** markers are gone; lists get bullets, checklists boxes, quotes a rule, headings weight; `[[id]]` stays a chip that opens the note.
+- No `/` menu: a note is one idea, not a page of blocks.
+
+The editor is a `UITextView` (`Shared/MarkdownEditor.swift`), since SwiftUI's text field can't style text as it's typed. It never changes characters on its own: smart quotes, dashes and smart insert are off, and the store's copy is only pushed back into the view when it changed elsewhere (sync, a picked `[[link]]`). Rules in SlipboxCore (`Formatting.swift`: `formatLine`, `applyFormat`, `inlineStyle(at:in:)`), UTF-16 offsets like the Mac. Tests: `FormattingTests`.
+
+Not yet: previews (search snippets, the Mac) still show the raw markers; `plain()` should drop them in both apps together, with D1. In the editor VoiceOver reads the raw markers; the reading view reads clean text.
+
+A fold rebuilds the pages: the editor gives up the keyboard as it leaves the window, and the keyboard bar now also follows the keyboard's frame, so no empty Done bar is left behind.
+
+Checked in the Duo simulator: open (rail, nested bold and italic, highlight, code, list, quote, markers hidden off the current line, `[[` pick with Return, reading view) and closed (formatting bar, Bold with no selection inserts a pair and shows as on), the selection menu (Select › Highlight), and folding closed and open with the keyboard up.
