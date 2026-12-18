@@ -8,6 +8,7 @@ struct LiteratureNotesView: View {
     @Environment(BoxStore.self) private var store
     @Environment(AppState.self) private var app
     @Environment(\.posture) private var posture
+    @State private var importingHighlights = false
 
     var body: some View {
         let sources = store.box.sources
@@ -17,6 +18,9 @@ struct LiteratureNotesView: View {
                 VStack(alignment: .leading, spacing: 22) {
                     LibraryHeader(title: "Literature notes",
                                   intro: "Short, selective, in your own words, with the page. They stay with their source. The thinking happens when you develop them into permanent notes.")
+                    Button("Bring in highlights…", systemImage: "square.and.arrow.down") { importingHighlights = true }
+                        .buttonStyle(LibraryLinkStyle(style: .controlStrong, color: .accent))
+                        .accessibilityHint(Text("From Kindle, Readwise or a PDF, into the inbox."))
                     if sources.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
                             EmptyStateText("Literature notes belong to a source.")
@@ -45,6 +49,7 @@ struct LiteratureNotesView: View {
                 .libraryPagePadding(posture.isRegular)
             }
         }
+        .fullScreenCover(isPresented: $importingHighlights) { HighlightsImportFlow() }
     }
 
     private func group(_ source: Source, notes: [LitNote], add: @escaping () -> Void) -> some View {
@@ -52,7 +57,7 @@ struct LiteratureNotesView: View {
             HStack(alignment: .bottom, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     UserText(text: source.title, style: .bookTitle)
-                    UserText(text: "\(source.author) · \(source.year)", style: .supporting, color: .ink4)
+                    UserText(text: jsTrim(source.year).isEmpty ? source.author : "\(source.author) · \(source.year)", style: .supporting, color: .ink4)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
