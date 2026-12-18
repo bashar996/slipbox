@@ -10,6 +10,8 @@ import SwiftUI
 /// In compact width each tab composes its own single page, so this view is only used in regular width.
 struct TwoPage<A: View, B: View>: View {
     @Environment(\.posture) private var posture
+    /// Equal pages open flat, for two things side by side (the face-off), instead of a context column.
+    var balanced = false
     @ViewBuilder var pageA: A
     @ViewBuilder var pageB: B
 
@@ -25,7 +27,7 @@ struct TwoPage<A: View, B: View>: View {
                 ArrangementView {
                     pageA.page(.a)
                         // Open flat, page A is the narrower context column. Folded, the system splits at the fold.
-                        .splitArrangementLayoutRatio(posture == .open ? 0.34 : nil)
+                        .splitArrangementLayoutRatio(posture == .open && !balanced ? 0.34 : nil)
                 } secondary: {
                     pageB.page(.b)
                 }

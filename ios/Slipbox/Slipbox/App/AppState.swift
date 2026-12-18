@@ -13,7 +13,11 @@ enum LibrarySection: String, Codable, Hashable {
 }
 
 /// What page A of the Box tab shows.
-enum BoxSide: String, Codable, Hashable { case sequence, connections }
+enum BoxSide: String, Codable, Hashable { case sequence, connections, map }
+
+/// The Inbox's two jobs on two pages (item 7): Sort files slips fast by dropping them on the slip-box;
+/// Process writes one slip properly. One page always processes.
+enum InboxMode: String, Codable, Hashable { case sort, process }
 
 /// Where the graph was opened from, so Back returns there and the right tab stays selected.
 enum GraphOrigin: String, Codable, Hashable { case box, library }
@@ -74,6 +78,8 @@ final class AppState {
     /// The note editor whose formatting goes in the bar above the keyboard (item 6); nil when the page
     /// shows its own rail.
     var barEditor: MarkdownEditorController?
+    var inboxMode: InboxMode = .process
+    var faceOffPair: FaceOffPair?
 
     var snapshot: Snapshot {
         Snapshot(tab: tab, currentNote: currentNote, editing: editing, boxSide: boxSide, librarySection: librarySection,

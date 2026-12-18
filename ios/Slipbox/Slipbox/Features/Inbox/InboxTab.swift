@@ -14,6 +14,7 @@ struct InboxTab: View {
     @Environment(AppState.self) private var app
     @Environment(\.posture) private var posture
     @State private var filed = 0
+    @State private var sortRequest: SlipSortRequest?
 
     /// The slip being processed, if its draft still points at a slip in the inbox.
     private var slip: Fleeting? { app.processing.flatMap { store.slip($0.fid) } }
@@ -23,13 +24,20 @@ struct InboxTab: View {
             Group {
                 if posture.isRegular {
                     TwoPage {
-                        if let slip {
-                            ProcessPage(part: .a, slip: slip, file: file, discard: discard)
-                        } else {
-                            SlipList(selected: nil, pick: pick)
+                        VStack(spacing: 0) {
+                            InboxModeSwitcher()
+                            if app.inboxMode == .sort {
+                                SlipList(selected: nil, sorting: true, pick: pick, ask: ask)
+                            } else if let slip {
+                                ProcessPage(part: .a, slip: slip, file: file, discard: discard)
+                            } else {
+                                SlipList(selected: nil, sorting: false, pick: pick, ask: ask)
+                            }
                         }
                     } pageB: {
-                        if let slip {
+                        if app.inboxMode == .sort {
+                            SortOutline()
+                        } else if let slip {
                             ProcessPage(part: .b, slip: slip, file: file, discard: discard)
                         } else {
                             EmptyStateText("Pick a slip to process it.")
@@ -39,13 +47,13 @@ struct InboxTab: View {
                         }
                     }
                 } else {
-                    SlipList(selected: nil, pick: pick)
+                    SlipList(selected: nil, sorting: false, pick: pick, ask: ask)
                         .page(.a)
                 }
             }
             .background { Backdrop() }
             .toolbar {
-                if posture.isRegular, let slip { SlipStepper { step(from: slip, by: $0) } }
+                if posture.isRegular, app.inboxMode == .process, let slip { SlipStepper { step(from: slip, by: $0) } }
                 SearchToolbarItem()
             }
             .navigationDestination(isPresented: processingPushed) {
@@ -60,9 +68,11 @@ struct InboxTab: View {
                 }
             }
         }
+        .sheet(item: $sortRequest) { SlipSortSheet(request: $0) }
         .sensoryFeedback(.success, trigger: filed)
         .onChange(of: app.tab, initial: true) { startProcessingIfRegular() }
         .onChange(of: posture) { startProcessingIfRegular() }
+        .onChange(of: app.inboxMode) { startProcessingIfRegular() }
         #if DEBUG
         .onAppear(perform: applyDebugLaunchArguments)
         #endif
@@ -80,11 +90,16 @@ struct InboxTab: View {
 
     // MARK: Actions
 
-    private func pick(_ slip: Fleeting) { app.process(slip.id) }
+    private func pick(_ slip: Fleeting) {
+        app.process(slip.id)
+        app.inboxMode = .process
+    }
+
+    private func ask(_ request: SlipSortRequest) { sortRequest = request }
 
     /// In regular width, opening the Inbox with slips and no draft starts processing the first slip.
     private func startProcessingIfRegular() {
-        guard posture.isRegular, app.tab == .inbox, slip == nil, let first = store.box.fleeting.first else { return }
+        guard posture.isRegular, app.tab == .inbox, app.inboxMode == .process, slip == nil, let first = store.box.fleeting.first else { return }
         app.processing = ProcessDraft(fid: first.id)
     }
 
@@ -146,7 +161,10 @@ private struct SlipStepper: ToolbarContent {
 /// Yellow slips, newest first, each with its text, origin and age.
 private struct SlipList: View {
     let selected: String?
+    /// Sort mode: slips can be dragged across the fold.
+    let sorting: Bool
     let pick: (Fleeting) -> Void
+    let ask: (SlipSortRequest) -> Void
     @Environment(BoxStore.self) private var store
 
     var body: some View {
@@ -166,7 +184,11 @@ private struct SlipList: View {
                                 .accessibilityHidden(true)
                         }
                     }
-                    SupportingText("Fleeting notes are reminders, not knowledge. Process each within a day or two, or let it go.")
+                    if sorting {
+                        SupportingText("Hold a slip and drag it across to the note it belongs with.")
+                    } else {
+                        SupportingText("Fleeting notes are reminders, not knowledge. Process each within a day or two, or let it go.")
+                    }
                 }
                 .padding(.horizontal, 4)
                 .padding(.top, 2)
@@ -174,6 +196,7 @@ private struct SlipList: View {
 
                 ForEach(Array(slips.enumerated()), id: \.element.id) { i, slip in
                     SlipRow(slip: slip, now: store.now, selected: slip.id == selected) { pick(slip) }
+                        .slipSortActions(slip, draggable: sorting, ask: ask)
                         .riseIn(delay: Double(min(i, 8)) * 0.035)
                 }
 

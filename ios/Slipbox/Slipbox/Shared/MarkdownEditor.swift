@@ -74,6 +74,10 @@ struct MarkdownEditor: UIViewRepresentable {
         tv.delegate = context.coordinator
         tv.controller = controller
         tv.isScrollEnabled = false
+        // Without scrolling, the text's width becomes the view's natural width; let SwiftUI's width win,
+        // or a fold to a narrower page leaves the text running past its box.
+        tv.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        tv.setContentHuggingPriority(.defaultLow, for: .horizontal)
         tv.backgroundColor = .clear
         tv.textContainerInset = .zero
         tv.textContainer.lineFragmentPadding = 0

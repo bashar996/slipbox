@@ -6215,6 +6215,326 @@
           }
         }
       }
+    },
+    "Map" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الخريطة"
+          }
+        }
+      }
+    },
+    "Around %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "حول %@"
+          }
+        }
+      }
+    },
+    "Map depth" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "عمق الخريطة"
+          }
+        }
+      }
+    },
+    "Tap a dot to read it here." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "انقر على نقطة لتقرأها هنا."
+          }
+        }
+      }
+    },
+    "Inbox mode" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "وضع الوارد"
+          }
+        }
+      }
+    },
+    "Sort" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "فرز"
+          }
+        }
+      }
+    },
+    "Process" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "معالجة"
+          }
+        }
+      }
+    },
+    "Search the slip-box" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ابحث في صندوق البطاقات"
+          }
+        }
+      }
+    },
+    "No notes yet. Process a slip to file the first one." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا ملاحظات بعد. عالج قصاصة لتحفظ أول ملاحظة."
+          }
+        }
+      }
+    },
+    "No notes match." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا ملاحظات مطابقة."
+          }
+        }
+      }
+    },
+    "Drop a slip on a note to file it under that note or link to it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أفلت قصاصة على ملاحظة لتحفظها بعدها أو تربطها بها."
+          }
+        }
+      }
+    },
+    "File under %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "احفظ بعد %@"
+          }
+        }
+      }
+    },
+    "Link to %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اربط بـ %@"
+          }
+        }
+      }
+    },
+    "%@ %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Drop" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أفلت"
+          }
+        }
+      }
+    },
+    "File under…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "احفظ بعد…"
+          }
+        }
+      }
+    },
+    "Hold a slip and drag it across to the note it belongs with." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اضغط مطولًا على قصاصة واسحبها إلى الملاحظة التي تنتمي إليها."
+          }
+        }
+      }
+    },
+    "Still open" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ما زال مفتوحًا"
+          }
+        }
+      }
+    },
+    "Left open. It stays in Review under Open contradictions." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تُرك مفتوحًا. يبقى في المراجعة تحت التناقضات المفتوحة."
+          }
+        }
+      }
+    },
+    "Resolve" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "احسم"
+          }
+        }
+      }
+    },
+    "One of these notes is gone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "إحدى هاتين الملاحظتين لم تعد موجودة."
+          }
+        }
+      }
+    },
+    "Contradicts %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يناقض %@"
+          }
+        }
+      }
+    },
+    "Why you linked them" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لماذا ربطتهما"
+          }
+        }
+      }
+    },
+    "No reason written yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لم يُكتب سبب بعد."
+          }
+        }
+      }
+    },
+    "Read both" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اقرأ الاثنتين"
+          }
+        }
+      }
+    },
+    "Write what resolves it" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اكتب ما يحسم الأمر"
+          }
+        }
+      }
+    },
+    "What resolves it?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ما الذي يحسم الأمر؟"
+          }
+        }
+      }
+    },
+    "It becomes %@, after %@, linked to both." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تصبح %1$@ بعد %2$@، مرتبطة بالاثنتين."
+          }
+        }
+      }
+    },
+    "Resolves the contradiction between %@ and %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تحسم التناقض بين %1$@ و%2$@."
+          }
+        }
+      }
+    },
+    "Filed as %@. Explain it in your own words." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "حُفظت باسم %@. اشرحها بكلماتك."
+          }
+        }
+      }
+    },
+    "Face-off" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مواجهة"
+          }
+        }
+      }
+    },
+    "Shows both notes side by side." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يعرض الملاحظتين جنبًا إلى جنب."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

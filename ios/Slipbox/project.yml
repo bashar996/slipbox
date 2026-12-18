@@ -81,6 +81,10 @@ targets:
             UTTypeDescription: Slipbox note
             UTTypeConformsTo: [public.data]
             UTTypeTagSpecification: {}
+          - UTTypeIdentifier: app.slipbox.slip
+            UTTypeDescription: Slipbox inbox slip
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification: {}
         UILaunchScreen:
           UIColorName: bg
         UIApplicationSceneManifest:

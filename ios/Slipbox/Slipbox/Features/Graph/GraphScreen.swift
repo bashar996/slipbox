@@ -255,7 +255,7 @@ struct GraphModel {
 
 /// The drawing and the node buttons. Animatable so nodes glide from their old positions when the
 /// centre changes: `phase` runs from `generation - 1` to `generation`.
-private struct GraphCanvas: View, Animatable {
+struct GraphCanvas: View, Animatable {
     let model: GraphModel
     let glideFrom: [String: CGPoint]
     nonisolated var phase: Double
@@ -534,7 +534,7 @@ private struct SelectedCard: View {
 }
 
 /// One line of the legend: a short sample of the edge style and its name.
-private struct LegendRow<Label: View>: View {
+struct LegendRow<Label: View>: View {
     enum Kind { case sequence, reason, noReason, typed(LinkType) }
     let kind: Kind
     @ViewBuilder var label: Label

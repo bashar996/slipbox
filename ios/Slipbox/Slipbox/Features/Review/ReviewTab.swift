@@ -298,11 +298,11 @@ struct ReviewTab: View {
         .buttonStyle(.plain)
     }
 
-    /// Two notes that contradict each other, and why. Opens the first; the face-off view comes with item 7.
+    /// Two notes that contradict each other, and why. Opens the face-off.
     private func contradictionRow(_ c: Review.Contradiction) -> some View {
         let byId = store.liveById
         return Button {
-            app.open(c.from, in: store)
+            app.faceOff(c.from, c.to)
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {

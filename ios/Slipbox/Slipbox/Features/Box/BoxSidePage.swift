@@ -21,7 +21,11 @@ struct BoxSidePage: View {
         VStack(spacing: 12) {
             Picker("This page shows", selection: $app.boxSide) {
                 Text("Sequence").tag(BoxSide.sequence)
-                Text("Connections · \(note.links.count + backs.count)").tag(BoxSide.connections)
+                // Three segments leave no room for the count; VoiceOver still hears it.
+                Text("Connections")
+                    .accessibilityLabel(Text("Connections · \(note.links.count + backs.count)"))
+                    .tag(BoxSide.connections)
+                Text("Map").tag(BoxSide.map)
             }
             .pickerStyle(.segmented)
             .padding(.horizontal, 12)
@@ -30,6 +34,7 @@ struct BoxSidePage: View {
             switch app.boxSide {
             case .sequence: SequenceList(note: note, actions: actions)
             case .connections: ConnectionsList(note: note, backs: backs, actions: actions)
+            case .map: MapSide(note: note, actions: actions)
             }
         }
         }
@@ -401,6 +406,7 @@ private struct LinkCard: View {
     let actions: BoxActions
 
     @Environment(BoxStore.self) private var store
+    @Environment(AppState.self) private var app
 
     var body: some View {
         let gone = target == nil
@@ -441,7 +447,17 @@ private struct LinkCard: View {
                     .typeStyle(.reason)
                     .foregroundStyle(.token(.ink))
                     .frame(minHeight: 32)
-                LinkTypeMenu(type: link.type) { store.setLinkType(from: from, to: link.to, type: $0) }
+                HStack(spacing: 12) {
+                    LinkTypeMenu(type: link.type) { store.setLinkType(from: from, to: link.to, type: $0) }
+                    if link.type == .contradicts {
+                        Button("Face-off", systemImage: "arrow.left.arrow.right") { app.faceOff(from, link.to) }
+                            .buttonStyle(.plain)
+                            .typeStyle(.control)
+                            .foregroundStyle(.token(.accent))
+                            .frame(minHeight: 44)
+                            .accessibilityHint(Text("Shows both notes side by side."))
+                    }
+                }
             }
         }
         .padding(.horizontal, 12)
@@ -516,5 +532,83 @@ private struct FlowLayout: Layout {
         }
         if !row.items.isEmpty { rows.append(row) }
         return rows
+    }
+}
+
+// MARK: Map (item 7)
+
+/// The note's neighbourhood as a small graph, coloured by link type. The note stays on page B;
+/// tapping a dot reads that note there. Every dot is also a button with its ID, title and links.
+private struct MapSide: View {
+    let note: Note
+    let actions: BoxActions
+
+    @Environment(BoxStore.self) private var store
+    @Environment(AppState.self) private var app
+
+    var body: some View {
+        @Bindable var app = app
+        let model = GraphModel(notes: store.liveNotes, byId: store.liveById, mode: .local,
+                               center: note.id, depth: app.graphDepth, picked: nil)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center) {
+                Text("Around \(isolatedID(note.id))")
+                    .typeStyle(.sectionLabel)
+                    .foregroundStyle(.token(.muted))
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                Picker("Map depth", selection: $app.graphDepth) {
+                    Text("1 step").tag(1)
+                    Text("2 steps").tag(2)
+                }
+                .pickerStyle(.segmented)
+                .fixedSize()
+            }
+            GeometryReader { proxy in
+                GraphCanvas(model: model, glideFrom: [:], phase: 1, generation: 1, fades: false,
+                            region: CGRect(origin: .zero, size: proxy.size).insetBy(dx: 28, dy: 28),
+                            zoom: 1, pan: .zero, showTitles: false,
+                            select: actions.open, open: actions.open, recenter: actions.open)
+                    .overlay {
+                        if model.graph.count == 1 {
+                            EmptyStateText("No connections yet. Link it to something, or continue the thought.")
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 24)
+                        }
+                    }
+            }
+            .frame(minHeight: 220)
+            .background {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(.token(.paper).opacity(0.5))
+                    .strokeBorder(.token(.rule), lineWidth: 1)
+            }
+            legend(model)
+            Text("Tap a dot to read it here.")
+                .typeStyle(.supporting)
+                .foregroundStyle(.token(.ink4))
+        }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 12)
+    }
+
+    private func legend(_ model: GraphModel) -> some View {
+        let present = Set(model.graph.edges.compactMap(\.type))
+        let hasSequence = model.graph.edges.contains { $0.kind == .sequence }
+        let hasPlain = model.graph.edges.contains { $0.kind == .link && $0.type == nil }
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) { legendItems(present, hasSequence, hasPlain) }
+            VStack(alignment: .leading, spacing: 2) { legendItems(present, hasSequence, hasPlain) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func legendItems(_ present: Set<LinkType>, _ sequence: Bool, _ plain: Bool) -> some View {
+        ForEach(LinkType.allCases.filter(present.contains), id: \.self) { t in
+            LegendRow(kind: .typed(t)) { Text(t.label) }
+        }
+        if plain { LegendRow(kind: .reason) { Text("Link") } }
+        if sequence { LegendRow(kind: .sequence) { Text("Sequence") } }
     }
 }
