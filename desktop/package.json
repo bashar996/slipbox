@@ -11,7 +11,7 @@
     "test": "vite build && node scripts/smoke.mjs && node scripts/features.mjs",
     "icon": "node scripts/icon.mjs",
     "test:sync": "vite build && npx --yes firebase-tools@15 emulators:exec --only auth,firestore --project demo-slipbox --config firebase/firebase.json \"node scripts/sync-e2e.mjs\"",
-    "test:unit": "node --test src/sync/model.test.mjs src/core.test.mjs src/format.test.mjs src/suggest.test.mjs"
+    "test:unit": "node --test src/sync/model.test.mjs src/core.test.mjs src/format.test.mjs src/suggest.test.mjs src/highlights.test.mjs"
   },
   "author": "Slipbox",
   "license": "UNLICENSED",
@@ -82,5 +82,8 @@
         "rank": "Alternate"
       }
     ]
+  },
+  "dependencies": {
+    "pdfjs-dist": "^5.7.284"
   }
 }

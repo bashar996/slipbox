@@ -4,6 +4,7 @@ import React from 'react';
 import { SB } from './core.js';
 import { LT, LT_ORDER, ltLabel, NOTE_MIME, dragNote, hasNote } from './ui/linkTypes.js';
 import { suggestLinks, notRelatedKey } from './suggest.js';
+import { parseMyClippings, parseKindleNotebook, parseReadwiseExport, mergeBooks, importHighlights, knownQuotes, hasHighlight, quoteLine, normalizedQuote } from './highlights.js';
 import { formatLine, formattedText, inlineLinkSuggestions, stripMarkers, S as FS } from './format.js';
 import { Shell } from './ui/Shell.jsx';
 import { getThemeSetting, setThemeSetting, watchSystemTheme, resolveTheme } from './theme.js';
@@ -27,7 +28,7 @@ const MOD = IS_MAC ? '⌘' : 'Ctrl ';
 const TITLE_BAR = !!(bridge() && bridge().platform === 'darwin');
 
 export default class App extends React.Component {
-  state = { cloud: { checked: false, user: null, status: 'off', error: '', at: 0 }, acctForm: { mode: 'link', email: '', password: '', busy: '', sent: false, paste: '', info: '' }, theme: getThemeSetting(), dark: false, ready: false, profile: { name: '' }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', proc: null, w: typeof window !== 'undefined' ? window.innerWidth : 1400, navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', url: '', err: '' }, srcLink: null, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, split: null, acct: false, settings: false, confirm: null, side: 'links', mapDepth: 1, notRelated: readNotRelated(), linkSheet: null, dragOver: false, beside: null, lastBeside: null, besideW: 0.5, resolving: null, inboxMode: 'process', slipSel: [], drafts: {}, sortOver: null, notePick: null, toast: null, sync: 'synced', importErr: '', revTouched: {}, dataPath: '' };
+  state = { cloud: { checked: false, user: null, status: 'off', error: '', at: 0 }, acctForm: { mode: 'link', email: '', password: '', busy: '', sent: false, paste: '', info: '' }, theme: getThemeSetting(), dark: false, ready: false, profile: { name: '' }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', proc: null, w: typeof window !== 'undefined' ? window.innerWidth : 1400, navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', url: '', err: '' }, srcLink: null, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, split: null, acct: false, settings: false, confirm: null, side: 'links', mapDepth: 1, notRelated: readNotRelated(), linkSheet: null, dragOver: false, beside: null, lastBeside: null, besideW: 0.5, resolving: null, inboxMode: 'process', slipSel: [], drafts: {}, sortOver: null, notePick: null, imp: null, toast: null, sync: 'synced', importErr: '', revTouched: {}, dataPath: '' };
   palRef = el => { if (el) setTimeout(() => el.focus(), 0); };
   capRef = el => { if (el) setTimeout(() => el.focus(), 0); };
   titleRef = el => { if (el && !el.value) setTimeout(() => el.focus(), 0); };
@@ -44,9 +45,10 @@ export default class App extends React.Component {
     window.addEventListener('resize', this.onResize); window.addEventListener('keydown', this.onKey); window.addEventListener('beforeunload', this.onUnload);
     const b = bridge(); if (b && b.onMenu) this._offMenu = b.onMenu(cmd => this.menu(cmd));
     // Slips from ⌥Space, the Dock or the menu bar extra (D6), filed by the main process.
+    if (b && b.onImportFile) this._offImport = b.onImportFile(f => { this.openImport(); this.importFiles([{ name: f.name, bytes: f.data }]); });
     if (b && b.onSlip) this._offSlip = b.onSlip(slip => { if (!this.state.d || this.state.d.fleeting.some(f => f.id === slip.id)) return; this.upd(d => { d.fleeting.unshift(slip); }); });
   }
-  componentWillUnmount() { clearTimeout(this._sv); clearTimeout(this._tt); window.removeEventListener('resize', this.onResize); window.removeEventListener('keydown', this.onKey); window.removeEventListener('beforeunload', this.onUnload); if (this._offMenu) this._offMenu(); if (this._offSlip) this._offSlip(); if (this._offTheme) this._offTheme(); }
+  componentWillUnmount() { clearTimeout(this._sv); clearTimeout(this._tt); window.removeEventListener('resize', this.onResize); window.removeEventListener('keydown', this.onKey); window.removeEventListener('beforeunload', this.onUnload); if (this._offMenu) this._offMenu(); if (this._offSlip) this._offSlip(); if (this._offImport) this._offImport(); if (this._offTheme) this._offTheme(); }
 
   // --- storage ---------------------------------------------------------------
   async boot() {
@@ -137,6 +139,7 @@ export default class App extends React.Component {
     else if (cmd === 'focus') { if (s.view === 'note' && s.cur) this.setFocus(); }
     else if (cmd.startsWith('open:')) { const id = cmd.slice(5); if (s.d.notes.some(n => n.id === id && !n.deleted)) this.go(id); }
     else if (cmd === 'inbox') this.nav({ view: 'inbox' });
+    else if (cmd === 'importHighlights') this.openImport();
     else if (cmd.startsWith('toast:')) this.toast(cmd.slice(6));
     else if (cmd.startsWith('fmt:')) { const ed = this._ed; if (ed && ed.root && document.activeElement === ed.root) ed.format(cmd.slice(4)); }
   }
@@ -149,6 +152,7 @@ export default class App extends React.Component {
       if (s.confirm) return this.setState({ confirm: null });
       if (s.linkSheet) return this.setState({ linkSheet: null });
       if (s.notePick) return this.setState({ notePick: null });
+      if (s.imp) return this.setState({ imp: null });
       if (s.split) return this.setState({ split: null });
       if (s.cap) return this.setState({ cap: false });
       if (s.settings) return this.setState({ settings: false });
@@ -159,7 +163,7 @@ export default class App extends React.Component {
       if (s.focus) return this.setFocus(false);
       return;
     }
-    if (typing || e.metaKey || e.ctrlKey || e.altKey || s.pal.open || s.cap || s.confirm || s.linkSheet || s.notePick || s.split || s.settings) return;
+    if (typing || e.metaKey || e.ctrlKey || e.altKey || s.pal.open || s.cap || s.confirm || s.linkSheet || s.notePick || s.imp || s.split || s.settings) return;
     if (e.key === 'n' || e.key === 'N') { e.preventDefault(); this.openCap(); }
     else if (e.key === '[' && s.w >= 900) { e.preventDefault(); this.toggleSide(); }
     else if (e.key === '/') { e.preventDefault(); this.setState({ pal: { open: true, q: '', sel: 0 } }); }
@@ -441,6 +445,73 @@ export default class App extends React.Component {
     const pick = await b.popupMenu([{ id: 'process', label: 'Process' }, { separator: true }, { id: 'file', label: n > 1 ? `File ${n} Slips Under…` : 'File Under…' }, { id: 'link', label: n > 1 ? `Link ${n} Slips To…` : 'Link To…' }]);
     if (pick === 'process') this.setState({ inboxMode: 'process', proc: this.procFor(fid) });
     else if (pick === 'file' || pick === 'link') this.setState({ notePick: { fids: sel, choice: pick, q: '', sel: 0 } });
+  }
+  // --- Import highlights (D7) ---------------------------------------------------------------
+  openImport() {
+    if (this.state.imp) return;
+    this.setState({ imp: { books: [], sel: null, show: 'new', off: {}, busy: '', err: '', drop: false, rw: { has: false, form: false, token: '' } } });
+    const b = bridge(); if (b && b.readwise) b.readwise.has().then(has => this.setImp(im => ({ rw: Object.assign({}, im.rw, { has }) })));
+  }
+  setImp(fn) { this.setState(st => st.imp ? { imp: Object.assign({}, st.imp, typeof fn === 'function' ? fn(st.imp) : fn) } : null); }
+  addBooks(books, err) {
+    this.setImp(im => { const all = mergeBooks(im.books.concat(books)); const firstNew = books[0] && all.find(x => x.origin === books[0].origin && x.title.toLowerCase() === books[0].title.toLowerCase()); return { books: all, sel: firstNew ? firstNew.origin + '|' + firstNew.title.toLowerCase() : im.sel, busy: '', err: err || (books.length ? '' : 'No highlights found in that file.') }; });
+  }
+  // Files from the open panel, a drop, or the Dock: My Clippings.txt, the Kindle notebook (HTML), a PDF.
+  async importFiles(files) {
+    const books = []; let err = '';
+    for (const f of files) {
+      const name = f.name || 'file', lower = name.toLowerCase();
+      try {
+        this.setImp({ busy: `Reading ${name}…` });
+        if (lower.endsWith('.pdf')) { const { readPdfHighlights } = await import('./pdfRead.js'); const bytes = f.bytes ? new Uint8Array(f.bytes) : new Uint8Array(await f.file.arrayBuffer()); books.push(...await readPdfHighlights(bytes, name)); }
+        else { const text = f.text != null ? f.text : await f.file.text(); books.push(...(/<html|class=["']noteText/i.test(text) ? parseKindleNotebook(text) : parseMyClippings(text))); }
+      } catch (e) { err = `Couldn't read ${name}.`; }
+    }
+    this.addBooks(books, err);
+  }
+  async readwiseSync() {
+    const b = bridge(); if (!b || !b.readwise) return;
+    this.setImp({ busy: 'Fetching from Readwise…', err: '' });
+    const r = await b.readwise.fetch();
+    if (!r.ok) return this.setImp({ busy: '', err: r.error });
+    this.addBooks(r.pages.flatMap(p => parseReadwiseExport(p).books));
+  }
+  vImport(s, d) {
+    const im = s.imp; if (!im) return { open: false };
+    const T = SB.trunc, known = knownQuotes(d), b = bridge();
+    const key = bk => bk.origin + '|' + bk.title.toLowerCase();
+    const isNew = h => !hasHighlight(d, h, known);
+    const books = im.books.map(bk => { const fresh = bk.highlights.filter(isNew).length; return { key: key(bk), bk, title: T(bk.title, 44), meta: `${bk.origin} · ${bk.highlights.length}`, fresh, freshText: fresh ? `${fresh} new` : 'all in', on: key(bk) === im.sel, pick: () => this.setImp({ sel: key(bk) }), tint: bk.origin === 'PDF' ? 'rgba(var(--accent-rgb),.22)' : bk.origin === 'Readwise' ? 'rgba(var(--blue-rgb),.22)' : 'rgba(var(--gold-rgb),.3)' }; });
+    const cur = books.find(x => x.on) || books[0];
+    const offKey = (bk, h) => key(bk) + '#' + normalizedQuote(h.text);
+    let rows = [], picked = [];
+    if (cur) {
+      const all = cur.bk.highlights.map(h => ({ h, fresh: isNew(h) }));
+      picked = all.filter(x => x.fresh && !im.off[offKey(cur.bk, x.h)]).map(x => x.h);
+      rows = all.filter(x => im.show === 'all' || x.fresh).map(x => { const k = offKey(cur.bk, x.h), on = x.fresh && !im.off[k]; return { key: k, text: quoteLine({ text: x.h.text, page: '' }), page: x.h.page ? `p. ${x.h.page}` : '', note: x.h.note, hasNote: !!x.h.note, fresh: x.fresh, on, label: x.fresh ? `${on ? 'Send' : "Don't send"}: ${T(x.h.text, 80)}` : `Already in your box: ${T(x.h.text, 80)}`, toggle: () => { if (x.fresh) this.setImp(i => ({ off: Object.assign({}, i.off, { [k]: !i.off[k] }) })); } }; });
+    }
+    const send = () => {
+      if (!cur || !picked.length) return;
+      let n = 0; this.upd(dd => { n = importHighlights(dd, cur.bk, picked, Date.now()); });
+      const rest = books.filter(x => x.key !== cur.key && x.fresh);
+      this.setImp({ sel: rest[0] ? rest[0].key : cur.key });
+      this.toast(`${picked.length} highlight${picked.length > 1 ? 's' : ''} from ${T(cur.bk.title, 30)} went to the inbox, and into its literature note.`, rest.length ? '' : 'Open inbox', rest.length ? null : () => { this.setState({ imp: null }); this.nav({ view: 'inbox' }); });
+    };
+    return { open: true, books, hasBooks: books.length > 0, cur: cur ? { title: T(cur.bk.title, 60), fresh: cur.fresh, origin: cur.bk.origin } : null, rows, allIn: !!cur && !cur.fresh,
+      show: [['new', 'New'], ['all', 'All']].map(([k, l]) => ({ key: k, label: l, on: im.show === k, pick: () => this.setImp({ show: k }) })),
+      count: picked.length, sendLabel: picked.length ? `Send ${picked.length} to inbox` : 'Send to inbox', canSend: picked.length > 0, send,
+      busy: im.busy, err: im.err, drop: im.drop, close: () => this.setState({ imp: null }), stop: e => e.stopPropagation(),
+      fileRef: this.impFileRef || (this.impFileRef = React.createRef()), chooseFile: () => this.impFileRef.current && this.impFileRef.current.click(),
+      onFile: e => { const fs = Array.from(e.target.files || []); e.target.value = ''; this.importFiles(fs.map(f => ({ name: f.name, file: f }))); },
+      onDragOver: e => { if (!Array.from(e.dataTransfer.types).includes('Files')) return; e.preventDefault(); if (!im.drop) this.setImp({ drop: true }); },
+      onDragLeave: e => { if (!e.currentTarget.contains(e.relatedTarget)) this.setImp({ drop: false }); },
+      onDrop: e => { e.preventDefault(); const fs = Array.from(e.dataTransfer.files || []); this.setImp({ drop: false }); this.importFiles(fs.map(f => ({ name: f.name, file: f }))); },
+      rw: { can: !!(b && b.readwise), has: im.rw.has, form: im.rw.form, token: im.rw.token,
+        open: () => { if (im.rw.has) this.readwiseSync(); else this.setImp(i => ({ rw: Object.assign({}, i.rw, { form: true }) })); },
+        onToken: e => { const v = e.target.value; this.setImp(i => ({ rw: Object.assign({}, i.rw, { token: v }) })); },
+        save: async () => { this.setImp({ busy: 'Checking the token…', err: '' }); const r = await b.readwise.save(im.rw.token); if (!r.ok) return this.setImp({ busy: '', err: r.error }); this.setImp(i => ({ busy: '', rw: { has: true, form: false, token: '' } })); this.readwiseSync(); },
+        cancel: () => this.setImp(i => ({ rw: Object.assign({}, i.rw, { form: false, token: '' }) })),
+        forget: async () => { await b.readwise.forget(); this.setImp(i => ({ rw: { has: false, form: false, token: '' } })); this.toast('Readwise disconnected. The token was removed from this computer.'); } } };
   }
   vInbox(s, d, notes, byId, mobile) {
     const T = SB.trunc, pr = s.proc, slip = pr && d.fleeting.find(f => f.id === pr.fid);
@@ -739,7 +810,7 @@ export default class App extends React.Component {
     const TO = s.toast ? { open: true, msg: s.toast.msg, hasAction: !!s.toast.fn && !!s.toast.label, label: s.toast.label, run: () => { const f = s.toast.fn; this.setState({ toast: null }); if (f) f(); }, close: () => this.setState({ toast: null }), bottom: mobile && !s.focus ? '86px' : '22px' } : { open: false };
     const tabDefs = [['capture', 'Capture', () => this.nav({ view: 'capture' })], ['inbox', 'Inbox', () => this.nav({ view: 'inbox' })], ['note', 'Box', () => this.nav({ view: 'note', cur: curId })], ['search', 'Search', () => this.setState({ pal: { open: true, q: '', sel: 0 } })], ['more', 'More', () => this.setState({ navOpen: true })]];
     const tabs = tabDefs.map(([k, l, fn]) => { const on = s.view === k || (k === 'more' && ['review', 'graph', 'lit', 'sources', 'index', 'projects'].includes(s.view)); const badge = k === 'inbox' ? d.fleeting.length : k === 'more' ? rv.total : 0; return { key: k, label: l, glyph: GLYPH[k], color: on ? 'var(--ink)' : 'var(--muted)', weight: on ? 700 : 500, bg: on ? 'rgba(var(--glass),.7)' : 'transparent', hasBadge: badge > 0, badge, badgeBg: k === 'inbox' ? 'var(--hl)' : 'rgba(var(--accent-rgb),.14)', go: fn }; });
-    return { cap, pal, SP, CF, LS, NP, ST, TO, tabs, exitFocus: () => this.setFocus(false) };
+    return { cap, pal, SP, CF, LS, NP, IM: this.vImport(s, d), ST, TO, tabs, exitFocus: () => this.setFocus(false) };
   }
   renderVals() {
     const s = this.state;

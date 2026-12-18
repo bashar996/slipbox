@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import electronPath from 'electron';
 import { SB } from '../src/core.js';
+import { testPdf } from './make-test-pdf.mjs';
 
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slipbox-features-'));
 fs.writeFileSync(path.join(dataDir, 'slipbox.json'), JSON.stringify({ app: 'slipbox', version: 2, d: SB.SEED(), cur: '2a1', view: 'note', prefs: { coach: 'strong' }, profile: { name: 'Test' } }));
@@ -279,6 +280,38 @@ try {
   await app.evaluate((_e, f) => global.__slipboxOpenFile(f), dropFile);
   d = await saved(page);
   check(d.fleeting[0].text === 'Silent sketching before critique\n— dropped.txt', 'a text file dropped on the Dock becomes a slip');
+
+  // --- D7 Highlights import ----------------------------------------------------------
+  await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows().find(x => !x.webContents.getURL().endsWith('#capture')); w.webContents.send('menu', 'importHighlights'); });
+  const imp = page.getByRole('dialog', { name: 'Import highlights' });
+  await imp.waitFor();
+  check(true, 'File › Import Highlights… (⌘⇧I) opens the sheet');
+  const clip = path.join(dataDir, 'My Clippings.txt');
+  fs.writeFileSync(clip, `Range: Why Generalists Triumph (David Epstein)\n- Your Highlight on page 112 | Location 1700 | Added on Monday\n\nTeams converge faster when everyone judges ideas against one shared rubric.\n==========\nRange: Why Generalists Triumph (David Epstein)\n- Your Highlight on page 77 | Location 1200 | Added on Monday\n\nBreadth of experience lets you see analogies others miss.\n==========\nRange: Why Generalists Triumph (David Epstein)\n- Your Highlight on page 54 | Location 900 | Added on Monday\n\nThe most effective learners use interleaved practice.\n==========\n`);
+  const pdfFile = path.join(dataDir, 'team-rituals.pdf');
+  fs.writeFileSync(pdfFile, testPdf());
+  await imp.getByLabel('Choose a highlights file').setInputFiles([clip, pdfFile]);
+  await imp.getByRole('option', { name: /Team Rituals/ }).waitFor();
+  check(/3 new/.test(await imp.getByRole('option', { name: /Range/ }).innerText()), 'My Clippings.txt shows the book with 3 new highlights');
+  await imp.getByRole('checkbox', { name: /interleaved practice/ }).uncheck();
+  check(await imp.getByRole('button', { name: 'Send 2 to inbox' }).isVisible(), 'unchecking one leaves “Send 2 to inbox”');
+  await shot(page, 'import');
+  await imp.getByRole('button', { name: 'Send 2 to inbox' }).click();
+  d = await saved(page);
+  const rangeSrc = d.sources.find(x => x.title === 'Range: Why Generalists Triumph');
+  const rangeLit = rangeSrc && d.lit.filter(l => l.src === rangeSrc.id);
+  check(rangeLit && rangeLit.length === 1 && rangeLit[0].text.split('\n').length === 2 && d.fleeting.filter(f => f.origin.startsWith('Kindle · Range')).length === 2, 'two slips go to the inbox and one literature note holds both, with pages');
+  await imp.getByRole('option', { name: /Team Rituals/ }).click();
+  check(await imp.getByRole('checkbox', { name: /Rituals make critique safe enough to disagree/ }).isChecked(), 'a PDF’s highlight is read with its text');
+  check(/p\. 12/.test(await imp.innerText()), 'with its page label');
+  await imp.getByRole('button', { name: 'Send 1 to inbox' }).click();
+  d = await saved(page);
+  check(d.fleeting.some(f => f.origin === 'PDF · Team Rituals' && /Your note: the key line/.test(f.text)), 'the PDF highlight goes to the inbox with its comment');
+  await imp.getByLabel('Choose a highlights file').setInputFiles([clip]);
+  await imp.getByRole('option', { name: /Range/ }).click();
+  check(/1 new/.test(await imp.getByRole('option', { name: /Range/ }).innerText()), 'importing the same file again skips what is already in the box');
+  await page.keyboard.press('Escape');
+  await imp.waitFor({ state: 'hidden' });
 
   check(!errors.length, 'no console errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   console.log('\nAll feature checks passed.');

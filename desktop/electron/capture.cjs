@@ -137,7 +137,7 @@ module.exports = function setupCapture({ getWin, showWin, readBox, writeBox, pag
     const ext = path.extname(file).toLowerCase(), name = path.basename(file);
     let text = '';
     try {
-      if (ext === '.pdf') { const w = getWin(); showWin(); const go = () => getWin().webContents.send('import:file', file); if (w && !w.webContents.isLoading()) go(); else getWin().webContents.once('did-finish-load', () => setTimeout(go, 600)); return; }
+      if (ext === '.pdf') { const w = getWin(); showWin(); const data = fs.readFileSync(file); const go = () => getWin().webContents.send('import:file', { name, data }); if (w && !w.webContents.isLoading()) go(); else getWin().webContents.once('did-finish-load', () => setTimeout(go, 600)); return; }
       const raw = fs.readFileSync(file, 'utf8');
       if (ext === '.webloc') { const m = raw.match(/<string>([^<]+)<\/string>/); text = m ? '— ' + m[1].trim() : ''; }
       else if (ext === '.url') { const m = raw.match(/^URL=(.+)$/m); text = m ? '— ' + m[1].trim() : ''; }

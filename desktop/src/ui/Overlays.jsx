@@ -221,6 +221,62 @@ function NotePicker({ v }) {
   );
 }
 
+const ICON_BTN = "display:flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(var(--ink-rgb),.14);border-radius:8px;padding:5px 10px;min-height:30px;font:500 12.5px 'Hanken Grotesk';color:var(--ink-3);cursor:pointer";
+function ImportSheet({ v }) {
+  const { IM } = v, R = IM.rw;
+  return (
+    <div onClick={IM.close} style={sx(`position:fixed;inset:0;z-index:58;background:rgba(var(--scrim-rgb),.22);${BACK};align-items:flex-start;padding:38px 16px 16px`)}>
+      <div onClick={IM.stop} role="dialog" aria-modal="true" aria-labelledby="imp-title" onDragOver={IM.onDragOver} onDragLeave={IM.onDragLeave} onDrop={IM.onDrop} style={sx('width:100%;max-width:840px;height:min(640px,84vh);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:rgba(var(--paper-rgb),.96);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid rgba(var(--glass),.8);border-top:0;box-shadow:0 30px 80px rgba(var(--shadow-rgb-2),.28);border-radius:0 0 16px 16px;overflow:hidden;animation:sheet .22s cubic-bezier(.2,.8,.2,1) both')}>
+        <div style={sx('display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid rgba(var(--ink-rgb),.08)')}>
+          <span id="imp-title" style={sx("font:600 15px 'Hanken Grotesk'")}>Import highlights</span>
+          <div style={sx('display:flex;gap:6px')}>
+            <button onClick={IM.chooseFile} style={sx(ICON_BTN)} title="My Clippings.txt from a Kindle, the Kindle app's exported notebook, or a PDF"><span aria-hidden="true">▤</span>Kindle or PDF…</button>
+            {R.can && <button onClick={R.open} style={sx(ICON_BTN)} title={R.has ? 'Fetch your Readwise highlights' : 'Connect Readwise'}><span aria-hidden="true">◍</span>{R.has ? 'Readwise' : 'Readwise…'}</button>}
+            <input ref={IM.fileRef} type="file" accept=".txt,.html,.htm,.pdf" multiple onChange={IM.onFile} aria-label="Choose a highlights file" style={sx('display:none')} />
+          </div>
+        </div>
+        <div style={sx('display:grid;grid-template-columns:270px minmax(0,1fr);min-height:0')}>
+          <div style={sx('display:flex;flex-direction:column;gap:6px;padding:12px;border-right:1px solid rgba(var(--ink-rgb),.08);min-height:0;overflow:auto')}>
+            <div role="listbox" aria-label="Books" style={sx('display:flex;flex-direction:column;gap:6px')}>
+              {IM.books.map(b => <div key={b.key} role="option" aria-selected={b.on} tabIndex={0} onClick={b.pick} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.pick(); } }} style={sx(`display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer;border:1.5px solid ${b.on ? 'var(--accent)' : 'transparent'};background:${b.on ? 'rgba(var(--paper-rgb),.95)' : 'transparent'}`)}>
+                <span aria-hidden="true" style={sx(`flex:none;width:22px;height:30px;border-radius:3px;background:${b.tint}`)} />
+                <span style={sx('flex:1;min-width:0;display:flex;flex-direction:column')}><span style={sx("font:500 15px/1.25 'Newsreader';overflow:hidden;text-overflow:ellipsis;white-space:nowrap")}>{b.title}</span><span style={sx('font-size:11.5px;color:var(--muted)')}>{b.meta}</span></span>
+                <span style={sx(`flex:none;font:600 11px 'Hanken Grotesk';padding:2px 8px;border-radius:10px;background:${b.fresh ? 'var(--accent)' : 'rgba(var(--ink-rgb),.08)'};color:${b.fresh ? 'var(--on-accent)' : 'var(--ink-4)'}`)}>{b.freshText}</span>
+              </div>)}
+            </div>
+            <div aria-hidden="true" style={sx(`margin-top:auto;padding:18px 12px;border-radius:12px;border:1.5px dashed ${IM.drop ? 'var(--accent)' : 'rgba(var(--ink-rgb),.22)'};background:${IM.drop ? 'rgba(var(--accent-rgb),.07)' : 'transparent'};text-align:center;font-size:12.5px;line-height:1.45;color:var(--ink-4)`)}>Drop My Clippings.txt<br />or a PDF here</div>
+          </div>
+          <div style={sx('min-height:0;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:6px')}>
+            {R.form && <div role="group" aria-label="Connect Readwise" style={sx('display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:12px;background:rgba(var(--blue-rgb),.07);margin-bottom:8px')}>
+              <span style={sx('font-size:13px;line-height:1.45;color:var(--ink-3)')}>Paste your access token from readwise.io/access_token. It's kept in your Mac's keychain and only sent to Readwise.</span>
+              <div style={sx('display:flex;gap:8px')}><input autoFocus type="password" value={R.token} onChange={R.onToken} onKeyDown={e => { if (e.key === 'Enter') R.save(); }} aria-label="Readwise access token" placeholder="Access token" style={sx('flex:1;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:13px')} /><button onClick={R.cancel} style={sx(GHOST)}>Cancel</button><button onClick={R.save} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:10px;padding:8px 14px;font:600 13px 'Hanken Grotesk';cursor:pointer")}>Connect</button></div>
+            </div>}
+            {IM.busy && <span role="status" style={sx('font-size:13px;color:var(--ink-4)')}>{IM.busy}</span>}
+            {IM.err && <span role="alert" style={sx('font-size:13px;color:var(--accent)')}>{IM.err}</span>}
+            {!IM.hasBooks && !IM.busy && <div style={sx("margin:auto;max-width:380px;text-align:center;font:italic 400 17px/1.5 'Newsreader';color:var(--ink-4)")}>Choose a Kindle clippings file, the Kindle app's exported notebook or a PDF with highlights, or connect Readwise. Kindle has no public API, so its file is the way in.</div>}
+            {IM.cur && <>
+              <div style={sx('display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px')}>
+                <span style={sx("font:600 19px/1.25 'Newsreader'")}>{IM.cur.title} · {IM.cur.fresh ? `${IM.cur.fresh} new` : 'nothing new'}</span>
+                <div role="radiogroup" aria-label="Show" style={sx('display:flex;gap:2px;padding:3px;border-radius:9px;background:rgba(var(--ink-rgb),.06)')}>{IM.show.map(m => <button key={m.key} role="radio" aria-checked={m.on} onClick={m.pick} style={sx(`border:0;border-radius:7px;padding:4px 11px;font:${m.on ? 600 : 500} 12.5px 'Hanken Grotesk';cursor:pointer;background:${m.on ? 'rgba(var(--paper-rgb),.95)' : 'transparent'};color:${m.on ? 'var(--ink)' : 'var(--ink-4)'}`)}>{m.label}</button>)}</div>
+              </div>
+              {IM.allIn && <span style={sx('font-size:13px;color:var(--muted)')}>Every highlight from this book is already in your box. Show All to see them.</span>}
+              {IM.rows.map(r => <label key={r.key} style={sx(`display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:start;padding:9px 4px;cursor:${r.fresh ? 'pointer' : 'default'};opacity:${r.fresh ? (r.on ? 1 : .55) : .4}`)}>
+                <input type="checkbox" checked={r.on} disabled={!r.fresh} onChange={r.toggle} aria-label={r.label} style={sx('width:17px;height:17px;margin:3px 0 0;accent-color:var(--ink)')} />
+                <span style={sx('display:flex;flex-direction:column;gap:3px')}><span style={sx("font:400 16px/1.4 'Newsreader'")}>{r.text}</span>{r.hasNote && <span style={sx('font-size:12.5px;color:var(--ink-4)')}>Your note: {r.note}</span>}</span>
+                <span style={sx("font:500 11.5px 'JetBrains Mono';color:var(--muted);white-space:nowrap;padding-top:4px")}>{r.page}</span>
+              </label>)}
+            </>}
+          </div>
+        </div>
+        <div style={sx('display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid rgba(var(--ink-rgb),.08)')}>
+          <span style={sx('font-size:12px;color:var(--muted)')}>{R.has ? <>Readwise connected · <a onClick={R.forget}>Disconnect</a> · </> : ''}One literature note per book. Highlights already in your box are skipped.</span>
+          <div style={sx('display:flex;gap:8px')}><button onClick={IM.close} style={sx(GHOST)}>Cancel</button><button onClick={IM.send} disabled={!IM.canSend} style={sx(`background:var(--ink);color:var(--paper);border:0;border-radius:10px;padding:10px 16px;font:600 13px 'Hanken Grotesk';cursor:pointer;opacity:${IM.canSend ? 1 : .35}`)}>{IM.sendLabel}</button></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Toast({ v }) {
   const { TO } = v;
   return (
@@ -237,6 +293,7 @@ export function Overlays({ v }) {
     {v.CF.open && <Confirm v={v} />}
     {v.LS.open && <LinkSheet v={v} />}
     {v.NP.open && <NotePicker v={v} />}
+    {v.IM.open && <ImportSheet v={v} />}
     {v.TO.open && <Toast v={v} />}
   </>;
 }

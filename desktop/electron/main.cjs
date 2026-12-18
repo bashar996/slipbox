@@ -1,5 +1,5 @@
 // Slipbox desktop: main process. Owns the window, the menu and the slip-box file on disk.
-const { app, BrowserWindow, ipcMain, dialog, Menu, shell, nativeTheme } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, Menu, shell, nativeTheme, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -85,6 +85,34 @@ ipcMain.handle('menu:popup', (e, items) => new Promise(resolve => {
   menu.popup({ window: BrowserWindow.fromWebContents(e.sender), callback: () => setImmediate(() => resolve(picked)) });
 }));
 
+// Readwise (D7): the token is kept encrypted with the system keychain (safeStorage) and used only here,
+// so the page never holds it. The page gets the export's JSON pages back.
+const rwFile = () => path.join(dataDir(), 'readwise.token');
+ipcMain.handle('readwise:has', () => fs.existsSync(rwFile()));
+ipcMain.handle('readwise:forget', () => { try { fs.unlinkSync(rwFile()); } catch (e) {} return true; });
+ipcMain.handle('readwise:save', async (_e, token) => {
+  const t = String(token || '').trim(); if (!t) return { ok: false, error: 'Paste your Readwise access token.' };
+  if (!safeStorage.isEncryptionAvailable()) return { ok: false, error: "This computer can't store the token safely." };
+  try { const r = await fetch('https://readwise.io/api/v2/auth/', { headers: { Authorization: `Token ${t}` } }); if (r.status !== 204) return { ok: false, error: "Readwise didn't accept that token." }; }
+  catch (e) { return { ok: false, error: "Couldn't reach Readwise. Check your connection." }; }
+  fs.mkdirSync(dataDir(), { recursive: true }); fs.writeFileSync(rwFile(), safeStorage.encryptString(t), { mode: 0o600 });
+  return { ok: true };
+});
+ipcMain.handle('readwise:fetch', async () => {
+  let token; try { token = safeStorage.decryptString(fs.readFileSync(rwFile())); } catch (e) { return { ok: false, error: 'Connect Readwise first.' }; }
+  const pages = []; let cursor = null;
+  try {
+    for (let i = 0; i < 50; i++) {
+      const url = 'https://readwise.io/api/v2/export/' + (cursor ? `?pageCursor=${encodeURIComponent(cursor)}` : '');
+      const r = await fetch(url, { headers: { Authorization: `Token ${token}` } });
+      if (r.status === 429) { await new Promise(res => setTimeout(res, 1000 * (+r.headers.get('retry-after') || 3))); i--; continue; }
+      if (!r.ok) return { ok: false, error: `Readwise answered ${r.status}.` };
+      const page = await r.json(); pages.push(page); cursor = page.nextPageCursor; if (!cursor) break;
+    }
+  } catch (e) { return { ok: false, error: "Couldn't reach Readwise. Check your connection." }; }
+  return { ok: true, pages };
+});
+
 ipcMain.handle('file:save', async (e, { name, text, filters }) => {
   const win = BrowserWindow.fromWebContents(e.sender);
   const res = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), name), filters: filters || [] });
@@ -149,6 +177,7 @@ function buildMenu() {
       { label: 'Quick Capture Anywhere', accelerator: process.platform === 'darwin' ? 'Alt+Space' : 'CmdOrCtrl+Shift+Space', registerAccelerator: false, click: () => capture && capture.openCapture() },
       { label: 'Search or Jump to ID…', accelerator: 'CmdOrCtrl+K', registerAccelerator: false, click: send('search') }, // the page handles ⌘K itself, everywhere
       { type: 'separator' },
+      { label: 'Import Highlights…', accelerator: 'CmdOrCtrl+Shift+I', click: send('importHighlights') },
       { label: 'Download a Backup…', accelerator: 'CmdOrCtrl+Shift+S', click: send('backup') },
       { label: 'Export as Markdown…', click: send('exportMd') },
       { label: 'Show Data File', click: () => shell.showItemInFolder(dataFile()) },
