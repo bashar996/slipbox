@@ -6805,6 +6805,166 @@
           }
         }
       }
+    },
+    "Filters" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "عوامل التصفية"
+          }
+        }
+      }
+    },
+    "Graph filters" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تصفية الخريطة"
+          }
+        }
+      }
+    },
+    "Show" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "إظهار"
+          }
+        }
+      }
+    },
+    "With a source" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لها مصدر"
+          }
+        }
+      }
+    },
+    "Without a source" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "بلا مصدر"
+          }
+        }
+      }
+    },
+    "Links" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الروابط"
+          }
+        }
+      }
+    },
+    "Around" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "حول"
+          }
+        }
+      }
+    },
+    "Everything" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الكل"
+          }
+        }
+      }
+    },
+    "%@ · 1 step" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · خطوة واحدة"
+          }
+        }
+      }
+    },
+    "%@ · %lld steps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · %lld خطوات"
+          }
+        }
+      }
+    },
+    "Islands" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الجزر"
+          }
+        }
+      }
+    },
+    "%@, project" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@، مشروع"
+          }
+        }
+      }
+    },
+    "Clear filters" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مسح عوامل التصفية"
+          }
+        }
+      }
+    },
+    "%lld of %lld notes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld من %2$lld ملاحظة"
+          }
+        }
+      }
+    },
+    "On" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مفعّل"
+          }
+        }
+      }
+    },
+    "dimmed by the filters" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "باهتة بفعل التصفية"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

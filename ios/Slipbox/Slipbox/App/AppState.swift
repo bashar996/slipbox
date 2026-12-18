@@ -87,6 +87,8 @@ final class AppState {
     var linkPickerRequest: String?
     /// Review scrolls to "Haven't seen these in a while" (the Revisit widget with nothing to show).
     var showRevisitRequest = false
+    /// The graph's filters (item 11). Not saved: the graph opens showing everything.
+    var graphFilter = GraphFilter()
 
     var snapshot: Snapshot {
         Snapshot(tab: tab, currentNote: currentNote, editing: editing, boxSide: boxSide, librarySection: librarySection,

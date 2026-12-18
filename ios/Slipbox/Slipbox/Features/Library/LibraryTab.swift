@@ -94,6 +94,10 @@ private struct RegularLibrary: View {
                     } else {
                         ProjectListView()
                     }
+                } else if section == .graph {
+                    ScrollView {
+                        GraphFilterPanel().padding(16)
+                    }
                 } else {
                     LibraryList()
                 }

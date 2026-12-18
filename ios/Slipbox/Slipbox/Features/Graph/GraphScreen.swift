@@ -24,6 +24,7 @@ struct GraphScreen: View {
     @State private var pan: CGSize = .zero
     @GestureState private var pinch: CGFloat = 1
     @GestureState private var drag: CGSize = .zero
+    @State private var showingFilters = false
 
     var body: some View {
         content
@@ -52,13 +53,29 @@ struct GraphScreen: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             let model = GraphModel(notes: notes, byId: store.liveById, mode: app.graphMode,
-                                   center: centerId(notes), depth: app.graphDepth, picked: picked)
+                                   center: centerId(notes), depth: app.graphDepth, picked: picked,
+                                   filter: app.graphFilter, projects: store.box.projects)
             Group {
-                if posture.isRegular {
+                if embedded {
+                    // In Library on two pages the graph is page B; the filters are on page A.
+                    VStack(spacing: 0) {
+                        graphArea(model)
+                        Rectangle().fill(.token(.rule)).frame(height: 1)
+                        ScrollView {
+                            SelectedCard(model: model, full: false, open: open, recenter: recenter)
+                                .padding(16)
+                        }
+                        .frame(maxHeight: 220)
+                    }
+                } else if posture.isRegular {
                     TwoPage {
                         ScrollView {
-                            SelectedCard(model: model, full: true, open: open, recenter: recenter)
-                                .padding(16)
+                            VStack(alignment: .leading, spacing: 18) {
+                                GraphFilterPanel()
+                                Rectangle().fill(.token(.rule)).frame(height: 1)
+                                SelectedCard(model: model, full: true, open: open, recenter: recenter)
+                            }
+                            .padding(16)
                         }
                     } pageB: {
                         graphArea(model)
@@ -77,6 +94,20 @@ struct GraphScreen: View {
                             .padding(.bottom, 8)
                     }
                 }
+            }
+            .sheet(isPresented: $showingFilters) {
+                NavigationStack {
+                    ScrollView {
+                        GraphFilterPanel(showsHeading: false)
+                            .padding(20)
+                    }
+                    .navigationTitle(Text("Graph filters"))
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) { Button("Done") { showingFilters = false } }
+                    }
+                }
+                .presentationDetents([.medium, .large])
             }
             .onChange(of: model.positions) { old, _ in
                 glideFrom = reduceMotion ? [:] : old
@@ -105,6 +136,16 @@ struct GraphScreen: View {
                             pan: CGSize(width: pan.width + drag.width, height: pan.height + drag.height),
                             showTitles: posture.isRegular,
                             select: { picked = $0 }, open: open, recenter: recenter)
+                    .overlay(alignment: .topTrailing) {
+                        if model.shown != nil {
+                            Text("\(model.shownCount) of \(model.graph.nodes.count) notes")
+                                .typeStyle(.listID)
+                                .foregroundStyle(.token(.ink))
+                                .padding(.horizontal, 10).padding(.vertical, 5)
+                                .background(.token(.paper).opacity(0.9), in: .capsule)
+                                .padding(10)
+                        }
+                    }
                     .overlay {
                         if model.mode == .local && model.graph.count == 1 {
                             EmptyStateText("No connections yet. Link it to something, or continue the thought.")
@@ -131,6 +172,9 @@ struct GraphScreen: View {
 
     @Environment(\.foldFrame) private var foldFrame
 
+    /// Library shows the graph on its page B, with the filters on page A (`RegularLibrary`).
+    private var embedded: Bool { origin == .library && posture.isRegular }
+
     private var controls: some View {
         @Bindable var app = app
         let mode = Picker("Graph", selection: Binding(get: { app.graphMode }, set: { app.graphMode = $0; picked = nil })) {
@@ -145,13 +189,28 @@ struct GraphScreen: View {
         }
         .pickerStyle(.segmented)
         .fixedSize()
+        // On one page the filters open in a sheet; on two they are on page A.
+        let filters = Button {
+            showingFilters = true
+        } label: {
+            Image(systemName: app.graphFilter.isActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                .font(.system(size: 22))
+                .frame(minWidth: 44, minHeight: 44)
+        }
+        .tint(.token(.accent))
+        .accessibilityLabel(Text("Graph filters"))
+        .accessibilityValue(app.graphFilter.isActive ? Text("On") : Text("Off"))
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
                 mode
                 if app.graphMode == .local { depth }
+                if !posture.isRegular { Spacer(minLength: 0); filters }
             }
             VStack(alignment: .leading, spacing: 8) {
-                mode
+                HStack {
+                    mode
+                    if !posture.isRegular { Spacer(minLength: 0); filters }
+                }
                 if app.graphMode == .local { depth }
             }
         }
@@ -226,9 +285,13 @@ struct GraphModel {
     let linksIn: [String: Int]
     /// Notes with no live link in either direction, in ID order.
     let islands: [Note]
+    /// What the filters keep at full strength; nil when no filter is on.
+    let shown: GraphFilterResult?
 
-    init(notes: [Note], byId: [String: Note], mode: GraphMode, center: String?, depth: Int, picked: String?) {
+    init(notes: [Note], byId: [String: Note], mode: GraphMode, center: String?, depth: Int, picked: String?,
+         filter: GraphFilter = GraphFilter(), projects: [Project] = []) {
         let graph = buildGraph(notes, mode: mode, center: center, depth: depth)
+        shown = filter.isActive ? applyGraphFilter(filter, graph: graph, notes: notes, projects: projects) : nil
         self.graph = graph
         self.byId = byId
         self.mode = mode
@@ -249,6 +312,10 @@ struct GraphModel {
     }
 
     func isCenter(_ id: String) -> Bool { mode == .local && id == center }
+
+    func isDimmed(_ id: String) -> Bool { shown.map { !$0.nodes.contains(id) } ?? false }
+    func isDimmed(edge i: Int) -> Bool { shown.map { !$0.edges.contains(i) } ?? false }
+    var shownCount: Int { shown?.nodes.count ?? graph.nodes.count }
 }
 
 // MARK: - Canvas
@@ -300,7 +367,7 @@ struct GraphCanvas: View, Animatable {
             Canvas { context, _ in
                 drawEdges(&context)
                 for node in nodes { drawNode(node, in: &context) }
-                for node in nodes where showsTitle(node) { drawTitle(node, in: &context) }
+                for node in nodes where showsTitle(node) && !model.isDimmed(node.id) { drawTitle(node, in: &context) }
             }
             .accessibilityHidden(true)
             ForEach(Array(nodes.enumerated()), id: \.element.id) { index, node in
@@ -316,10 +383,15 @@ struct GraphCanvas: View, Animatable {
     // MARK: Drawing
 
     private func drawEdges(_ context: inout GraphicsContext) {
-        for edge in model.graph.edges {
+        for (i, edge) in model.graph.edges.enumerated() {
             var path = Path()
             path.move(to: point(edge.a))
             path.addLine(to: point(edge.b))
+            // Filtered out (item 11): a faint plain line, so the shape stays.
+            if model.isDimmed(edge: i) {
+                context.stroke(path, with: .color(.token(.ink).opacity(0.12)), lineWidth: 1.2)
+                continue
+            }
             let hot = edge.a == model.selected || edge.b == model.selected
             let width: CGFloat = hot ? 2.4 : 1.5
             switch (edge.kind, edge.weak) {
@@ -342,6 +414,8 @@ struct GraphCanvas: View, Animatable {
     }
 
     private func drawNode(_ node: GraphNode, in context: inout GraphicsContext) {
+        var context = context
+        if model.isDimmed(node.id) { context.opacity = 0.25 }
         let p = point(node.id), d = diameter(node)
         let circle = Path(ellipseIn: CGRect(x: p.x - d / 2, y: p.y - d / 2, width: d, height: d))
         let isCenter = model.isCenter(node.id), isSelected = node.id == model.selected
@@ -418,9 +492,10 @@ struct GraphCanvas: View, Animatable {
         let note = model.byId[node.id]
         let title = note.map { jsTrim($0.title).isEmpty ? String(localized: "Untitled") : $0.title } ?? ""
         let out = model.linksOut[node.id] ?? 0, into = model.linksIn[node.id] ?? 0
-        return node.island
+        let label = node.island
             ? Text("\(id), \(title), \(out) links out, \(into) in, island")
             : Text("\(id), \(title), \(out) links out, \(into) in")
+        return model.isDimmed(node.id) ? label + Text(verbatim: ", ") + Text("dimmed by the filters") : label
     }
 }
 
@@ -482,6 +557,7 @@ private struct SelectedCard: View {
                 .padding(.top, 4)
             }
             if full {
+                // The link types' strokes are on the filter chips; this explains the rest.
                 legend.padding(.top, 14)
                 if !model.islands.isEmpty { islands.padding(.top, 12) }
             }
@@ -495,10 +571,6 @@ private struct SelectedCard: View {
             LegendRow(kind: .sequence) { Text("Sequence (Folgezettel)") }
             LegendRow(kind: .reason) { Text("Link with a reason") }
             LegendRow(kind: .noReason) { Text("Link without a reason") }
-            let present = Set(model.graph.edges.compactMap(\.type))
-            ForEach(LinkType.allCases.filter(present.contains), id: \.self) { t in
-                LegendRow(kind: .typed(t)) { Text(t.label) }
-            }
         }
     }
 
