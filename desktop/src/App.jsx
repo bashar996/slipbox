@@ -16,6 +16,10 @@ const GLYPH = { capture: '✎', inbox: '▱', note: '▤', search: '⌕', more: 
 const NR_KEY = 'slipbox.notRelatedPairs';
 const readNotRelated = () => { try { return new Set((localStorage.getItem(NR_KEY) || '').split('\n').filter(Boolean)); } catch (e) { return new Set(); } };
 const writeNotRelated = set => { try { localStorage.setItem(NR_KEY, [...set].sort().join('\n')); } catch (e) { /* private mode */ } };
+const SLIP_MIME = 'application/x-slipbox-slips';
+// A small mark for where a slip came from (Siri, the share sheet, a book, this Mac…). Text marks, read as the origin.
+const originGlyph = o => { const t = (o || '').toLowerCase(); return /siri|voice/.test(t) ? '◌' : /kindle|book|readwise|literature|pdf|highlight/.test(t) ? '❐' : /safari|web|share|article|link/.test(t) ? '◍' : /desktop|mac|⌥space|capture/.test(t) ? 'ϟ' : /mobile|iphone/.test(t) ? '▯' : '•'; };
+const draftText = dr => !dr ? '' : [dr.parent != null ? `under ${dr.parent || 'new line'}` : '', (dr.links || []).length ? `↔ ${dr.links.join(', ')}` : ''].filter(Boolean).join(' · ');
 const bridge = () => (typeof window !== 'undefined' && window.slipbox) || null;
 const IS_MAC = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform || navigator.userAgent);
 const MOD = IS_MAC ? '⌘' : 'Ctrl ';
@@ -23,7 +27,7 @@ const MOD = IS_MAC ? '⌘' : 'Ctrl ';
 const TITLE_BAR = !!(bridge() && bridge().platform === 'darwin');
 
 export default class App extends React.Component {
-  state = { cloud: { checked: false, user: null, status: 'off', error: '', at: 0 }, acctForm: { mode: 'link', email: '', password: '', busy: '', sent: false, paste: '', info: '' }, theme: getThemeSetting(), dark: false, ready: false, profile: { name: '' }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', proc: null, w: typeof window !== 'undefined' ? window.innerWidth : 1400, navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', url: '', err: '' }, srcLink: null, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, split: null, acct: false, settings: false, confirm: null, side: 'links', mapDepth: 1, notRelated: readNotRelated(), linkSheet: null, dragOver: false, beside: null, lastBeside: null, besideW: 0.5, resolving: null, toast: null, sync: 'synced', importErr: '', revTouched: {}, dataPath: '' };
+  state = { cloud: { checked: false, user: null, status: 'off', error: '', at: 0 }, acctForm: { mode: 'link', email: '', password: '', busy: '', sent: false, paste: '', info: '' }, theme: getThemeSetting(), dark: false, ready: false, profile: { name: '' }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', proc: null, w: typeof window !== 'undefined' ? window.innerWidth : 1400, navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', url: '', err: '' }, srcLink: null, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, split: null, acct: false, settings: false, confirm: null, side: 'links', mapDepth: 1, notRelated: readNotRelated(), linkSheet: null, dragOver: false, beside: null, lastBeside: null, besideW: 0.5, resolving: null, inboxMode: 'process', slipSel: [], drafts: {}, sortOver: null, notePick: null, toast: null, sync: 'synced', importErr: '', revTouched: {}, dataPath: '' };
   palRef = el => { if (el) setTimeout(() => el.focus(), 0); };
   capRef = el => { if (el) setTimeout(() => el.focus(), 0); };
   titleRef = el => { if (el && !el.value) setTimeout(() => el.focus(), 0); };
@@ -139,6 +143,7 @@ export default class App extends React.Component {
       if (s.pal.open) return this.setState({ pal: { open: false, q: '', sel: 0 } });
       if (s.confirm) return this.setState({ confirm: null });
       if (s.linkSheet) return this.setState({ linkSheet: null });
+      if (s.notePick) return this.setState({ notePick: null });
       if (s.split) return this.setState({ split: null });
       if (s.cap) return this.setState({ cap: false });
       if (s.settings) return this.setState({ settings: false });
@@ -149,7 +154,7 @@ export default class App extends React.Component {
       if (s.focus) return this.setFocus(false);
       return;
     }
-    if (typing || e.metaKey || e.ctrlKey || e.altKey || s.pal.open || s.cap || s.confirm || s.linkSheet || s.split || s.settings) return;
+    if (typing || e.metaKey || e.ctrlKey || e.altKey || s.pal.open || s.cap || s.confirm || s.linkSheet || s.notePick || s.split || s.settings) return;
     if (e.key === 'n' || e.key === 'N') { e.preventDefault(); this.openCap(); }
     else if (e.key === '[' && s.w >= 900) { e.preventDefault(); this.toggleSide(); }
     else if (e.key === '/') { e.preventDefault(); this.setState({ pal: { open: true, q: '', sel: 0 } }); }
@@ -174,7 +179,7 @@ export default class App extends React.Component {
       if (s.view === 'note' && s.cur && !(patch.view === 'note' && patch.cur === s.cur)) { const n = d.notes.find(x => x.id === s.cur); if (n && !n.deleted && !n.title.trim() && !n.body.trim() && !n.links.length) { d = SB.clone(d); d.notes = d.notes.filter(x => x.id !== s.cur); } }
       if (patch.view === 'note' && patch.cur) { if (d === s.d) d = SB.clone(d); const t = d.notes.find(x => x.id === patch.cur); if (t) t.visited = Date.now(); }
       if (d !== s.d) out.d = d;
-      if (patch.view === 'inbox' && !('proc' in patch) && !s.proc && s.w >= 1180 && d.fleeting.length) out.proc = blankProc(d.fleeting[0].id);
+      if (patch.view === 'inbox' && !('proc' in patch) && !s.proc && s.w >= 1180 && d.fleeting.length) out.proc = this.procFor(d.fleeting[0].id);
       return out;
     });
   }
@@ -410,9 +415,37 @@ export default class App extends React.Component {
       split: () => this.openSplit(n), del: () => this.askDelete(n, kids.length, backs.length), inGraph: () => this.nav({ view: 'graph', graph: { mode: 'local', depth: s.graph.depth, sel: null } })
     } };
   }
+  // A Process draft for a slip, with what Sort already chose for it (D5).
+  procFor(fid, source) { const dr = this.state.drafts[fid]; const p = blankProc(fid, source); if (dr) { if (dr.parent != null) { p.parent = dr.parent; p.q = dr.parent; } p.links = (dr.links || []).map(to => ({ to, reason: '' })); } return p; }
+  dropDraft(fid) { const dr = Object.assign({}, this.state.drafts); delete dr[fid]; return dr; }
+  // Sort (D5): file slips under a note, or link them to it. Like the iPhone, a slip never becomes a note
+  // without its own words: each opens in Process with that step done.
+  sortSlips(fids, choice, noteId) {
+    const s = this.state, live = fids.filter(fid => s.d.fleeting.some(f => f.id === fid)); if (!live.length) return;
+    const drafts = Object.assign({}, s.drafts);
+    live.forEach(fid => { const dr = Object.assign({ links: [] }, drafts[fid]); if (choice === 'file') dr.parent = noteId; else if (!dr.links.includes(noteId)) dr.links = dr.links.concat([noteId]); drafts[fid] = dr; });
+    this.setState({ drafts, slipSel: [], sortOver: null, notePick: null }, () => {
+      this.setState({ inboxMode: 'process', proc: this.procFor(live[0]) });
+      const what = choice === 'file' ? `under ${noteId || 'a new line of thought'}` : `linked to ${noteId}`;
+      this.toast(live.length > 1 ? `${live.length} slips go ${what}. Write each in your own words.` : `It goes ${what}. Now say it in your own words.`);
+    });
+  }
+  async slipMenu(e, fid) {
+    const b = bridge(); if (!b || !b.popupMenu) return; e.preventDefault();
+    const sel = this.state.slipSel.includes(fid) ? this.state.slipSel : [fid], n = sel.length;
+    const pick = await b.popupMenu([{ id: 'process', label: 'Process' }, { separator: true }, { id: 'file', label: n > 1 ? `File ${n} Slips Under…` : 'File Under…' }, { id: 'link', label: n > 1 ? `Link ${n} Slips To…` : 'Link To…' }]);
+    if (pick === 'process') this.setState({ inboxMode: 'process', proc: this.procFor(fid) });
+    else if (pick === 'file' || pick === 'link') this.setState({ notePick: { fids: sel, choice: pick, q: '', sel: 0 } });
+  }
   vInbox(s, d, notes, byId, mobile) {
     const T = SB.trunc, pr = s.proc, slip = pr && d.fleeting.find(f => f.id === pr.fid);
-    const fleet = d.fleeting.map((f, fi) => { const delay = Math.min(fi, 8) * 35 + 'ms'; const days = Math.floor((Date.now() - f.ts) / SB.DAY), sel = !!slip && slip.id === f.id, stale = days >= 4; return { key: f.id, delay, text: f.text, origin: f.origin, agoText: (days < 1 ? 'today' : days === 1 ? 'yesterday' : `${days} days`) + (stale ? ' · going stale' : ''), agoColor: stale ? 'var(--accent-on-slip)' : 'var(--ink-4)', bg: sel ? 'var(--hl)' : 'rgba(var(--slip-rgb),.85)', ring: sel ? '0 0 0 2px var(--ink), 0 8px 20px rgba(var(--shadow-rgb-3),.12)' : '0 1px 2px rgba(var(--shadow-rgb-3),.06)', pick: () => this.setState({ proc: blankProc(f.id) }) }; });
+    const sortMode = s.inboxMode === 'sort', picked = id => s.slipSel.includes(id);
+    const fleet = d.fleeting.map((f, fi) => { const delay = Math.min(fi, 8) * 35 + 'ms'; const days = Math.floor((Date.now() - f.ts) / SB.DAY), sel = !!slip && slip.id === f.id, stale = days >= 4; return { key: f.id, delay, text: f.text, origin: f.origin, agoText: (days < 1 ? 'today' : days === 1 ? 'yesterday' : `${days} days`) + (stale ? ' · going stale' : ''), agoColor: stale ? 'var(--accent-on-slip)' : 'var(--ink-4)', bg: sel ? 'var(--hl)' : 'rgba(var(--slip-rgb),.85)', ring: sortMode ? (picked(f.id) ? '0 0 0 2px var(--accent), 0 8px 20px rgba(var(--shadow-rgb-3),.12)' : '0 1px 2px rgba(var(--shadow-rgb-3),.06)') : sel ? '0 0 0 2px var(--ink), 0 8px 20px rgba(var(--shadow-rgb-3),.12)' : '0 1px 2px rgba(var(--shadow-rgb-3),.06)', pick: () => this.setState({ proc: this.procFor(f.id) }),
+      selected: picked(f.id), glyph: originGlyph(f.origin), draftText: draftText(s.drafts[f.id]), hasDraft: !!s.drafts[f.id], draggable: sortMode,
+      click: e => { if (sortMode) { if (e.metaKey || e.ctrlKey || e.shiftKey) this.setState({ slipSel: picked(f.id) ? s.slipSel.filter(x => x !== f.id) : s.slipSel.concat([f.id]) }); else this.setState({ slipSel: picked(f.id) && s.slipSel.length === 1 ? [] : [f.id] }); } else this.setState({ proc: this.procFor(f.id) }); },
+      keyDown: e => { if (e.key === 'Enter') { e.preventDefault(); this.setState({ inboxMode: 'process', proc: this.procFor(f.id) }); } else if (e.key === ' ' && sortMode) { e.preventDefault(); this.setState({ slipSel: picked(f.id) ? s.slipSel.filter(x => x !== f.id) : s.slipSel.concat([f.id]) }); } },
+      drag: e => { const ids = picked(f.id) ? s.slipSel : [f.id]; e.dataTransfer.setData(SLIP_MIME, JSON.stringify(ids)); e.dataTransfer.setData('text/plain', ids.map(id => (d.fleeting.find(x => x.id === id) || {}).text).join('\n')); e.dataTransfer.effectAllowed = 'copyLink'; if (!picked(f.id)) this.setState({ slipSel: [f.id] }); },
+      menu: e => this.slipMenu(e, f.id) }; });
     const stacked = s.w < 1180;
     let P = { none: !slip, active: !!slip, showList: !(stacked && slip), listDisplay: stacked && slip ? 'none' : 'flex', mobileBack: stacked && !!slip, back: () => this.setState({ proc: null }) };
     if (slip) {
@@ -439,17 +472,31 @@ export default class App extends React.Component {
         linkOpts: notes.filter(x => !pr.links.some(l => l.to === x.id)).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 44)}` })),
         addLink: e => { const v = e.target.value; if (v) setP(p => ({ links: p.links.concat([{ to: v, reason: '' }]) })); },
         newId, hint, hintColor: can ? 'var(--ink-1)' : 'var(--muted)', disabled: !can, btnOpacity: can ? 1 : .35,
-        discard: () => { const fid = slip.id, copy = Object.assign({}, slip); this.upd(dd => { dd.fleeting = dd.fleeting.filter(f => f.id !== fid); }); const nextS = d.fleeting[pos + 1] || d.fleeting[pos - 1]; this.setState({ proc: nextS && !mobile ? blankProc(nextS.id) : null }); this.toast('Slip discarded.', 'Undo', () => this.upd(dd => { dd.fleeting.splice(Math.min(pos, dd.fleeting.length), 0, copy); })); },
+        discard: () => { const fid = slip.id, copy = Object.assign({}, slip); this.upd(dd => { dd.fleeting = dd.fleeting.filter(f => f.id !== fid); }); const nextS = d.fleeting[pos + 1] || d.fleeting[pos - 1]; this.setState({ proc: nextS && !mobile ? this.procFor(nextS.id) : null, drafts: this.dropDraft(fid) }); this.toast('Slip discarded.', 'Undo', () => this.upd(dd => { dd.fleeting.splice(Math.min(pos, dd.fleeting.length), 0, copy); })); },
         file: () => {
           if (!can) return; const id = newId, fid = slip.id;
           this.upd(dd => { const now = Date.now(); dd.notes.push(SB.mk({ id, title: pr.title.trim(), body: pr.body.trim(), source: pr.source || '', links: pr.links, ownWords: true, oneIdea: false, created: now, edited: now, visited: now })); dd.fleeting = dd.fleeting.filter(f => f.id !== fid); });
-          const rest = d.fleeting.filter(f => f.id !== fid);
-          this.setState({ proc: null, view: 'note', cur: id, editing: false });
-          this.toast(`Filed as ${id}.`, rest.length ? `Next slip (${rest.length})` : '', rest.length ? () => this.nav({ view: 'inbox', proc: blankProc(rest[0].id) }) : null);
+          const drafts = this.dropDraft(fid);
+          const rest = d.fleeting.filter(f => f.id !== fid), sorted = rest.filter(f => drafts[f.id]), next = sorted[0] || rest[0];
+          this.setState({ proc: null, view: 'note', cur: id, editing: false, drafts });
+          this.toast(sorted.length ? `Filed as ${id}. ${sorted.length} sorted slip${sorted.length > 1 ? 's' : ''} to go.` : `Filed as ${id}.`, rest.length ? `Next slip (${rest.length})` : '', rest.length ? () => this.nav({ view: 'inbox', inboxMode: 'process', proc: this.procFor(next.id) }) : null);
         }
       });
     }
-    return { fleet, inboxEmpty: !d.fleeting.length, P };
+    const modes = [['sort', 'Sort'], ['process', 'Process']].map(([k, l]) => ({ key: k, label: l, on: s.inboxMode === k, pick: () => this.setState({ inboxMode: k, slipSel: [] }) }));
+    let SORT = null;
+    if (sortMode) {
+      const over = s.sortOver;
+      const row = (id, title, pad) => {
+        const target = over && over.id === id, link = target && over.link;
+        return { id, title, pad, target, label: !target ? '' : link ? `Link to ${id}` : `File as ${SB.nextChild(id, d.notes)}`,
+          over: e => { if (!Array.from(e.dataTransfer.types).includes(SLIP_MIME)) return; e.preventDefault(); e.dataTransfer.dropEffect = e.altKey && id ? 'link' : 'copy'; const l = !!(e.altKey && id); if (!over || over.id !== id || over.link !== l) this.setState({ sortOver: { id, link: l } }); },
+          leave: e => { if (!e.currentTarget.contains(e.relatedTarget) && this.state.sortOver && this.state.sortOver.id === id) this.setState({ sortOver: null }); },
+          drop: e => { if (!Array.from(e.dataTransfer.types).includes(SLIP_MIME)) return; e.preventDefault(); let ids = []; try { ids = JSON.parse(e.dataTransfer.getData(SLIP_MIME)); } catch (err) { /* not ours */ } this.sortSlips(ids, e.altKey && id ? 'link' : 'file', id); } };
+      };
+      SORT = { rows: notes.map(n => row(n.id, (n.title || '').trim() || 'Untitled', (SB.segs(n.id).length - 1) * 22)), top: row('', 'Start a new line of thought', 0), selCount: s.slipSel.length };
+    }
+    return { fleet, inboxEmpty: !d.fleeting.length, P, modes, sortMode, SORT, inboxCount: d.fleeting.length };
   }
   vReview(s, d, notes, byId, rv) {
     const T = SB.trunc, touched = s.revTouched;
@@ -654,6 +701,21 @@ export default class App extends React.Component {
       onKey: e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); this.saveLinkSheet(); } },
       types: [''].concat(LT_ORDER).map(t => ({ key: t || 'none', label: ltLabel(t), on: ls.type === t, color: t ? LT[t].color : 'var(--ink-4)', line: t ? LT[t].line : 'solid', pick: () => this.setState({ linkSheet: Object.assign({}, ls, { type: t }) }) })),
       save: () => this.saveLinkSheet(), cancel: () => this.setState({ linkSheet: null }), stop: e => e.stopPropagation() } : { open: false };
+    // note picker: Sort's keyboard twin (File under… / Link to…)
+    const np = s.notePick;
+    let NP = { open: false };
+    if (np) {
+      const q = np.q.trim().toLowerCase();
+      const list = notes.filter(n => !q || n.id.startsWith(q) || (n.title || '').toLowerCase().includes(q)).slice(0, 40);
+      const items = (np.choice === 'file' && !q ? [{ id: '', title: 'Start a new line of thought' }] : []).concat(list.map(n => ({ id: n.id, title: T(n.title, 70) || 'Untitled' })));
+      const sel = Math.max(0, Math.min(np.sel, items.length - 1));
+      const run = it => it && this.sortSlips(np.fids, np.choice, it.id);
+      NP = { open: true, title: np.choice === 'file' ? (np.fids.length > 1 ? `File ${np.fids.length} slips under…` : 'File under…') : (np.fids.length > 1 ? `Link ${np.fids.length} slips to…` : 'Link to…'), q: np.q, activeId: items[sel] ? 'np-' + (items[sel].id || 'top') : undefined,
+        onQ: e => this.setState({ notePick: Object.assign({}, np, { q: e.target.value, sel: 0 }) }),
+        onKey: e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); this.setState({ notePick: Object.assign({}, np, { sel: Math.max(0, Math.min(items.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))) }) }); } else if (e.key === 'Enter') { e.preventDefault(); run(items[sel]); } },
+        items: items.map((it, i) => ({ key: it.id || 'top', domId: 'np-' + (it.id || 'top'), id: it.id, title: it.title, on: i === sel, after: np.choice === 'file' ? `becomes ${SB.nextChild(it.id, d.notes)}` : '', pick: () => run(it) })),
+        cancel: () => this.setState({ notePick: null }), stop: e => e.stopPropagation() };
+    }
     // settings
     const coachDefs = [['strong', 'Strong', 'Checklist and a question on every note'], ['light', 'Light', 'Checklist only'], ['off', 'Off', 'Just the tools']];
     const b = bridge();
@@ -672,7 +734,7 @@ export default class App extends React.Component {
     const TO = s.toast ? { open: true, msg: s.toast.msg, hasAction: !!s.toast.fn && !!s.toast.label, label: s.toast.label, run: () => { const f = s.toast.fn; this.setState({ toast: null }); if (f) f(); }, close: () => this.setState({ toast: null }), bottom: mobile && !s.focus ? '86px' : '22px' } : { open: false };
     const tabDefs = [['capture', 'Capture', () => this.nav({ view: 'capture' })], ['inbox', 'Inbox', () => this.nav({ view: 'inbox' })], ['note', 'Box', () => this.nav({ view: 'note', cur: curId })], ['search', 'Search', () => this.setState({ pal: { open: true, q: '', sel: 0 } })], ['more', 'More', () => this.setState({ navOpen: true })]];
     const tabs = tabDefs.map(([k, l, fn]) => { const on = s.view === k || (k === 'more' && ['review', 'graph', 'lit', 'sources', 'index', 'projects'].includes(s.view)); const badge = k === 'inbox' ? d.fleeting.length : k === 'more' ? rv.total : 0; return { key: k, label: l, glyph: GLYPH[k], color: on ? 'var(--ink)' : 'var(--muted)', weight: on ? 700 : 500, bg: on ? 'rgba(var(--glass),.7)' : 'transparent', hasBadge: badge > 0, badge, badgeBg: k === 'inbox' ? 'var(--hl)' : 'rgba(var(--accent-rgb),.14)', go: fn }; });
-    return { cap, pal, SP, CF, LS, ST, TO, tabs, exitFocus: () => this.setFocus(false) };
+    return { cap, pal, SP, CF, LS, NP, ST, TO, tabs, exitFocus: () => this.setFocus(false) };
   }
   renderVals() {
     const s = this.state;

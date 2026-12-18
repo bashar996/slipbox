@@ -227,6 +227,33 @@ try {
   await page.locator(`[draggable="true"][aria-label^="2a1 "]`).first().click();
   await page.getByRole('heading', { name: /Cognitive diversity pays off most/ }).waitFor();
 
+  // --- D5 Inbox Sort -----------------------------------------------------------------
+  await page.locator('nav, aside').getByText('Inbox', { exact: true }).first().click();
+  await page.getByRole('radio', { name: 'Sort' }).click();
+  const slip = id => page.locator(`[data-slip="${id}"]`);
+  await slip('f3').click();
+  await slip('f4').click({ modifiers: ['ControlOrMeta'] });
+  check(await slip('f3').getAttribute('aria-selected') === 'true' && await slip('f4').getAttribute('aria-selected') === 'true', 'Sort: ⌘-click selects several slips');
+  await page.locator('[data-sort-row="2a"]').waitFor();
+  await shot(page, 'sort');
+  await slip('f3').dragTo(page.locator('[data-sort-row="2a"]'));
+  await page.getByRole('button', { name: /File as\s*2a3/ }).waitFor();
+  check(true, 'dropping both on 2a opens Process with “File as 2a3” chosen');
+  check(/under 2a/.test(await slip('f4').innerText()), 'the other slip keeps its place: “under 2a”');
+  d = await saved(page);
+  check(!d.notes.some(n => n.id === '2a3'), 'no note is made until you write it in your own words');
+  // the keyboard twin: right-click › Link To… opens a picker
+  await app.evaluate(({ ipcMain }) => { ipcMain.removeHandler('menu:popup'); ipcMain.handle('menu:popup', (_e, items) => { global.__lastMenu = items; return 'link'; }); });
+  await slip('f1').click({ button: 'right' });
+  const picker = page.getByRole('dialog', { name: 'Link to…' });
+  await picker.waitFor();
+  check((await app.evaluate(() => global.__lastMenu.map(i => i.label || '—'))).includes('File Under…'), 'right-click a slip offers File Under… and Link To…');
+  await picker.getByRole('combobox').fill('1b');
+  await page.keyboard.press('Enter');
+  await picker.waitFor({ state: 'hidden' });
+  check(await page.locator('main').getByText('Diverse framings feel inefficient', { exact: false }).first().isVisible(), 'Link To… 1b opens the slip in Process with 1b linked');
+  await shot(page, 'sort-linked');
+
   check(!errors.length, 'no console errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   console.log('\nAll feature checks passed.');
 } catch (e) {

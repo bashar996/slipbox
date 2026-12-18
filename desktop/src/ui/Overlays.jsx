@@ -204,6 +204,23 @@ function LinkSheet({ v }) {
   );
 }
 
+function NotePicker({ v }) {
+  const { NP } = v;
+  return (
+    <div onClick={NP.cancel} style={sx(`position:fixed;inset:0;z-index:60;background:rgba(var(--scrim-rgb),.22);${BACK};align-items:flex-start;padding:12vh 16px 16px`)}>
+      <div onClick={NP.stop} role="dialog" aria-modal="true" aria-label={NP.title} style={sx('width:100%;max-width:520px;max-height:64vh;display:flex;flex-direction:column;box-sizing:border-box;background:rgba(var(--paper-rgb),.95);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid rgba(var(--glass),.8);box-shadow:0 30px 80px rgba(var(--shadow-rgb-2),.28);border-radius:16px;overflow:hidden;animation:rise .18s ease both')}>
+        <div style={sx('padding:16px 18px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid rgba(var(--ink-rgb),.07)')}>
+          <span style={sx("font:500 19px/1.2 'Newsreader'")}>{NP.title}</span>
+          <input autoFocus value={NP.q} onChange={NP.onQ} onKeyDown={NP.onKey} role="combobox" aria-expanded="true" aria-controls="np-list" aria-activedescendant={NP.activeId} aria-label="Find a note by ID or words" placeholder="Find a note by ID or words…" style={sx('background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:9px 12px;font-size:14px')} />
+        </div>
+        <div id="np-list" role="listbox" aria-label="Notes" style={sx('overflow:auto;padding:6px')}>
+          {NP.items.map(it => <div key={it.key} id={it.domId} role="option" aria-selected={it.on} onClick={it.pick} style={sx(`display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:8px;cursor:pointer;background:${it.on ? 'rgba(var(--ink-rgb),.07)' : 'transparent'}`)}><span style={sx("flex:none;min-width:34px;font:600 11.5px 'JetBrains Mono';color:var(--accent)")}>{it.id || '+'}</span><span style={sx('flex:1;font-size:13.5px')}>{it.title}</span>{it.after && <span style={sx("flex:none;font:500 11px 'JetBrains Mono';color:var(--muted)")}>{it.after}</span>}</div>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Toast({ v }) {
   const { TO } = v;
   return (
@@ -219,6 +236,7 @@ export function Overlays({ v }) {
     {v.ST.open && <Settings v={v} />}
     {v.CF.open && <Confirm v={v} />}
     {v.LS.open && <LinkSheet v={v} />}
+    {v.NP.open && <NotePicker v={v} />}
     {v.TO.open && <Toast v={v} />}
   </>;
 }
