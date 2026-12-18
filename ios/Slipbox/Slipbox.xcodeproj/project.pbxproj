@@ -18,6 +18,7 @@
 		45AD2661EB418EC0A56C0661 /* BoxWelcome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BAC9E68ADC63F4493F69449 /* BoxWelcome.swift */; };
 		477D5A6CB477986C34677168 /* OFL-JetBrainsMono.txt in Resources */ = {isa = PBXBuildFile; fileRef = 0B07C58A21EEA89555AAEC17 /* OFL-JetBrainsMono.txt */; };
 		4B0E6380D9B98D274F132C81 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C730675D9A130C5E3360E8D9 /* RootView.swift */; };
+		5074DB05CCB7CA195C11CEE2 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 6316F9D6E192622898ACD4F2 /* GoogleSignIn */; };
 		56FDA53E41C67E2929615418 /* ProjectsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 731DE51133165788E10138EE /* ProjectsStore.swift */; };
 		5AA3834AC541E74C1B1059EC /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB66658BB0746576F1E11041 /* Preferences.swift */; };
 		5F7937BEC74FDD5357B47850 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0250046AC53ADF7FFF413498 /* SearchView.swift */; };
@@ -28,6 +29,7 @@
 		69C3A2B93BA40D3D59C16FE9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 11F3500E06FA89FABB1F8E30 /* Assets.xcassets */; };
 		6A1766A813B24E3F2CFC62EB /* CoreStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38CAA90CADD2925003730E85 /* CoreStrings.swift */; };
 		73C741945131289CF9548FD6 /* SpecimenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99E4FCA6D2966DBB1D860FD6 /* SpecimenView.swift */; };
+		746B54C2450A52E928EF580C /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 977BCF6E984E3337B3B30758 /* FirebaseAuth */; };
 		74FDCD0B1D71E632D5FA5505 /* ProjectDraftView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 482A73A05493EE40D720317B /* ProjectDraftView.swift */; };
 		759CA1D07299CA28E2CE19F2 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58D91ACC84FCA1802A7E0586 /* Components.swift */; };
 		793863664CF5A3EAA83AB989 /* Documents.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2ADC3A5EBC4C8C0402F86BF /* Documents.swift */; };
@@ -47,9 +49,11 @@
 		B1AFC9D3CFDF53DABF5AE297 /* JetBrainsMono.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7700B70074DED3FA1133B3A1 /* JetBrainsMono.ttf */; };
 		B1DC611AB29C02CB5ED58875 /* OFL-Newsreader.txt in Resources */ = {isa = PBXBuildFile; fileRef = 417DEC453B56929438BCB47A /* OFL-Newsreader.txt */; };
 		B51F1AC1523AB8E819EB2702 /* TypeStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09317A23F18CAF6DB988DE58 /* TypeStyle.swift */; };
+		B6F837E5025D273CE10954C0 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 84C1E34B6A24F6798430A2F3 /* FirebaseFirestore */; };
 		B754A3177493064F1A605582 /* ProjectOutlineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A355692302A00D93139D23 /* ProjectOutlineView.swift */; };
 		BAE34F0D4A10BD46A63100B9 /* SplitSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D744E77667E2992A59376FC9 /* SplitSheet.swift */; };
 		BD445BEC018A59B1D445DC2D /* LiteratureNotesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5660F8ED4ED0CB3D95D0614A /* LiteratureNotesView.swift */; };
+		CBDF5286317AB07E64D9A4AD /* AccountSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D83BFD034F89B51C4D9B150 /* AccountSection.swift */; };
 		D313D302A6F33B2BFAA10C56 /* SourcesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E39817F7271C0EF3793C9296 /* SourcesView.swift */; };
 		DAFAA32CA838FBAA9184C8B4 /* CaptureTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AE6A37AFF0AD0EF8A276B81 /* CaptureTab.swift */; };
 		DCB1EAA07B1EA119406AFDD4 /* Backdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF4AFC4A1AFB19D44E29F3C0 /* Backdrop.swift */; };
@@ -57,11 +61,13 @@
 		E084022669DE186DEA2D6D5C /* LibraryList.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0F22909FEB2E3DD613CB5C8 /* LibraryList.swift */; };
 		E30D8A7D11B01119887978D4 /* BoxStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A213AEACDBC02085BACA3BB /* BoxStore.swift */; };
 		E3D044F030E14F71A5A3C221 /* BoxStore+Inbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE66B915112AB17C2063A37C /* BoxStore+Inbox.swift */; };
+		E77C59730F6B642EDB5C4929 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 097B677786F30A6A09071B41 /* GoogleService-Info.plist */; };
 		EBA2B7D86C238EBE31DAA6E8 /* Posture.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF25D45FE7C2A8A44741CA6B /* Posture.swift */; };
 		EDBCB11AD8285CE555589CD0 /* LibraryStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEFD5C52A4239D813C2452B7 /* LibraryStyles.swift */; };
 		EFA2D03E448DFC40F81C4482 /* SlipboxCore in Frameworks */ = {isa = PBXBuildFile; productRef = 9D4B6D7995A723E1934E7D60 /* SlipboxCore */; };
 		F17E48437062C2A1796334FE /* SlipboxCore in Frameworks */ = {isa = PBXBuildFile; productRef = AB042A41081E33B97122FBA4 /* SlipboxCore */; };
 		F3E3181B82640762CAAA456C /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = CD3CEC43D0140EF91DDB15DA /* InfoPlist.xcstrings */; };
+		F675E166D2FE8711C1A7D92D /* FirebaseSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = E617C4A3028A13289CA30709 /* FirebaseSync.swift */; };
 		F698C2125C78C403B8F72D19 /* ProjectListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9370CE3D5F4C8480D149A232 /* ProjectListView.swift */; };
 		F83215164F3A1FA69C177C1E /* IndexView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36834BE14036D231D8DB2657 /* IndexView.swift */; };
 		F83C4646CEEC16E4F48EF53D /* SlipboxApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99EEF3D1D5F3841C88C853B3 /* SlipboxApp.swift */; };
@@ -85,10 +91,11 @@
 /* Begin PBXFileReference section */
 		0250046AC53ADF7FFF413498 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
 		09317A23F18CAF6DB988DE58 /* TypeStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypeStyle.swift; sourceTree = "<group>"; };
+		097B677786F30A6A09071B41 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		0B07C58A21EEA89555AAEC17 /* OFL-JetBrainsMono.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-JetBrainsMono.txt"; sourceTree = "<group>"; };
 		11F3500E06FA89FABB1F8E30 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		13C043B40DBCCDFFA328C62A /* ToastView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToastView.swift; sourceTree = "<group>"; };
-		18724DBA3D7BE84F3ACFE8CB /* Slipbox.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Slipbox.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		18724DBA3D7BE84F3ACFE8CB /* Slipbox.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Slipbox.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A213AEACDBC02085BACA3BB /* BoxStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoxStore.swift; sourceTree = "<group>"; };
 		1C00AFFC09B5EE34DD1FA1AF /* BoxStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoxStoreTests.swift; sourceTree = "<group>"; };
 		1DFA745C8EA2DCFAD8DE28F3 /* LibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStore.swift; sourceTree = "<group>"; };
@@ -109,6 +116,7 @@
 		5945774A8F4F0B849913A6D4 /* Newsreader-Italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Newsreader-Italic.ttf"; sourceTree = "<group>"; };
 		5AE6A37AFF0AD0EF8A276B81 /* CaptureTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureTab.swift; sourceTree = "<group>"; };
 		5BAC9E68ADC63F4493F69449 /* BoxWelcome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoxWelcome.swift; sourceTree = "<group>"; };
+		5D83BFD034F89B51C4D9B150 /* AccountSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSection.swift; sourceTree = "<group>"; };
 		717DA3C9A23AA0A0B6F07778 /* BoxStore+Box.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BoxStore+Box.swift"; sourceTree = "<group>"; };
 		731DE51133165788E10138EE /* ProjectsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectsStore.swift; sourceTree = "<group>"; };
 		7700B70074DED3FA1133B3A1 /* JetBrainsMono.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = JetBrainsMono.ttf; sourceTree = "<group>"; };
@@ -139,6 +147,7 @@
 		DEFD5C52A4239D813C2452B7 /* LibraryStyles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStyles.swift; sourceTree = "<group>"; };
 		E1493B0544FF8E0D72217AD7 /* ProcessPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessPage.swift; sourceTree = "<group>"; };
 		E39817F7271C0EF3793C9296 /* SourcesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourcesView.swift; sourceTree = "<group>"; };
+		E617C4A3028A13289CA30709 /* FirebaseSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseSync.swift; sourceTree = "<group>"; };
 		EA5C760ED3678C8C569E6C14 /* IBMPlexSansArabic-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexSansArabic-Regular.ttf"; sourceTree = "<group>"; };
 		EB804E9E4DBE6454F843A035 /* Newsreader.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Newsreader.ttf; sourceTree = "<group>"; };
 		EF4AFC4A1AFB19D44E29F3C0 /* Backdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backdrop.swift; sourceTree = "<group>"; };
@@ -164,6 +173,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				F17E48437062C2A1796334FE /* SlipboxCore in Frameworks */,
+				746B54C2450A52E928EF580C /* FirebaseAuth in Frameworks */,
+				B6F837E5025D273CE10954C0 /* FirebaseFirestore in Frameworks */,
+				5074DB05CCB7CA195C11CEE2 /* GoogleSignIn in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -173,6 +185,7 @@
 		0A0F068F03131C21F05FFDAE /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				5D83BFD034F89B51C4D9B150 /* AccountSection.swift */,
 				F8601024C0BFA493DEE33D37 /* BoxStore+Settings.swift */,
 				79C8E2A252DCB67EF2B43B20 /* SettingsView.swift */,
 			);
@@ -294,7 +307,9 @@
 				8F4AEBB1A597029AE6795ED5 /* Resources */,
 				4DA1AC90DC22A2AB04F99865 /* Shared */,
 				5B93E7814117C74780110C5B /* Store */,
+				BC89E135C06BBA42E6031DD7 /* Sync */,
 				96F247FEC323EDF5ECD9A541 /* Theme */,
+				097B677786F30A6A09071B41 /* GoogleService-Info.plist */,
 				33F099E2F3CA65144A3D0BB6 /* Info.plist */,
 			);
 			path = Slipbox;
@@ -356,6 +371,14 @@
 				0250046AC53ADF7FFF413498 /* SearchView.swift */,
 			);
 			path = Search;
+			sourceTree = "<group>";
+		};
+		BC89E135C06BBA42E6031DD7 /* Sync */ = {
+			isa = PBXGroup;
+			children = (
+				E617C4A3028A13289CA30709 /* FirebaseSync.swift */,
+			);
+			path = Sync;
 			sourceTree = "<group>";
 		};
 		C1D588ECC6769941500DC366 /* App */ = {
@@ -455,6 +478,9 @@
 			name = Slipbox;
 			packageProductDependencies = (
 				AB042A41081E33B97122FBA4 /* SlipboxCore */,
+				977BCF6E984E3337B3B30758 /* FirebaseAuth */,
+				84C1E34B6A24F6798430A2F3 /* FirebaseFirestore */,
+				6316F9D6E192622898ACD4F2 /* GoogleSignIn */,
 			);
 			productName = Slipbox;
 			productReference = 18724DBA3D7BE84F3ACFE8CB /* Slipbox.app */;
@@ -488,6 +514,8 @@
 			mainGroup = D224FCD81F58243EE056FC39;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				D24FCC60AB049E707D564424 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				011792E6FD923DA2A2C8AABB /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 				78E3D876843A3FC199CF1379 /* XCLocalSwiftPackageReference "../SlipboxCore" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -507,6 +535,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				69C3A2B93BA40D3D59C16FE9 /* Assets.xcassets in Resources */,
+				E77C59730F6B642EDB5C4929 /* GoogleService-Info.plist in Resources */,
 				92E0239EA7EB1294704D16F7 /* HankenGrotesk.ttf in Resources */,
 				7ED7F44E0AAAEBF9CD65833C /* IBMPlexSansArabic-Medium.ttf in Resources */,
 				66DB0D81E8822061A1B47DA4 /* IBMPlexSansArabic-Regular.ttf in Resources */,
@@ -540,6 +569,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CBDF5286317AB07E64D9A4AD /* AccountSection.swift in Sources */,
 				2D2614E528E5975FFD90F1A2 /* AppState.swift in Sources */,
 				DCB1EAA07B1EA119406AFDD4 /* Backdrop.swift in Sources */,
 				1FC79B339E57EC866FF66ED7 /* BoxPersistence.swift in Sources */,
@@ -556,6 +586,7 @@
 				6A1766A813B24E3F2CFC62EB /* CoreStrings.swift in Sources */,
 				F9FEEBA90E35D4970AA57B8B /* Dictation.swift in Sources */,
 				793863664CF5A3EAA83AB989 /* Documents.swift in Sources */,
+				F675E166D2FE8711C1A7D92D /* FirebaseSync.swift in Sources */,
 				1ABF3552D49D09040919CF9B /* GraphScreen.swift in Sources */,
 				86ED73B129ACD279A6D5FC5E /* InboxTab.swift in Sources */,
 				F83215164F3A1FA69C177C1E /* IndexView.swift in Sources */,
@@ -605,7 +636,6 @@
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = accent;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = 46NPXXQCK6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Slipbox/Info.plist;
@@ -721,7 +751,6 @@
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = accent;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = 46NPXXQCK6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Slipbox/Info.plist;
@@ -842,7 +871,41 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		011792E6FD923DA2A2C8AABB /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 10.0.0;
+			};
+		};
+		D24FCC60AB049E707D564424 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
+		6316F9D6E192622898ACD4F2 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 011792E6FD923DA2A2C8AABB /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+		84C1E34B6A24F6798430A2F3 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D24FCC60AB049E707D564424 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		977BCF6E984E3337B3B30758 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D24FCC60AB049E707D564424 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
 		9D4B6D7995A723E1934E7D60 /* SlipboxCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SlipboxCore;

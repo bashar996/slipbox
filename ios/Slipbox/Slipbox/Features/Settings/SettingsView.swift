@@ -5,10 +5,11 @@ import SlipboxCore
 
 /// Settings and data (handover section 10, prototype settings sheet and `vOverlays`): language,
 /// appearance, method coaching, and the user's data (backup, Markdown export, import, delete all).
-/// There is no account section in this version.
+/// "Account & sync" comes first when the build has Firebase settings (`AccountSection`).
 struct SettingsView: View {
     @Environment(BoxStore.self) private var store
     @Environment(AppState.self) private var app
+    @Environment(FirebaseSync.self) private var sync
     @Environment(\.openURL) private var openURL
     @AppStorage(Preferences.appearanceKey) private var appearance: Appearance = .system
     @AppStorage(Preferences.coachingKey) private var coaching: CoachingLevel = .strong
@@ -33,6 +34,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                AccountSection()
                 languageSection
                 appearanceSection
                 coachingSection
@@ -76,7 +78,11 @@ struct SettingsView: View {
                     .disabled(!deleteConfirmed)
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("This clears notes, slips, sources, literature notes, index and projects. It can't be undone. Download a backup first.")
+                if sync.account != nil {
+                    Text("This clears notes, slips, sources, literature notes, index and projects on every device signed in to this account. It can't be undone. Download a backup first.")
+                } else {
+                    Text("This clears notes, slips, sources, literature notes, index and projects. It can't be undone. Download a backup first.")
+                }
             }
         }
         .fileExporter(isPresented: $exportingMarkdown, document: markdown,
@@ -165,6 +171,15 @@ struct SettingsView: View {
             Text("\(notes) notes · \(inbox) in inbox · \(sources) sources · \(lit) literature notes")
                 .typeStyle(.supporting)
                 .foregroundStyle(.token(.ink4))
+            Group {
+                if sync.account != nil {
+                    Text("Your notes are saved on this iPhone and sync to your account while you're signed in.")
+                } else {
+                    Text("Your notes are saved on this iPhone.")
+                }
+            }
+            .typeStyle(.supporting)
+            .foregroundStyle(.token(.ink4))
             Button("Download backup (.json)") {
                 backup = BackupDocument(box: store.box)
                 exportingBackup = true

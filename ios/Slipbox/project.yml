@@ -12,6 +12,12 @@ options:
 packages:
   SlipboxCore:
     path: ../SlipboxCore
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 13.0.0
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    from: 10.0.0
 
 settings:
   base:
@@ -28,6 +34,12 @@ targets:
       - path: Slipbox
     dependencies:
       - package: SlipboxCore
+      - package: Firebase
+        product: FirebaseAuth
+      - package: Firebase
+        product: FirebaseFirestore
+      - package: GoogleSignIn
+        product: GoogleSignIn
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.slipbox.Slipbox
@@ -46,6 +58,9 @@ targets:
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, ar]
         LSApplicationCategoryType: public.app-category.productivity
+        # Google sign-in returns to the app through the iOS client's reversed ID (REVERSED_CLIENT_ID in GoogleService-Info.plist).
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [com.googleusercontent.apps.811423350813-db0oefanohf51qb1jq9aq1iip66fn0o0]
         NSMicrophoneUsageDescription: Slipbox listens only while you dictate a slip, so you can catch a thought by speaking.
         NSSpeechRecognitionUsageDescription: Slipbox turns what you dictate into the text of a slip. It recognises speech on the device where your language allows it.
         UILaunchScreen:

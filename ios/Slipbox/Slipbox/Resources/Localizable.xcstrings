@@ -64,6 +64,9 @@
         }
       }
     },
+    "%@" : {
+      "shouldTranslate" : false
+    },
     "%@ · %@" : {
       "localizations" : {
         "ar" : {
@@ -1493,6 +1496,16 @@
         }
       }
     },
+    "Account & sync" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الحساب والمزامنة"
+          }
+        }
+      }
+    },
     "Add" : {
       "localizations" : {
         "ar" : {
@@ -1800,6 +1813,16 @@
         }
       }
     },
+    "Can't reach the sync service. Check your connection." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تعذّر الوصول إلى خدمة المزامنة. تحقّق من اتصالك."
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "ar" : {
@@ -1847,6 +1870,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "التمركز على ملاحظة عشوائية"
+          }
+        }
+      }
+    },
+    "Check your inbox" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تحقّق من بريدك الوارد"
           }
         }
       }
@@ -1931,6 +1964,16 @@
         }
       }
     },
+    "Continue with Google" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "المتابعة باستخدام Google"
+          }
+        }
+      }
+    },
     "Copy Markdown" : {
       "localizations" : {
         "ar" : {
@@ -1971,6 +2014,26 @@
         }
       }
     },
+    "Couldn't sync" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تعذّرت المزامنة"
+          }
+        }
+      }
+    },
+    "Create account" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "إنشاء حساب"
+          }
+        }
+      }
+    },
     "Create one →" : {
       "localizations" : {
         "ar" : {
@@ -1987,6 +2050,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "أنشئ أول مدخل في الفهرس ←"
+          }
+        }
+      }
+    },
+    "Creating…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "جارٍ الإنشاء…"
           }
         }
       }
@@ -2251,6 +2324,36 @@
         }
       }
     },
+    "Email" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "البريد الإلكتروني"
+          }
+        }
+      }
+    },
+    "Email me a link instead" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أرسل لي رابطًا بدلًا من ذلك"
+          }
+        }
+      }
+    },
+    "Email me a sign-in link" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أرسل لي رابط تسجيل الدخول"
+          }
+        }
+      }
+    },
     "Empty bridge" : {
       "localizations" : {
         "ar" : {
@@ -2289,6 +2392,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "مقالة"
+          }
+        }
+      }
+    },
+    "Every device signed in to this account shares the same slip-box. Signing out keeps the notes on this device." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "كل جهاز مسجَّل الدخول إلى هذا الحساب يشارك صندوق البطاقات نفسه. تسجيل الخروج يُبقي الملاحظات على هذا الجهاز."
           }
         }
       }
@@ -2433,6 +2546,16 @@
         }
       }
     },
+    "Finishing sign-in…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "جارٍ إكمال تسجيل الدخول…"
+          }
+        }
+      }
+    },
     "Fleeting notes are reminders, not knowledge. Process each within a day or two, or let it go." : {
       "localizations" : {
         "ar" : {
@@ -2449,6 +2572,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تركيز"
+          }
+        }
+      }
+    },
+    "Forgot password?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "نسيت كلمة المرور؟"
           }
         }
       }
@@ -3465,6 +3598,26 @@
         }
       }
     },
+    "Password" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "كلمة المرور"
+          }
+        }
+      }
+    },
+    "Paste the link from the email" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الصق الرابط من الرسالة"
+          }
+        }
+      }
+    },
     "Permanent" : {
       "localizations" : {
         "ar" : {
@@ -3887,6 +4040,26 @@
         }
       }
     },
+    "Send again" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أرسل مجددًا"
+          }
+        }
+      }
+    },
+    "Sending…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "جارٍ الإرسال…"
+          }
+        }
+      }
+    },
     "Sequence" : {
       "localizations" : {
         "ar" : {
@@ -3943,6 +4116,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "عرض التسلسل"
+          }
+        }
+      }
+    },
+    "Sign in" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تسجيل الدخول"
+          }
+        }
+      }
+    },
+    "Sign in to keep your slip-box in sync across your devices. Your notes stay on this device too." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "سجّل الدخول لتبقى صندوق بطاقاتك متزامنًا على كل أجهزتك. وتبقى ملاحظاتك على هذا الجهاز أيضًا."
+          }
+        }
+      }
+    },
+    "Sign out" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تسجيل الخروج"
+          }
+        }
+      }
+    },
+    "Sign-in link" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "رابط تسجيل الدخول"
+          }
+        }
+      }
+    },
+    "Signed in with email" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تم تسجيل الدخول بالبريد الإلكتروني"
+          }
+        }
+      }
+    },
+    "Signed in with Google" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تم تسجيل الدخول باستخدام Google"
+          }
+        }
+      }
+    },
+    "Signing in…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "جارٍ تسجيل الدخول…"
           }
         }
       }
@@ -4163,6 +4406,26 @@
         }
       }
     },
+    "Synced" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "متزامن"
+          }
+        }
+      }
+    },
+    "Syncing…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "جارٍ المزامنة…"
+          }
+        }
+      }
+    },
     "System" : {
       "localizations" : {
         "ar" : {
@@ -4181,6 +4444,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "محاضرة"
+          }
+        }
+      }
+    },
+    "That doesn't look like an email address." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا يبدو هذا عنوان بريد إلكتروني."
+          }
+        }
+      }
+    },
+    "That email and password don't match." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "البريد الإلكتروني وكلمة المرور غير متطابقين."
           }
         }
       }
@@ -4211,6 +4494,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "هذا الملف ليس JSON صالحًا."
+          }
+        }
+      }
+    },
+    "That sign-in link has expired or was already used. Send a new one." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "انتهت صلاحية رابط تسجيل الدخول أو سبق استخدامه. أرسل رابطًا جديدًا."
+          }
+        }
+      }
+    },
+    "That sign-in link has expired. Send a new one." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "انتهت صلاحية رابط تسجيل الدخول. أرسل رابطًا جديدًا."
           }
         }
       }
@@ -4329,6 +4632,26 @@
         }
       }
     },
+    "There's already an account with this email. Sign in instead." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يوجد حساب بهذا البريد بالفعل. سجّل الدخول بدلًا من ذلك."
+          }
+        }
+      }
+    },
+    "There's no account with this email yet. Create one instead." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا يوجد حساب بهذا البريد بعد. أنشئ حسابًا بدلًا من ذلك."
+          }
+        }
+      }
+    },
     "Thesis chapter" : {
       "comment" : "A source or project kind; stored in English, shown translated.",
       "extractionState" : "stale",
@@ -4341,12 +4664,32 @@
         }
       }
     },
+    "This clears notes, slips, sources, literature notes, index and projects on every device signed in to this account. It can't be undone. Download a backup first." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يمسح هذا الملاحظات والبطاقات والمصادر وملاحظات القراءة والفهرس والمشاريع على كل جهاز مسجَّل الدخول إلى هذا الحساب. لا يمكن التراجع عنه. نزّل نسخة احتياطية أولًا."
+          }
+        }
+      }
+    },
     "This clears notes, slips, sources, literature notes, index and projects. It can't be undone. Download a backup first." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "يمسح هذا الملاحظات والبطاقات والمصادر وملاحظات القراءة والفهرس والمشاريع. لا يمكن التراجع عنه. نزّل نسخة احتياطية أولًا."
+          }
+        }
+      }
+    },
+    "This email already signs in another way. Use that, then you can add Google later." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "هذا البريد يسجّل الدخول بطريقة أخرى. استخدمها، ثم يمكنك إضافة Google لاحقًا."
           }
         }
       }
@@ -4383,6 +4726,16 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "This replaces everything with %1$lld notes, %2$lld slips and %3$lld sources from %4$@. Download a backup first if you're unsure."
+          }
+        }
+      }
+    },
+    "This way of signing in isn't switched on for the Firebase project yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "طريقة تسجيل الدخول هذه غير مفعّلة في مشروع Firebase بعد."
           }
         }
       }
@@ -4437,6 +4790,26 @@
         }
       }
     },
+    "Too many tries. Wait a minute and try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "محاولات كثيرة. انتظر دقيقة ثم حاول مجددًا."
+          }
+        }
+      }
+    },
+    "Two devices filed %@ at once. This one's note is now %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "حفظ جهازان ملاحظة في %1$@ في الوقت نفسه. أصبحت ملاحظة هذا الجهاز الآن %2$@."
+          }
+        }
+      }
+    },
     "Two notes share the ID %@." : {
       "localizations" : {
         "ar" : {
@@ -4453,6 +4826,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "اكتب delete للتأكيد"
+          }
+        }
+      }
+    },
+    "Type the email you sent the link to, then try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اكتب البريد الذي أرسلت إليه الرابط، ثم حاول مجددًا."
           }
         }
       }
@@ -4487,12 +4870,62 @@
         }
       }
     },
+    "Use a different email" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "استخدم بريدًا آخر"
+          }
+        }
+      }
+    },
+    "Use a password instead" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "استخدم كلمة مرور بدلًا من ذلك"
+          }
+        }
+      }
+    },
+    "Use at least 6 characters for the password." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "استخدم ستة أحرف على الأقل لكلمة المرور."
+          }
+        }
+      }
+    },
     "Used in" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "مستخدمة في"
+          }
+        }
+      }
+    },
+    "We sent a password reset email. Follow it, then sign in here." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أرسلنا رسالة لإعادة تعيين كلمة المرور. اتبعها، ثم سجّل الدخول هنا."
+          }
+        }
+      }
+    },
+    "We sent a sign-in link to %@. Open it on this iPhone, or copy the link and paste it here:" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أرسلنا رابط تسجيل الدخول إلى %1$@. افتحه على هذا الآيفون، أو انسخ الرابط والصقه هنا:"
           }
         }
       }
@@ -4769,6 +5202,16 @@
         }
       }
     },
+    "you@example.com" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "you@example.com"
+          }
+        }
+      }
+    },
     "Your data" : {
       "localizations" : {
         "ar" : {
@@ -4795,6 +5238,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "ستظهر ملاحظتك الدائمة الأولى هنا برقم %@."
+          }
+        }
+      }
+    },
+    "Your notes are saved on this iPhone and sync to your account while you're signed in." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تُحفَظ ملاحظاتك على هذا الآيفون، وتتزامن مع حسابك ما دمت مسجَّل الدخول."
+          }
+        }
+      }
+    },
+    "Your notes are saved on this iPhone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تُحفَظ ملاحظاتك على هذا الآيفون."
           }
         }
       }

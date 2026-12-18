@@ -87,6 +87,19 @@ struct RootView: View {
             }
         }
         .onChange(of: posture) { app.focus = false }
+        .onChange(of: store.syncRevision) { followSyncedNote() }
+    }
+}
+
+private extension RootView {
+    /// A synced box may have renamed or removed the open note: follow a rename, else open the first live note.
+    func followSyncedNote() {
+        if let cur = app.currentNote, let rename = store.lastRenamed.first(where: { $0.from == cur }) {
+            app.currentNote = rename.to
+        } else if store.note(app.currentNote) == nil {
+            app.currentNote = store.liveNotes.first?.id
+            app.editing = false
+        }
     }
 }
 

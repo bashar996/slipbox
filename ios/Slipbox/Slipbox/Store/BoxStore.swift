@@ -22,6 +22,11 @@ final class BoxStore {
     @ObservationIgnored let clock: Clock
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
+    /// Called after every change to the box, so sync can send it out.
+    @ObservationIgnored var onChange: ((Box) -> Void)?
+    /// Bumped when a synced box arrives, with the notes it renamed (from, to), so the open note can follow.
+    private(set) var syncRevision = 0
+    @ObservationIgnored private(set) var lastRenamed: [(from: String, to: String)] = []
 
     init(persistence: BoxPersistence = FileBoxPersistence.standard(), clock: @escaping Clock = systemClock) {
         self.persistence = persistence
@@ -41,6 +46,7 @@ final class BoxStore {
     func update<T>(_ change: (inout Box) -> T) -> T {
         let result = change(&box)
         scheduleSave()
+        onChange?(box)
         return result
     }
 
@@ -48,6 +54,17 @@ final class BoxStore {
     func replace(with newBox: Box) {
         box = newBox
         flush()
+        onChange?(box)
+    }
+
+    /// A box changed on another device. Saves it; any local renames go back out through `onChange`.
+    func applySynced(_ newBox: Box, renamed: [(String, String)]) {
+        box = newBox
+        scheduleSave()
+        lastRenamed = renamed.map { (from: $0.0, to: $0.1) }
+        syncRevision += 1
+        onChange?(box)
+        for (from, to) in renamed { showToast("Two devices filed \(from) at once. This one's note is now \(to).") }
     }
 
     // MARK: Saving
