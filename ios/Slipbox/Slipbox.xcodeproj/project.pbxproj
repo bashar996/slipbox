@@ -67,6 +67,7 @@
 		9F86F53B366DADA2AB9935D7 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 568F1906C972F61B0CEEA1AE /* Localizable.xcstrings */; };
 		A079381ECA669330FCF681C6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 11F3500E06FA89FABB1F8E30 /* Assets.xcassets */; };
 		A1BFBB8E716CAB70E0F73B39 /* BoxSidePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC5FC2B1093129BC63592861 /* BoxSidePage.swift */; };
+		A37CFAF999A3A5AF5CEA5CE6 /* TabletopWriting.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3E34990BF0FFA2172E51908 /* TabletopWriting.swift */; };
 		A6B4777F1A161A1832D44E00 /* IBMPlexSansArabic-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 30D95A2DDFE92A216F6DEE6D /* IBMPlexSansArabic-SemiBold.ttf */; };
 		A83B884261622253E02C6FE5 /* KeyboardDismiss.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38643B3E400C677D518BEB9D /* KeyboardDismiss.swift */; };
 		A90E1348EBA5CA88C1E85FAC /* QuickSlipSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D423CC0CFC683883D76AD16 /* QuickSlipSheet.swift */; };
@@ -205,6 +206,7 @@
 		95BE62BDB6811F6FB3DE6852 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		99E4FCA6D2966DBB1D860FD6 /* SpecimenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpecimenView.swift; sourceTree = "<group>"; };
 		99EEF3D1D5F3841C88C853B3 /* SlipboxApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlipboxApp.swift; sourceTree = "<group>"; };
+		A3E34990BF0FFA2172E51908 /* TabletopWriting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabletopWriting.swift; sourceTree = "<group>"; };
 		A55406F6364E95188DCEAB0A /* SlipboxShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SlipboxShare.entitlements; sourceTree = "<group>"; };
 		A99666F972A20EBBBBC664ED /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		AF063B921C10322E66E4660A /* CaptureIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureIntents.swift; sourceTree = "<group>"; };
@@ -351,6 +353,7 @@
 				D3A355692302A00D93139D23 /* ProjectOutlineView.swift */,
 				731DE51133165788E10138EE /* ProjectsStore.swift */,
 				27639138D277D2F06408E4BF /* ProjectToolbar.swift */,
+				A3E34990BF0FFA2172E51908 /* TabletopWriting.swift */,
 			);
 			path = Projects;
 			sourceTree = "<group>";
@@ -860,6 +863,7 @@
 				D313D302A6F33B2BFAA10C56 /* SourcesView.swift in Sources */,
 				73C741945131289CF9548FD6 /* SpecimenView.swift in Sources */,
 				BAE34F0D4A10BD46A63100B9 /* SplitSheet.swift in Sources */,
+				A37CFAF999A3A5AF5CEA5CE6 /* TabletopWriting.swift in Sources */,
 				DD5206BB69F1345FAAFB393D /* ToastView.swift in Sources */,
 				99D06864F56864576F38A474 /* TwoPage.swift in Sources */,
 				B51F1AC1523AB8E819EB2702 /* TypeStyle.swift in Sources */,

@@ -6535,6 +6535,96 @@
           }
         }
       }
+    },
+    "%lld of %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld من %2$lld"
+          }
+        }
+      }
+    },
+    "Every nearby note is already in the draft." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "كل الملاحظات القريبة موجودة في المسودة بالفعل."
+          }
+        }
+      }
+    },
+    "Insert note %@ into the draft" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أدرج الملاحظة %@ في المسودة"
+          }
+        }
+      }
+    },
+    "Next" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "التالية"
+          }
+        }
+      }
+    },
+    "Outline · drag to reorder" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "المخطط · اسحب لتعيد الترتيب"
+          }
+        }
+      }
+    },
+    "Keyboard" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لوحة المفاتيح"
+          }
+        }
+      }
+    },
+    "Bridge %@ → %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "جسر %1$@ ← %2$@"
+          }
+        }
+      }
+    },
+    "Move earlier" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "انقل إلى الأمام"
+          }
+        }
+      }
+    },
+    "Move later" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "انقل إلى الخلف"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

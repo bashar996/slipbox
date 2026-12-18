@@ -80,6 +80,9 @@ final class AppState {
     var barEditor: MarkdownEditorController?
     var inboxMode: InboxMode = .process
     var faceOffPair: FaceOffPair?
+    /// The draft item (a bridge) being written, and one to focus next (item 8).
+    var draftFocus: Int?
+    var draftFocusRequest: Int?
 
     var snapshot: Snapshot {
         Snapshot(tab: tab, currentNote: currentNote, editing: editing, boxSide: boxSide, librarySection: librarySection,
