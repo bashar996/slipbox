@@ -3,6 +3,7 @@
 import React from 'react';
 import { SB } from './core.js';
 import { LT, LT_ORDER, ltLabel, NOTE_MIME, dragNote, hasNote } from './ui/linkTypes.js';
+import { suggestLinks, notRelatedKey } from './suggest.js';
 import { formatLine, formattedText, inlineLinkSuggestions, stripMarkers, S as FS } from './format.js';
 import { Shell } from './ui/Shell.jsx';
 import { getThemeSetting, setThemeSetting, watchSystemTheme, resolveTheme } from './theme.js';
@@ -11,6 +12,10 @@ import { Sync, syncConfigured, googleConfigured, friendly } from './sync/engine.
 const LOCAL_KEY = 'slipbox.desktop.v1'; // fallback storage when running outside Electron (plain browser)
 const blankProc = (fid, source) => ({ fid, title: '', body: '', parent: null, links: [], q: '', source: source || '' });
 const GLYPH = { capture: '✎', inbox: '▱', note: '▤', search: '⌕', more: '≡' };
+// "Not related" answers stay on this computer, as on the iPhone (UserDefaults there): pairs, one per line.
+const NR_KEY = 'slipbox.notRelatedPairs';
+const readNotRelated = () => { try { return new Set((localStorage.getItem(NR_KEY) || '').split('\n').filter(Boolean)); } catch (e) { return new Set(); } };
+const writeNotRelated = set => { try { localStorage.setItem(NR_KEY, [...set].sort().join('\n')); } catch (e) { /* private mode */ } };
 const bridge = () => (typeof window !== 'undefined' && window.slipbox) || null;
 const IS_MAC = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform || navigator.userAgent);
 const MOD = IS_MAC ? '⌘' : 'Ctrl ';
@@ -18,7 +23,7 @@ const MOD = IS_MAC ? '⌘' : 'Ctrl ';
 const TITLE_BAR = !!(bridge() && bridge().platform === 'darwin');
 
 export default class App extends React.Component {
-  state = { cloud: { checked: false, user: null, status: 'off', error: '', at: 0 }, acctForm: { mode: 'link', email: '', password: '', busy: '', sent: false, paste: '', info: '' }, theme: getThemeSetting(), dark: false, ready: false, profile: { name: '' }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', proc: null, w: typeof window !== 'undefined' ? window.innerWidth : 1400, navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', url: '', err: '' }, srcLink: null, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, split: null, acct: false, settings: false, confirm: null, linkSheet: null, dragOver: false, toast: null, sync: 'synced', importErr: '', revTouched: {}, dataPath: '' };
+  state = { cloud: { checked: false, user: null, status: 'off', error: '', at: 0 }, acctForm: { mode: 'link', email: '', password: '', busy: '', sent: false, paste: '', info: '' }, theme: getThemeSetting(), dark: false, ready: false, profile: { name: '' }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', proc: null, w: typeof window !== 'undefined' ? window.innerWidth : 1400, navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', url: '', err: '' }, srcLink: null, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, split: null, acct: false, settings: false, confirm: null, side: 'links', mapDepth: 1, notRelated: readNotRelated(), linkSheet: null, dragOver: false, toast: null, sync: 'synced', importErr: '', revTouched: {}, dataPath: '' };
   palRef = el => { if (el) setTimeout(() => el.focus(), 0); };
   capRef = el => { if (el) setTimeout(() => el.focus(), 0); };
   titleRef = el => { if (el && !el.value) setTimeout(() => el.focus(), 0); };
@@ -253,6 +258,31 @@ export default class App extends React.Component {
     r.readAsText(f);
   }
 
+  // The side panel's switcher (D3): Links | Map | Suggested.
+  vSide(s, n, notes, byId) {
+    const T = SB.trunc;
+    const sugg = suggestLinks(n.id, notes, s.notRelated);
+    const tabs = [['links', 'Links'], ['map', 'Map'], ['suggested', sugg.length ? `Suggested · ${sugg.length}` : 'Suggested']].map(([k, label]) => ({ key: k, label, on: s.side === k, pick: () => this.setState({ side: k }) }));
+    const sideKey = e => { const ks = ['links', 'map', 'suggested'], i = ks.indexOf(s.side); const j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -9; if (j < -1) return; e.preventDefault(); const k = ks[(j + 3) % 3]; this.setState({ side: k }, () => { const b = document.querySelector(`[data-side="${k}"]`); if (b) b.focus(); }); };
+    let map = null;
+    if (s.side === 'map') {
+      const gr = SB.buildGraph(notes, 'local', n.id, s.mapDepth);
+      const nodes = Object.entries(gr.pos).map(([id, p]) => ({ id, x: p.x, y: p.y, center: id === n.id, ring: p.ring, title: T(byId[id].title, 60), go: e => this.openFromMap(e, id), menu: e => this.noteMenu(e, id) }));
+      const edges = gr.edges.map((e, i) => { const a = gr.pos[e.a], b = gr.pos[e.b], lt = e.type === 'link' && LT[e.linkType]; return { key: i, x1: a.x, y1: a.y, x2: b.x, y2: b.y, color: e.type === 'seq' ? 'var(--ink)' : lt ? lt.color : 'var(--accent)', opacity: e.type === 'seq' ? .3 : lt ? .9 : e.weak ? .35 : .55, dash: e.type === 'seq' ? '' : lt ? lt.dash : '2 4', width: lt ? 2 : 1.4 }; });
+      const present = new Set(gr.edges.filter(e => e.type === 'link' && e.linkType).map(e => e.linkType));
+      const legend = LT_ORDER.filter(t => present.has(t)).map(t => ({ key: t, label: LT[t].label, color: LT[t].color, line: LT[t].line }));
+      if (gr.edges.some(e => e.type === 'link' && !e.linkType)) legend.push({ key: 'plain', label: 'Link', color: 'var(--accent)', line: 'dotted' });
+      if (gr.edges.some(e => e.type === 'seq')) legend.push({ key: 'seq', label: 'Sequence', color: 'rgba(var(--ink-rgb),.45)', line: 'solid' });
+      map = { nodes, edges, legend, lonely: gr.count === 1, depths: [1, 2].map(k => ({ key: k, label: k === 1 ? '1 step' : '2 steps', on: s.mapDepth === k, pick: () => this.setState({ mapDepth: k }) })) };
+    }
+    const suggested = sugg.filter(x => byId[x.id]).map(x => ({ id: x.id, title: T(byId[x.id].title, 70) || 'Untitled', shared: x.shared, strength: x.strength, bars: [1, 2, 3].map(i => ({ key: i, on: i <= x.strength, h: 5 + i * 3 })),
+      go: () => this.go(x.id), link: () => this.openLinkSheet(n.id, x.id),
+      dismiss: () => { const k = notRelatedKey(n.id, x.id); const nr = new Set(this.state.notRelated); nr.add(k); writeNotRelated(nr); this.setState({ notRelated: nr }); this.toast(`Won't suggest ${x.id} for ${n.id} again.`, 'Undo', () => { const r = new Set(this.state.notRelated); r.delete(k); writeNotRelated(r); this.setState({ notRelated: r }); }); } }));
+    const linkedIds = [...new Set(n.links.map(l => l.to).concat(notes.filter(x => x.links.some(l => l.to === n.id)).map(x => x.id)))].filter(i => byId[i]).sort(SB.cmpId);
+    return { sideTabs: tabs, sideKey, side: s.side, map, suggested, noSuggested: !suggested.length, linked: linkedIds.map(i => ({ id: i, title: T(byId[i].title, 60), go: () => this.go(i) })) };
+  }
+  // A dot on the map opens its note; D4 makes ⌘-click open it beside this one.
+  openFromMap(e, id) { this.go(id); }
   vNote(s, d, notes, all, byId, curId, focus, L) {
     const T = SB.trunc, n = byId[curId];
     if (!n) return { N: { has: false, empty: true, start: () => this.create('1'), capture: () => this.openCap(), read: () => this.nav({ view: d.sources.length ? 'lit' : 'sources' }), process: () => this.nav({ view: 'inbox' }), hasInbox: d.fleeting.length > 0, inboxText: `${d.fleeting.length} slip${d.fleeting.length === 1 ? '' : 's'} waiting in your inbox`, canSample: !all.length && !d.fleeting.length && !d.sources.length, sample: () => this.loadSample() } };
@@ -319,6 +349,7 @@ export default class App extends React.Component {
       addLink: e => { const v = e.target.value; if (v && v !== n.id) this.openLinkSheet(n.id, v); },
       dragOver: s.dragOver, onDragOver: e => { if (!hasNote(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'link'; if (!this.state.dragOver) this.setState({ dragOver: true }); }, onDragLeave: e => { if (!e.currentTarget.contains(e.relatedTarget)) this.setState({ dragOver: false }); }, onDrop: e => { if (!hasNote(e)) return; e.preventDefault(); this.openLinkSheet(n.id, e.dataTransfer.getData(NOTE_MIME)); this.setState({ dragOver: false }); },
       backs, backCount: backs.length, noBacks: !backs.length,
+      ...this.vSide(s, n, notes, byId),
       entries: d.index.filter(e => e.ids.includes(n.id)).map(e => ({ term: e.term, go: () => this.nav({ view: 'index' }) })),
       entryOpts: d.index.filter(e => !e.ids.includes(n.id)).map(e => ({ term: e.term })), noIndex: !d.index.length, goIndex: () => this.nav({ view: 'index' }),
       addEntry: e => { const v = e.target.value; if (v) this.upd(dd => { const en = dd.index.find(x => x.term === v); if (en && !en.ids.includes(n.id)) en.ids.push(n.id); }); },

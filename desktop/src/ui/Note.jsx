@@ -82,11 +82,61 @@ function Article({ v }) {
   );
 }
 
+function MapPanel({ N }) {
+  const M = N.map;
+  return (
+    <section aria-label={`Map around ${N.id}`} style={sx('display:flex;flex-direction:column;gap:10px')}>
+      <div style={sx('display:flex;justify-content:space-between;align-items:center')}><span style={sx(LABEL)}>Around {N.id}</span>
+        <div role="radiogroup" aria-label="Map depth" style={sx('display:flex;gap:2px;padding:2px;border-radius:8px;background:rgba(var(--ink-rgb),.06)')}>{M.depths.map(d => <button key={d.key} role="radio" aria-checked={d.on} onClick={d.pick} style={sx(`border:0;border-radius:6px;padding:3px 8px;font:${d.on ? 600 : 500} 11.5px 'Hanken Grotesk';cursor:pointer;background:${d.on ? 'rgba(var(--paper-rgb),.95)' : 'transparent'};color:${d.on ? 'var(--ink)' : 'var(--ink-4)'}`)}>{d.label}</button>)}</div>
+      </div>
+      <div style={sx('position:relative;aspect-ratio:1/1;border-radius:14px;border:1px solid rgba(var(--rule-rgb),.85);background-color:rgba(var(--paper-rgb),.5);background-image:radial-gradient(rgba(var(--ink-rgb),.09) 1px,transparent 1px);background-size:18px 18px')}>
+        <div style={sx('position:absolute;inset:9%')}>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={sx('position:absolute;inset:0;width:100%;height:100%;overflow:visible')}>
+            {M.edges.map(e => <line key={e.key} x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} style={{ stroke: e.color }} strokeOpacity={e.opacity} strokeWidth={e.width} strokeDasharray={e.dash || 'none'} strokeLinecap="round" vectorEffect="non-scaling-stroke" />)}
+          </svg>
+          {M.nodes.map(d => <button key={d.id} className="map-dot" onClick={d.go} onContextMenu={d.menu} aria-label={`${d.id}, ${d.title}`} title={`${d.id} · ${d.title}`} style={sx(`left:${d.x}%;top:${d.y}%`)}><span className="dot" data-center={d.center ? '1' : undefined} /><span className="id">{d.id}</span></button>)}
+        </div>
+        {M.lonely && <div style={sx("position:absolute;left:12%;right:12%;bottom:12%;text-align:center;font:italic 400 14px/1.4 'Newsreader';color:var(--ink-4)")}>No connections yet. Link it to something, or continue the thought.</div>}
+      </div>
+      {M.legend.length > 0 && <div aria-label="Legend" style={sx('display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--ink-3)')}>{M.legend.map(l => <span key={l.key} style={sx('display:flex;align-items:center;gap:6px')}><span aria-hidden="true" style={sx(`width:18px;border-top:2px ${l.line} ${l.color}`)} />{l.label}</span>)}</div>}
+      <span style={sx('font-size:12px;color:var(--muted)')}>Click a dot to open it. Right-click for more.</span>
+    </section>
+  );
+}
+
+function SuggestedPanel({ N }) {
+  return (
+    <section aria-label="Suggested links" style={sx('display:flex;flex-direction:column;gap:12px')}>
+      <span style={sx('font-size:12.5px;line-height:1.45;color:var(--ink-4)')}>Only you link. These notes share words with {N.id}; nothing is linked until you say why.</span>
+      {N.noSuggested && <span style={sx("font:italic 400 14px/1.4 'Newsreader';color:var(--ink-4);padding:8px 0")}>Nothing else shares enough words with this note yet.</span>}
+      {N.suggested.map(x => (
+        <div key={x.id} data-suggest={x.id} style={sx('border:1px dashed rgba(var(--ink-rgb),.2);background:rgba(var(--glass),.5);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px')}>
+          <div style={sx('display:flex;gap:8px;align-items:baseline')}>
+            <a onClick={x.go} style={sx("font:600 11.5px 'JetBrains Mono';color:var(--accent);flex:none")}>{x.id}</a>
+            <a onClick={x.go} style={sx('font-weight:600;color:var(--ink);flex:1;min-width:0')}>{x.title}</a>
+            <span role="img" aria-label={`Match strength ${x.strength} of 3`} style={sx('display:flex;align-items:flex-end;gap:2px;flex:none;align-self:center')}>{x.bars.map(b => <span key={b.key} style={sx(`width:4px;height:${b.h}px;border-radius:1px;background:${b.on ? 'var(--accent)' : 'rgba(var(--ink-rgb),.18)'}`)} />)}</span>
+          </div>
+          <span style={sx('font-size:12.5px;color:var(--ink-4)')}>Both mention {x.shared.map((w, i) => <React.Fragment key={w}>{i ? ', ' : ''}<i style={sx('color:var(--accent)')}>{w}</i></React.Fragment>)}</span>
+          <div style={sx('display:flex;gap:8px')}>
+            <button onClick={x.link} aria-label={`Link ${N.id} to ${x.id}…`} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:6px 12px;min-height:30px;font:600 12.5px 'Hanken Grotesk';cursor:pointer")}>Link…</button>
+            <button onClick={x.dismiss} style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.16);border-radius:8px;padding:6px 12px;min-height:30px;font:500 12.5px 'Hanken Grotesk';color:var(--ink-3);cursor:pointer")}>Not related</button>
+          </div>
+        </div>
+      ))}
+      {N.linked.length > 0 && <div style={sx('display:flex;flex-direction:column;gap:6px;padding-top:6px')}><span style={sx(LABEL)}>Linked · {N.linked.length}</span><div style={sx('display:flex;gap:6px;flex-wrap:wrap')}>{N.linked.map(l => <button key={l.id} onClick={l.go} aria-label={`${l.id}, ${l.title}`} title={l.title} style={sx("border:1px solid rgba(var(--ink-rgb),.14);background:rgba(var(--glass),.45);border-radius:14px;padding:3px 10px;font:500 11.5px 'JetBrains Mono';color:var(--ink-3);cursor:pointer")}>{l.id}</button>)}</div></div>}
+    </section>
+  );
+}
+
 function Context({ v }) {
   const { N, L } = v;
   const sel = "background:transparent;border:1px dashed rgba(var(--ink-rgb),.25);font-size:12px;color:var(--ink-4);cursor:pointer";
   return (
     <aside aria-label="Links and context" onDragOver={N.onDragOver} onDragLeave={N.onDragLeave} onDrop={N.onDrop} style={sx(`min-height:0;overflow:${L.panelOverflow};padding:20px 18px;display:flex;flex-direction:column;gap:22px;font-size:13px;${GLASS}${N.dragOver ? ';box-shadow:inset 0 0 0 2px rgba(var(--accent-rgb),.5)' : ''}`)}>
+      <div role="radiogroup" aria-label="Side panel" onKeyDown={N.sideKey} style={sx('display:flex;gap:2px;padding:3px;border-radius:10px;background:rgba(var(--ink-rgb),.06);flex:none')}>
+        {N.sideTabs.map(t => <button key={t.key} data-side={t.key} role="radio" aria-checked={t.on} tabIndex={t.on ? 0 : -1} onClick={t.pick} style={sx(`flex:1;border:0;border-radius:8px;padding:5px 8px;min-height:28px;font:${t.on ? 600 : 500} 12.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap;background:${t.on ? 'rgba(var(--paper-rgb),.95)' : 'transparent'};color:${t.on ? 'var(--ink)' : 'var(--ink-4)'};box-shadow:${t.on ? '0 1px 3px rgba(var(--shadow-rgb),.12)' : 'none'}`)}>{t.label}</button>)}
+      </div>
+      {N.side === 'links' && <>
       <section style={sx('display:flex;flex-direction:column;gap:8px')}>
         <div style={sx('display:flex;justify-content:space-between;align-items:baseline')}><span style={sx(LABEL)}>In the sequence</span><a onClick={N.inGraph} style={sx('font-size:12px')}>See in graph</a></div>
         {N.seq.map(q => <div key={q.arrow + q.id} onClick={q.go} className="hv-w55" style={sx('display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:baseline;padding:4px 6px;margin:0 -6px;border-radius:6px;cursor:pointer')}><span style={sx("font:500 11.5px 'JetBrains Mono';color:var(--muted)")}>{q.arrow} {q.id}</span><span>{q.title}</span></div>)}
@@ -122,6 +172,9 @@ function Context({ v }) {
         {N.used.map((u, i) => <div key={i} onClick={u.go} style={sx('cursor:pointer')}>{u.kind}: <i style={sx("font-family:'Newsreader';font-size:14px")}>{u.title}</i></div>)}
         <select value="" onChange={N.addProj} style={sx(`align-self:flex-start;${sel};border-radius:8px;padding:5px 8px;max-width:100%`)}><option value="">+ Add to a project…</option>{N.projOpts.map(o => <option key={o.id} value={o.id}>{o.title}</option>)}</select>
       </section>
+      </>}
+      {N.side === 'map' && <MapPanel N={N} />}
+      {N.side === 'suggested' && <SuggestedPanel N={N} />}
       <section style={sx('display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid rgba(var(--ink-rgb),.08);padding-top:14px;margin-top:auto')}>
         <button onClick={N.split} style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.16);border-radius:8px;padding:6px 10px;font:500 12px 'Hanken Grotesk';color:var(--ink-3);cursor:pointer")}>Split note</button>
         <button onClick={N.del} style={sx("background:transparent;border:1px solid rgba(var(--accent-rgb),.3);border-radius:8px;padding:6px 10px;font:500 12px 'Hanken Grotesk';color:var(--accent);cursor:pointer")}>Delete</button>

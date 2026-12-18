@@ -151,6 +151,38 @@ try {
   l3 = note(d, '2a1').links.find(l => l.to === '1');
   check(l3 && l3.reason && !('type' in l3), 'the picker links through the same sheet, untyped when no type is chosen');
 
+  // --- D3 Side panel switcher -----------------------------------------------------------
+  const sideTabs = page.getByRole('radiogroup', { name: 'Side panel' });
+  check(await sideTabs.getByRole('radio', { name: 'Links' }).getAttribute('aria-checked') === 'true', 'the side panel opens on Links');
+  await sideTabs.getByRole('radio', { name: 'Links' }).focus();
+  await page.keyboard.press('ArrowRight');
+  const mapPanel = page.getByRole('region', { name: 'Map around 2a1' });
+  await mapPanel.waitFor();
+  check(await mapPanel.getByRole('button', { name: /^3b, / }).isVisible(), 'arrow keys move to Map; linked notes are dots you can press');
+  const legend = await mapPanel.getByLabel('Legend').innerText();
+  check(/Contradicts/.test(legend) && /Supports/.test(legend) && /Sequence/.test(legend), 'the map legend names the link types it shows');
+  const redDash = await mapPanel.locator('line').evaluateAll(ls => ls.some(l => l.getAttribute('stroke-dasharray') === '5 4' && /accent/.test(l.style.stroke)));
+  check(redDash, 'a Contradicts link is drawn red and dashed');
+  await shot(page, 'side-map');
+  await page.keyboard.press('ArrowRight');
+  const sugPanel = page.getByRole('region', { name: 'Suggested links' });
+  await sugPanel.waitFor();
+  const firstSug = sugPanel.locator('[data-suggest]').first();
+  const sid = await firstSug.getAttribute('data-suggest');
+  check(!!sid && /Both mention/.test(await firstSug.innerText()), `Suggested offers ${sid} with what both notes mention`);
+  await shot(page, 'side-suggested');
+  await firstSug.getByRole('button', { name: 'Not related' }).click();
+  await page.waitForTimeout(300);
+  check(!(await sugPanel.locator(`[data-suggest="${sid}"]`).count()), '“Not related” hides it');
+  await page.getByRole('status').getByRole('button', { name: 'Undo' }).click();
+  await sugPanel.locator(`[data-suggest="${sid}"]`).waitFor();
+  d = await saved(page);
+  check(!note(d, '2a1').links.some(l => l.to === sid), 'Undo brings it back, and nothing was linked on its own');
+  await sugPanel.locator(`[data-suggest="${sid}"]`).getByRole('button', { name: `Link 2a1 to ${sid}…` }).click();
+  await sheet.waitFor();
+  await page.keyboard.press('Escape');
+  await sideTabs.getByRole('radio', { name: 'Links' }).click();
+
   check(!errors.length, 'no console errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   console.log('\nAll feature checks passed.');
 } catch (e) {
