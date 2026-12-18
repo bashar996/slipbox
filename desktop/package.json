@@ -50,7 +50,10 @@
         "dmg",
         "zip"
       ],
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "extendInfo": {
+        "NSAppleEventsUsageDescription": "When you press ⌥Space, Slipbox reads the title and address of the page in front (Safari or Chrome), so a quick note remembers where it came from."
+      }
     },
     "win": {
       "target": [
@@ -65,6 +68,19 @@
       ],
       "category": "Office",
       "icon": "build/icon.png"
-    }
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "txt",
+          "md",
+          "webloc",
+          "pdf"
+        ],
+        "name": "Text, link or PDF",
+        "role": "Viewer",
+        "rank": "Alternate"
+      }
+    ]
   }
 }

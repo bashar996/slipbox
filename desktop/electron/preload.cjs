@@ -16,6 +16,11 @@ contextBridge.exposeInMainWorld('slipbox', {
   setTheme: source => ipcRenderer.send('theme:set', source),
   setFormatMenu: on => ipcRenderer.send('menu:format', !!on),
   popupMenu: items => ipcRenderer.invoke('menu:popup', items),
+  onSlip: fn => { const h = (_e, slip) => fn(slip); ipcRenderer.on('slip:add', h); return () => ipcRenderer.removeListener('slip:add', h); },
+  onImportFile: fn => { const h = (_e, file) => fn(file); ipcRenderer.on('import:file', h); return () => ipcRenderer.removeListener('import:file', h); },
+  onCaptureOpen: fn => { const h = (_e, ctx) => fn(ctx); ipcRenderer.on('capture:open', h); return () => ipcRenderer.removeListener('capture:open', h); },
+  captureSave: (text, page) => ipcRenderer.invoke('capture:save', { text, page }),
+  captureClose: () => ipcRenderer.send('capture:close'),
   reveal: () => ipcRenderer.invoke('box:reveal'),
   saveFile: (name, text, filters) => ipcRenderer.invoke('file:save', { name, text, filters }),
   onMenu: fn => { const h = (_e, cmd) => fn(cmd); ipcRenderer.on('menu', h); return () => ipcRenderer.removeListener('menu', h); }

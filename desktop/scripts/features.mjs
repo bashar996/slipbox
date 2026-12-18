@@ -15,7 +15,7 @@ let step = 0;
 const MOD = process.platform === 'darwin' ? 'Meta' : 'Control';
 
 async function launch() {
-  const app = await _electron.launch({ executablePath: electronPath, args: ['.', ...(process.getuid && process.getuid() === 0 ? ['--no-sandbox'] : [])], env: { ...process.env, SLIPBOX_DATA_DIR: dataDir } });
+  const app = await _electron.launch({ executablePath: electronPath, args: ['.', ...(process.getuid && process.getuid() === 0 ? ['--no-sandbox'] : [])], env: { ...process.env, SLIPBOX_DATA_DIR: dataDir, SLIPBOX_TEST: '1' } });
   const page = await app.firstWindow();
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', e => errors.push(String(e)));
@@ -253,6 +253,32 @@ try {
   await picker.waitFor({ state: 'hidden' });
   check(await page.locator('main').getByText('Diverse framings feel inefficient', { exact: false }).first().isVisible(), 'Link To… 1b opens the slip in Process with 1b linked');
   await shot(page, 'sort-linked');
+
+  // --- D6 Capture from anywhere --------------------------------------------------------
+  const before6 = (await saved(page)).fleeting.length;
+  await app.evaluate(() => global.__slipboxCapture({ page: { app: 'Safari', title: 'Why brainstorms stall', url: 'https://www.hbr.org/brainstorms' } }));
+  let qc = null;
+  for (let i = 0; i < 40 && !qc; i++) { qc = app.windows().find(w => w.url().endsWith('#capture')); if (!qc) await page.waitForTimeout(150); }
+  check(!!qc, 'the global shortcut opens a floating note in its own window');
+  qc.on('pageerror', e => errors.push('capture: ' + e));
+  const qbox = qc.getByRole('textbox', { name: 'Fleeting note' });
+  await qbox.waitFor();
+  await qc.getByText('From Safari: “Why brainstorms stall”, hbr.org').waitFor();
+  check(true, 'it picks up the page you were reading');
+  await qbox.fill('Brainstorms stall when nobody owns the frame');
+  if (shots) await qc.screenshot({ path: path.join(shots, `f${String(++step).padStart(2, '0')}-quick-capture.png`) });
+  await qbox.press('Enter');
+  await page.waitForFunction(n => document.body.innerText.includes('Brainstorms stall when nobody owns the frame') || n < 0, before6).catch(() => {});
+  d = await saved(page);
+  const qs = d.fleeting[0];
+  check(d.fleeting.length === before6 + 1 && qs.origin === 'Desktop' && qs.text === 'Brainstorms stall when nobody owns the frame\n— Why brainstorms stall · https://www.hbr.org/brainstorms', 'Return files it to the inbox, with the page, origin Desktop');
+  const trayItems = await app.evaluate(() => global.__slipboxTray || []);
+  check(trayItems.includes(`Inbox · ${d.fleeting.length}`) && trayItems.some(l => /^Revisit a Note: /.test(l)) && trayItems.includes('New Fleeting Note'), 'the menu bar extra shows New Fleeting Note, a note to revisit and the inbox count');
+  const dropFile = path.join(dataDir, 'dropped.txt');
+  fs.writeFileSync(dropFile, 'Silent sketching before critique\n');
+  await app.evaluate((_e, f) => global.__slipboxOpenFile(f), dropFile);
+  d = await saved(page);
+  check(d.fleeting[0].text === 'Silent sketching before critique\n— dropped.txt', 'a text file dropped on the Dock becomes a slip');
 
   check(!errors.length, 'no console errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   console.log('\nAll feature checks passed.');

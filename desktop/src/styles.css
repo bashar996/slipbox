@@ -136,3 +136,10 @@ button:active:not(:disabled){transform:scale(.97)}
 .split-div:hover::before, .split-div:focus-visible::before { background: rgba(var(--accent-rgb), .55); }
 .faceoff-pill { position: absolute; top: 25px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap; background: var(--accent); color: var(--on-accent); font: 600 12.5px 'Hanken Grotesk'; padding: 6px 12px; border-radius: 16px; box-shadow: 0 6px 16px rgba(var(--accent-rgb), .3); pointer-events: none; }
 .faceoff-pill.done { background: var(--green); box-shadow: 0 6px 16px rgba(var(--green-rgb), .3); }
+
+/* Quick capture panel (D6): the whole window is the card. */
+html.qc-page, html.qc-page body { background: transparent !important; overflow: hidden; }
+.qc { box-sizing: border-box; height: 100vh; padding: 18px 20px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; border-radius: 16px; background: rgba(var(--paper-rgb), .9); border: 1px solid rgba(var(--glass), .8); -webkit-app-region: drag; font-family: 'Hanken Grotesk', system-ui; }
+.qc textarea, .qc button { -webkit-app-region: no-drag; }
+.qc-key { display: flex; align-items: center; gap: 5px; background: transparent; border: 0; padding: 2px 4px; font: 500 12.5px 'Hanken Grotesk'; color: var(--ink-4); cursor: pointer; }
+.qc-key kbd { font: 500 11px 'JetBrains Mono'; border: 1px solid rgba(var(--ink-rgb), .2); border-radius: 4px; padding: 0 5px; background: rgba(var(--glass), .6); }

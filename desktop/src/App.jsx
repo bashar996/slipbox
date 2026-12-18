@@ -43,8 +43,10 @@ export default class App extends React.Component {
     this.onUnload = () => this.flush(true);
     window.addEventListener('resize', this.onResize); window.addEventListener('keydown', this.onKey); window.addEventListener('beforeunload', this.onUnload);
     const b = bridge(); if (b && b.onMenu) this._offMenu = b.onMenu(cmd => this.menu(cmd));
+    // Slips from ⌥Space, the Dock or the menu bar extra (D6), filed by the main process.
+    if (b && b.onSlip) this._offSlip = b.onSlip(slip => { if (!this.state.d || this.state.d.fleeting.some(f => f.id === slip.id)) return; this.upd(d => { d.fleeting.unshift(slip); }); });
   }
-  componentWillUnmount() { clearTimeout(this._sv); clearTimeout(this._tt); window.removeEventListener('resize', this.onResize); window.removeEventListener('keydown', this.onKey); window.removeEventListener('beforeunload', this.onUnload); if (this._offMenu) this._offMenu(); if (this._offTheme) this._offTheme(); }
+  componentWillUnmount() { clearTimeout(this._sv); clearTimeout(this._tt); window.removeEventListener('resize', this.onResize); window.removeEventListener('keydown', this.onKey); window.removeEventListener('beforeunload', this.onUnload); if (this._offMenu) this._offMenu(); if (this._offSlip) this._offSlip(); if (this._offTheme) this._offTheme(); }
 
   // --- storage ---------------------------------------------------------------
   async boot() {
@@ -133,6 +135,9 @@ export default class App extends React.Component {
     else if (cmd === 'settings') this.setState({ settings: true, acct: false, navOpen: false, importErr: '' });
     else if (cmd === 'sidebar') { if (s.w >= 900) this.toggleSide(); else this.setState({ navOpen: !s.navOpen }); }
     else if (cmd === 'focus') { if (s.view === 'note' && s.cur) this.setFocus(); }
+    else if (cmd.startsWith('open:')) { const id = cmd.slice(5); if (s.d.notes.some(n => n.id === id && !n.deleted)) this.go(id); }
+    else if (cmd === 'inbox') this.nav({ view: 'inbox' });
+    else if (cmd.startsWith('toast:')) this.toast(cmd.slice(6));
     else if (cmd.startsWith('fmt:')) { const ed = this._ed; if (ed && ed.root && document.activeElement === ed.root) ed.format(cmd.slice(4)); }
   }
   handleKey(e) {

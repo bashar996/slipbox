@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const auth = require('./auth.cjs');
+const setupCapture = require('./capture.cjs');
 
 const DEV_URL = process.env.VITE_DEV_SERVER_URL;
 // SLIPBOX_DATA_DIR lets tests (or a second profile) point at another folder.
@@ -37,6 +38,7 @@ function readBox() {
 }
 
 let lastWritten = null;
+let capture = null;
 function writeBox(json) {
   if (typeof json !== 'string' || json === lastWritten) return { ok: true };
   const file = dataFile(), tmp = file + '.tmp';
@@ -46,6 +48,7 @@ function writeBox(json) {
     if (fs.existsSync(file)) { try { fs.copyFileSync(file, file + '.bak'); } catch (e) {} }
     fs.renameSync(tmp, file);
     lastWritten = json;
+    if (capture) capture.noteSaved(json);
     return { ok: true };
   } catch (e) {
     return { ok: false, error: e.message };
@@ -113,6 +116,8 @@ function defaultName() {
 }
 
 // --- window --------------------------------------------------------------
+const pageUrl = hash => (DEV_URL || require('url').pathToFileURL(path.join(__dirname, '..', 'dist', 'index.html')).href) + hash;
+function showWin() { if (!win) createWindow(); else { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } }
 let win = null;
 function createWindow() {
   win = new BrowserWindow({
@@ -129,8 +134,9 @@ function createWindow() {
   // Never open other pages inside the app; send real links to the browser.
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (ev, url) => { if (url !== win.webContents.getURL()) ev.preventDefault(); });
-  if (DEV_URL) win.loadURL(DEV_URL); else win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
-  win.on('closed', () => { win = null; });
+  win.loadURL(pageUrl(''));
+  // The hidden ⌥Space panel is a window too; outside macOS closing the main window still quits.
+  win.on('closed', () => { win = null; if (process.platform !== 'darwin') app.quit(); });
 }
 
 function buildMenu() {
@@ -140,6 +146,7 @@ function buildMenu() {
     ...(mac ? [{ role: 'appMenu' }] : []),
     { label: 'File', submenu: [
       { label: 'New Fleeting Note', accelerator: 'CmdOrCtrl+N', click: send('capture') },
+      { label: 'Quick Capture Anywhere', accelerator: process.platform === 'darwin' ? 'Alt+Space' : 'CmdOrCtrl+Shift+Space', registerAccelerator: false, click: () => capture && capture.openCapture() },
       { label: 'Search or Jump to ID…', accelerator: 'CmdOrCtrl+K', registerAccelerator: false, click: send('search') }, // the page handles ⌘K itself, everywhere
       { type: 'separator' },
       { label: 'Download a Backup…', accelerator: 'CmdOrCtrl+Shift+S', click: send('backup') },
@@ -190,7 +197,9 @@ if (!app.requestSingleInstanceLock()) {
     auth.setup(() => win);
     buildMenu();
     createWindow();
-    app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
+    capture = setupCapture({ getWin: () => win, showWin, readBox, writeBox, pageUrl, preload: path.join(__dirname, 'preload.cjs'), bg: () => (nativeTheme.shouldUseDarkColors ? BG.dark : BG.light) });
+    capture.start();
+    app.on('activate', () => { if (!win) createWindow(); });
   });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 }
