@@ -64,6 +64,8 @@ final class AppState {
     /// Sheets owned by the root.
     var searchPresented = false
     var settingsPresented = false
+    /// The quick slip sheet, opened by the Action button, Control Center, the Lock Screen or Shortcuts.
+    var quickSlip: QuickSlipRequest?
 
     var snapshot: Snapshot {
         Snapshot(tab: tab, currentNote: currentNote, editing: editing, boxSide: boxSide, librarySection: librarySection,
@@ -123,5 +125,31 @@ extension AppState {
     func showGraph(from origin: GraphOrigin) {
         graphOrigin = origin
         if origin == .library { librarySection = .graph; tab = .library }
+    }
+}
+
+// MARK: Links from widgets
+
+extension AppState {
+    /// Opens a `slipbox://` link from a widget or control. Returns false for any other link.
+    func handle(_ url: URL, in store: BoxStore) -> Bool {
+        guard url.scheme == AppLink.scheme else { return false }
+        let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        func value(_ name: String) -> String? { query.first { $0.name == name }?.value }
+        switch url.host() {
+        case "capture":
+            let source = value("from").flatMap(CaptureSource.init(rawValue:)) ?? .shortcuts
+            quickSlip = QuickSlipRequest(source: source, listen: value("listen") == "1")
+        case "inbox":
+            tab = .inbox
+        case "note":
+            let id = url.lastPathComponent
+            if store.note(id) != nil { open(id, in: store) }
+        case "revisit":
+            tab = .review
+        default:
+            break
+        }
+        return true
     }
 }

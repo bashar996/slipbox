@@ -67,6 +67,9 @@ struct RootView: View {
         .sheet(isPresented: $app.settingsPresented) {
             SettingsView().keyboardDismissControls()
         }
+        .sheet(item: $app.quickSlip) { request in
+            QuickSlipSheet(request: request)
+        }
         .fileExporter(isPresented: $exportingBackup, document: BackupDocument(box: store.box),
                       contentType: .json, defaultFilename: backupFileName(on: .now)) { _ in }
         .background { KeyboardShortcuts() }
@@ -79,12 +82,15 @@ struct RootView: View {
             applyDebugLaunchArguments()
             #endif
             if app.currentNote == nil || store.note(app.currentNote) == nil { app.currentNote = store.liveNotes.first?.id }
+            store.drainCaptureQueue()
         }
         .onChange(of: app.snapshot.encodedForComparison) { savedState = app.encoded }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active {
                 store.flush()
                 savedState = app.encoded
+            } else {
+                store.drainCaptureQueue()
             }
         }
         .onChange(of: posture) { app.focus = false }

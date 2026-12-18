@@ -31,6 +31,12 @@
 				<string>com.googleusercontent.apps.811423350813-db0oefanohf51qb1jq9aq1iip66fn0o0</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>slipbox</string>
+			</array>
+		</dict>
 	</array>
 	<key>CFBundleVersion</key>
 	<string>1</string>

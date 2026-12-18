@@ -184,7 +184,7 @@ private struct SaveStatus: View {
 }
 
 /// The large serif field on a yellow slip.
-private struct CaptureField: View {
+struct CaptureField: View {
     @Binding var text: String
     var focused: FocusState<Bool>.Binding
     let style: TypeStyle
@@ -235,7 +235,7 @@ enum FieldDirection {
 }
 
 /// "Speak", or "Listening… tap to stop" in accent with a pulsing dot (a steady dot under Reduce Motion).
-private struct SpeakButton: View {
+struct SpeakButton: View {
     let listening: Bool
     let height: CGFloat
     let action: () -> Void
@@ -274,7 +274,7 @@ private struct SpeakButton: View {
 }
 
 /// One line under the field when dictation can't run, with a way to Settings.
-private struct DictationProblem: View {
+struct DictationProblem: View {
     let problem: Dictation.Problem
     @Environment(\.openURL) private var openURL
 

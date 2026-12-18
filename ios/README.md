@@ -90,3 +90,21 @@ The Arabic in the catalog comes from `reference/logic/slipbox-i18n.js`. It was g
 - **Dictation** builds on `SpeechAnalyzer`, but granting or denying permission and live speech were not tested on the simulator. Whether on-device Arabic recognition exists on the Duo is still open (section 12).
 - **M10, the quality pass, has not been done as a separate pass.** That covers the full VoiceOver loop, the largest Dynamic Type size, Reduce Motion, Reduce Transparency and Increase Contrast, plural forms for 1, 2, 5 and 11 on every screen, and side-by-side comparison with the ten designed screens. The support is in the code: accessibility labels, the "Step 1 of 3" announcements, graph nodes as accessibility elements, opaque pages under Reduce Transparency and Increase Contrast, the one-page fallback at accessibility sizes, and fades under Reduce Motion.
 - **English singulars in strings with two or more counts** still read in the plural, for example "1 links out · 0 in" in the graph card. Strings with one count, the delete message and the project meta line have proper plural forms.
+
+## Capture from anywhere (build list item 1)
+
+Every way in saves a slip to the inbox with its origin, shown with an icon on each inbox row (VoiceOver reads "From Siri").
+
+| Way in | What happens | Origin |
+| --- | --- | --- |
+| Siri: "Add a slip to Slipbox" | Siri asks for the thought and saves it without opening the app; the confirmation shows the slip with Undo | Siri |
+| Shortcuts | "Add a slip" (saves) and "Quick slip" (opens the sheet, optionally listening) | Siri / Shortcuts |
+| Action button | Settings › Action Button › Controls › Slipbox › "Dictate a slip", or Shortcut › "Quick slip" | Action button |
+| Control Center | Add the "New slip" or "Dictate a slip" control | Control Center / Action button |
+| Lock Screen | Widgets: New slip, Dictate a slip, Inbox (count and going stale) | Lock Screen |
+
+The quick slip is a sheet over whatever is open (`Features/Capture/QuickSlipSheet.swift`), with a badge for where it was opened from, Cancel and Save in the bar, and Speak/Stop and Save to inbox under the field.
+
+**Pieces.** `SlipboxCore/Capture.swift`: origins, the capture queue and the widgets' snapshot (tested in `CaptureTests`). `Slipbox/AppShared/`: compiled into the app and the extensions: the App Group folder, `slipbox://` links and `QuickSlipIntent`. `Features/Capture/CaptureIntents.swift`: Siri's "Add a slip", Undo, the App Shortcuts. `SlipboxWidgets/`: the widget extension (Lock Screen widgets and the controls).
+
+**App Group.** `group.app.slipbox.Slipbox` lets the widgets read the inbox counts and lets extensions hand slips to the app through a queue folder (one file per slip, moved into the inbox whenever the app becomes active). Set your team on both targets in Xcode (Signing & Capabilities); the App Group entitlement is already in `project.yml`. If your account refuses the App Group, remove the `entitlements` blocks from `project.yml`, run `xcodegen` and build again: the app still works, Siri still saves (it runs in the app), the capture widgets and controls still open the quick slip, and the Inbox widget shows "Open Slipbox to see your inbox".

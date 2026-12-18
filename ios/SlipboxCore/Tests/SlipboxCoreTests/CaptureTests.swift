@@ -1,0 +1,66 @@
+// Capture from anywhere: origins, the queue extensions write to, and the widgets' snapshot.
+
+import Foundation
+import Testing
+@testable import SlipboxCore
+
+@Suite("Capture from anywhere")
+struct CaptureTests {
+    private let now: Millis = 1_766_000_000_000
+
+    @Test func originLabelsRoundTripToKinds() {
+        #expect(CaptureOrigin.siri.label == "Siri")
+        #expect(CaptureOrigin.shared(app: "Safari").label == "Shared from Safari")
+        #expect(CaptureOrigin.shared(app: nil).label == "Shared")
+        for o in [CaptureOrigin.mobile, .mobileVoice, .siri, .actionButton, .lockScreen, .controlCenter, .shortcuts, .camera] {
+            #expect(OriginKind(label: o.label) != .other, "\(o.label)")
+        }
+        #expect(OriginKind(label: "Shared from Books") == .shared)
+        #expect(OriginKind(label: "Web clip") == .web)
+        #expect(OriginKind(label: "Something new") == .other)
+    }
+
+    @Test func captureWithOriginKeepsNewestFirstAndUniqueIds() {
+        var box = Box()
+        let a = box.capture("first", origin: .siri, now: now)
+        let b = box.capture("  second ", origin: .lockScreen, now: now)
+        #expect(a?.id == "f\(now)")
+        #expect(b?.id == "f\(now + 1)")
+        #expect(b?.text == "second")
+        #expect(box.capture("   ", origin: .siri, now: now) == nil)
+        // An older queued slip goes below newer ones.
+        box.capture("older", origin: .controlCenter, now: now - 10_000)
+        #expect(box.fleeting.map(\.text) == ["second", "first", "older"])
+        #expect(box.fleeting.last?.origin == "Control Center")
+    }
+
+    @Test func queueRoundTripsIntoTheInbox() throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: "q-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let q = CaptureQueue(folder: dir)
+        try q.add("from the share sheet", origin: .shared(app: "Safari"), now: now)
+        try q.add("from the lock screen", origin: .lockScreen, now: now + 5)
+        #expect(try q.add("  ", origin: .siri, now: now) == nil)
+        #expect(q.pending().count == 2)
+        var box = Box.sample(now: now)
+        let before = box.fleeting.count
+        let added = q.drain(into: &box)
+        #expect(added.map(\.origin) == ["Shared from Safari", "Lock Screen"])
+        #expect(box.fleeting.count == before + 2)
+        #expect(box.fleeting.first?.text == "from the lock screen")
+        #expect(q.pending().isEmpty)
+        // Draining again adds nothing.
+        #expect(q.drain(into: &box).isEmpty)
+    }
+
+    @Test func widgetSnapshotCountsAndPicksNotesToRevisit() {
+        let box = Box.sample(now: now)
+        let s = box.widgetSnapshot(now: now)
+        #expect(s.inbox == box.fleeting.count)
+        #expect(s.stale == box.fleeting.filter { slipAge($0, now: now).stale }.count)
+        #expect(s.revisit.count <= 5)
+        #expect(s.revisit.map(\.lastVisited) == s.revisit.map(\.lastVisited).sorted())
+        let data = try! JSONEncoder().encode(s)
+        #expect(try! JSONDecoder().decode(WidgetSnapshot.self, from: data) == s)
+    }
+}

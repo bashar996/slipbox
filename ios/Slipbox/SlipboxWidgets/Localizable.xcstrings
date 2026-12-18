@@ -1,0 +1,290 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "New slip" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "قصاصة جديدة"
+          }
+        }
+      }
+    },
+    "Opens Slipbox on a new slip." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يفتح Slipbox على قصاصة جديدة."
+          }
+        }
+      }
+    },
+    "Dictate a slip" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أملِ قصاصة"
+          }
+        }
+      }
+    },
+    "Opens Slipbox on a new slip that is already listening." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يفتح Slipbox على قصاصة جديدة تستمع بالفعل."
+          }
+        }
+      }
+    },
+    "Opens Slipbox on a slip that is already listening. Good on the Action button." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يفتح Slipbox على قصاصة تستمع بالفعل. مناسب لزر الإجراءات."
+          }
+        }
+      }
+    },
+    "Inbox" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "صندوق الوارد"
+          }
+        }
+      }
+    },
+    "How many slips are waiting, and how many are going stale." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "كم قصاصة تنتظر، وكم منها يوشك أن يتقادم."
+          }
+        }
+      }
+    },
+    "slips" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "قصاصات"
+          }
+        }
+      }
+    },
+    "%lld slips waiting" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "لا قصاصات تنتظر"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "قصاصة واحدة تنتظر"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "قصاصتان تنتظران"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld قصاصات تنتظر"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld قصاصة تنتظر"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld قصاصة تنتظر"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld slip waiting"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld slips waiting"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld going stale" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld توشك أن تتقادم"
+          }
+        }
+      }
+    },
+    "Open Slipbox to see your inbox" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "افتح Slipbox لترى صندوق الوارد"
+          }
+        }
+      }
+    },
+    "Inbox, %lld slips waiting, %lld going stale" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "صندوق الوارد، %1$lld قصاصة تنتظر، %2$lld توشك أن تتقادم"
+          }
+        }
+      }
+    },
+    "Inbox, %lld slips waiting" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "صندوق الوارد، %lld قصاصة تنتظر"
+          }
+        }
+      }
+    },
+    "Quick slip" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "قصاصة سريعة"
+          }
+        }
+      }
+    },
+    "Opens a new slip in Slipbox. With Listen on, it starts dictating at once." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يفتح قصاصة جديدة في Slipbox. مع تشغيل «استمع» يبدأ الإملاء فورًا."
+          }
+        }
+      }
+    },
+    "Listen" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "استمع"
+          }
+        }
+      }
+    },
+    "Source" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "المصدر"
+          }
+        }
+      }
+    },
+    "Capture source" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مصدر الالتقاط"
+          }
+        }
+      }
+    },
+    "Quick slip, listening: %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "قصاصة سريعة، الاستماع: %@"
+          }
+        }
+      }
+    },
+    "Action button" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "زر الإجراءات"
+          }
+        }
+      }
+    },
+    "Control Center" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مركز التحكم"
+          }
+        }
+      }
+    },
+    "Lock Screen" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "شاشة القفل"
+          }
+        }
+      }
+    },
+    "Shortcuts" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الاختصارات"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

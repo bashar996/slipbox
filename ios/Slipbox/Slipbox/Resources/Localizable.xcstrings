@@ -5391,6 +5391,380 @@
           }
         }
       }
+    },
+    "From %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "من %@"
+          }
+        }
+      }
+    },
+    "Opened from %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "فُتحت من %@"
+          }
+        }
+      }
+    },
+    "Quick slip" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "قصاصة سريعة"
+          }
+        }
+      }
+    },
+    "Listening" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يستمع"
+          }
+        }
+      }
+    },
+    "Stop listening" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "إيقاف الاستماع"
+          }
+        }
+      }
+    },
+    "%lld slips added to the inbox." : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "لم تُضف قصاصات إلى صندوق الوارد."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "أُضيفت قصاصة واحدة إلى صندوق الوارد."
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "أُضيفت قصاصتان إلى صندوق الوارد."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "أُضيفت %lld قصاصات إلى صندوق الوارد."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "أُضيفت %lld قصاصة إلى صندوق الوارد."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "أُضيفت %lld قصاصة إلى صندوق الوارد."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld slip added to the inbox."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld slips added to the inbox."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Added to Slipbox inbox" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أُضيفت إلى صندوق وارد Slipbox"
+          }
+        }
+      }
+    },
+    "Removed from the inbox" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أُزيلت من صندوق الوارد"
+          }
+        }
+      }
+    },
+    "Slipbox couldn't save that slip. Open Slipbox and try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تعذّر على Slipbox حفظ هذه القصاصة. افتح Slipbox وحاول مرة أخرى."
+          }
+        }
+      }
+    },
+    "Add a slip" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أضف قصاصة"
+          }
+        }
+      }
+    },
+    "Saves a thought to the Slipbox inbox, to process within a day or two." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يحفظ فكرة في صندوق وارد Slipbox لتعالجها خلال يوم أو يومين."
+          }
+        }
+      }
+    },
+    "Undo adding a slip" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تراجع عن إضافة قصاصة"
+          }
+        }
+      }
+    },
+    "Thought" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الفكرة"
+          }
+        }
+      }
+    },
+    "Slip" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "القصاصة"
+          }
+        }
+      }
+    },
+    "Add %@ to the inbox" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أضف %@ إلى صندوق الوارد"
+          }
+        }
+      }
+    },
+    "Opens a new slip in Slipbox. With Listen on, it starts dictating at once." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يفتح قصاصة جديدة في Slipbox. مع تشغيل «استمع» يبدأ الإملاء فورًا."
+          }
+        }
+      }
+    },
+    "Listen" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "استمع"
+          }
+        }
+      }
+    },
+    "Capture source" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مصدر الالتقاط"
+          }
+        }
+      }
+    },
+    "Quick slip, listening: %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "قصاصة سريعة، الاستماع: %@"
+          }
+        }
+      }
+    },
+    "Action button" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "زر الإجراءات"
+          }
+        }
+      }
+    },
+    "Control Center" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مركز التحكم"
+          }
+        }
+      }
+    },
+    "Lock Screen" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "شاشة القفل"
+          }
+        }
+      }
+    },
+    "Shortcuts" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الاختصارات"
+          }
+        }
+      }
+    },
+    "Siri" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Siri"
+          }
+        }
+      }
+    },
+    "Camera" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الكاميرا"
+          }
+        }
+      }
+    },
+    "Shared" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مُشاركة"
+          }
+        }
+      }
+    },
+    "Mobile" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الجوال"
+          }
+        }
+      }
+    },
+    "Mobile · voice" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الجوال · صوت"
+          }
+        }
+      }
+    },
+    "Web clip" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مقتطف ويب"
+          }
+        }
+      }
+    },
+    "Desktop" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "سطح المكتب"
+          }
+        }
+      }
+    },
+    "Book margin" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "هامش كتاب"
+          }
+        }
+      }
+    },
+    "Literature note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ملاحظة قراءة"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
