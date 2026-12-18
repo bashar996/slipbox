@@ -24,6 +24,68 @@ function EmptyBox({ v }) {
   );
 }
 
+function Paras({ paras, size }) {
+  return paras.map((p, i) => (
+    <div key={i} className="sbx-fmt" style={sx(`margin:0;font:400 ${size}/1.62 'Newsreader';text-wrap:pretty;overflow-wrap:anywhere`)}>
+      {p.lines.map((ln, k) => (
+        <span key={k} className={ln.cls}>
+          {ln.task && <span className="box" role="img" aria-label={ln.done ? 'Done' : 'Not done'}>{ln.done ? '✓' : ''}</span>}
+          <span>{ln.segs.map((sg, j) => sg.isLink ? <a key={j} onClick={sg.go} title={sg.tip} className={sg.cls} style={sx("font-family:'JetBrains Mono';font-size:.78em;font-weight:600;background:rgba(var(--accent-rgb),.07);padding:1px 5px;border-radius:4px")}>→ {sg.id}</a>
+            : sg.isBroken ? <span key={j} title={sg.tip} style={sx("font-family:'JetBrains Mono';font-size:.78em;color:var(--faint);text-decoration:line-through;background:rgba(var(--ink-rgb),.05);padding:1px 5px;border-radius:4px")}>→ {sg.id}</span>
+            : <span key={j} className={sg.cls || undefined}>{sg.text}</span>)}</span>
+        </span>
+      ))}
+    </div>
+  ));
+}
+
+const PANE = 'min-height:0;min-width:0;display:flex;flex-direction:column;background:rgba(var(--paper-rgb),.86);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(var(--glass),.78);box-shadow:inset 0 1px 0 rgba(var(--glass),.9),0 16px 44px rgba(var(--shadow-rgb),.09);border-radius:20px';
+const BTN = "border-radius:10px;padding:9px 14px;min-height:36px;font:600 12.5px 'Hanken Grotesk';cursor:pointer";
+
+// The note beside this one (D4). Read-only; Open makes it the main note.
+function BesidePane({ v }) {
+  const { N, L } = v, B = N.beside;
+  return (
+    <section aria-label={`Beside: ${B.id} ${B.title}`} style={sx(`${PANE};overflow:hidden`)}>
+      <div style={sx(`display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px 12px ${B.contra ? '70px' : '22px'};border-bottom:1px solid rgba(var(--ink-rgb),.07);font-size:12.5px;color:var(--muted)`)}>
+        <span>Beside <span style={sx("font-family:'JetBrains Mono'")}>{N.id}</span></span>
+        <div style={sx('display:flex;gap:6px')}>
+          <button onClick={B.swap} title="Make this the main note" style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.16);border-radius:8px;padding:5px 10px;font:500 12px 'Hanken Grotesk';color:var(--ink-3);cursor:pointer")}>Open</button>
+          <button onClick={B.close} aria-label="Close split" title="Close split (esc)" style={sx('width:30px;height:30px;background:transparent;border:1px solid rgba(var(--ink-rgb),.16);border-radius:8px;color:var(--ink-4);cursor:pointer;font-size:15px')}>×</button>
+        </div>
+      </div>
+      <div style={sx('flex:1;min-height:0;overflow:auto;padding:26px 28px;display:flex;flex-direction:column;gap:16px')}>
+        <div style={sx("font:600 14px 'JetBrains Mono';color:var(--accent)")}>{B.id}</div>
+        <h2 style={sx("margin:0;font:500 28px/1.18 'Newsreader';letter-spacing:-.01em;text-wrap:pretty")}>{B.title}</h2>
+        <Paras paras={B.paras} size={L.bodySize} />
+      </div>
+      {B.contra && !B.resolving && <div style={sx('display:flex;gap:8px;flex-wrap:wrap;padding:14px 16px;border-top:1px solid rgba(var(--ink-rgb),.07)')}>
+        {B.open && <button onClick={B.startResolve} style={sx(`${BTN};background:var(--ink);color:var(--paper);border:0`)}>Resolve with a new note</button>}
+        {B.open && <button onClick={B.stillOpen} style={sx(`${BTN};background:transparent;border:1px solid rgba(var(--ink-rgb),.16);color:var(--ink-3)`)}>Still open</button>}
+        {B.resolved && <span style={sx('align-self:center;font-size:12.5px;color:var(--green)')}>Resolved: another note links to both.</span>}
+        <button onClick={B.close} style={sx(`${BTN};background:transparent;border:1px solid rgba(var(--ink-rgb),.16);color:var(--ink-3);margin-left:auto`)}>Close split</button>
+      </div>}
+      {B.resolving && <div role="group" aria-label="Resolve the contradiction" style={sx('display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-top:1px solid rgba(var(--ink-rgb),.07);background:rgba(var(--paper-rgb),.6)')}>
+        <span style={sx(LABEL)}>What resolves it?</span>
+        <textarea autoFocus value={B.resolution} onChange={B.onResolution} onKeyDown={B.onResolveKey} rows={2} aria-label="What resolves it?" placeholder="State it as a claim" style={sx("resize:vertical;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font:500 16px/1.35 'Newsreader';color:var(--ink)")} />
+        <div style={sx('display:flex;gap:8px;align-items:center;flex-wrap:wrap')}>
+          <span style={sx('flex:1;min-width:160px;font-size:12px;color:var(--muted)')}>It becomes {B.newId}, after {N.id}, linked to both.</span>
+          <button onClick={B.cancelResolve} style={sx(`${BTN};background:transparent;border:1px solid rgba(var(--ink-rgb),.16);color:var(--ink-3)`)}>Cancel</button>
+          <button onClick={B.file} disabled={!B.canFile} style={sx(`${BTN};background:var(--ink);color:var(--paper);border:0;opacity:${B.canFile ? 1 : .35}`)}>File as {B.newId}</button>
+        </div>
+      </div>}
+    </section>
+  );
+}
+
+function Divider({ B }) {
+  return (
+    <div role="separator" aria-orientation="vertical" aria-label="Resize split" aria-valuemin={25} aria-valuemax={75} aria-valuenow={Math.round(B.w * 100)} tabIndex={0} onPointerDown={B.onDivider} onKeyDown={B.onDividerKey} className="split-div" title="Drag to resize. Arrow keys work too.">
+      {B.contra && <span className={'faceoff-pill' + (B.resolved ? ' done' : '')} aria-label={`${B.typeLabel}${B.resolved ? ', resolved' : ''}`}>⇄ {B.typeLabel}</span>}
+    </div>
+  );
+}
+
 function Article({ v }) {
   const { N, L } = v;
   return (
@@ -43,22 +105,12 @@ function Article({ v }) {
       {N.reading && <>
         <h1 onClick={N.startEdit} style={sx(`margin:0;font:500 ${L.titleSize}/1.15 'Newsreader';letter-spacing:-.01em;text-wrap:pretty;cursor:text;overflow-wrap:anywhere`)}>{N.titleShown}</h1>
         <div onClick={N.startEdit} style={sx('display:flex;flex-direction:column;gap:14px;cursor:text')}>
-          {N.paras.map((p, i) => (
-            <div key={i} className="sbx-fmt" style={sx(`margin:0;font:400 ${L.bodySize}/1.62 'Newsreader';text-wrap:pretty;overflow-wrap:anywhere`)}>
-              {p.lines.map((ln, k) => (
-                <span key={k} className={ln.cls}>
-                  {ln.task && <span className="box" role="img" aria-label={ln.done ? 'Done' : 'Not done'}>{ln.done ? '✓' : ''}</span>}
-                  <span>{ln.segs.map((sg, j) => sg.isLink ? <a key={j} onClick={sg.go} title={sg.tip} className={sg.cls} style={sx("font-family:'JetBrains Mono';font-size:.78em;font-weight:600;background:rgba(var(--accent-rgb),.07);padding:1px 5px;border-radius:4px")}>→ {sg.id}</a>
-                    : sg.isBroken ? <span key={j} title={sg.tip} style={sx("font-family:'JetBrains Mono';font-size:.78em;color:var(--faint);text-decoration:line-through;background:rgba(var(--ink-rgb),.05);padding:1px 5px;border-radius:4px")}>→ {sg.id}</span>
-                    : <span key={j} className={sg.cls || undefined}>{sg.text}</span>)}</span>
-                </span>
-              ))}
-            </div>
-          ))}
+          <Paras paras={N.paras} size={L.bodySize} />
           {N.noBody && <p style={sx("margin:0;font:italic 400 17px/1.5 'Newsreader';color:var(--faint)")}>No explanation yet. Click to write one.</p>}
         </div>
         {N.hasSource && <div style={sx('display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ink-4);padding-top:2px')}><span style={sx("font:500 11px 'JetBrains Mono';background:var(--blue-bg);color:var(--blue);padding:2px 6px;border-radius:4px")}>SRC</span><span>{N.srcAuthor}, <i>{N.srcTitle}</i> ({N.srcYear}){N.srcPage}</span></div>}
       </>}
+      {N.beside && N.beside.hasReason && <div style={sx(`border:1.5px dashed rgba(var(--accent-rgb),.45);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:3px`)}><span style={sx("font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:var(--accent)")}>Why you linked them</span><span style={sx("font:italic 400 16px/1.4 'Newsreader';color:var(--ink-3)")}>{N.beside.reason}</span></div>}
       {N.showChecks && (
         <div style={sx('margin-top:14px;border-radius:14px;background:rgba(var(--paper-rgb-5),.72);border:1px solid rgba(var(--rule-rgb),.85);box-shadow:inset 0 1px 0 rgba(var(--glass),.7);padding:16px 18px;display:flex;flex-direction:column;gap:12px')}>
           <div style={sx('display:flex;justify-content:space-between;align-items:baseline;gap:10px')}><span style={sx("font:600 13px 'Hanken Grotesk'")}>{N.checkTitle}</span><span style={sx("font:500 12px 'JetBrains Mono';color:var(--ink-4)")}>{N.doneText}</span></div>
@@ -146,7 +198,8 @@ function Context({ v }) {
         <div style={sx(LABEL)}>Links out · {N.linkCount}</div>
         {N.links.map(l => (
           <div key={l.id} data-link={l.id} style={sx(`background:rgba(var(--glass),.58);border:1px solid ${l.border};border-left:3px solid ${l.edge};border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px`)}>
-            <div style={sx('display:flex;gap:8px;align-items:baseline')}><a onClick={l.go} style={sx(`font:600 11.5px 'JetBrains Mono';flex:none;color:${l.idColor}`)}>{l.id}</a><a onClick={l.go} style={sx(`font-weight:600;color:var(--ink);flex:1;min-width:0;text-decoration:${l.titleDeco}`)}>{l.title}</a>{l.live && <select className="lt-chip" value={l.type} onChange={l.setType} aria-label={`Link type for ${l.id}: ${l.typeLabel}`} title="Link type (optional)" style={sx(`color:${l.typeColor};font-weight:${l.type ? 600 : 500}`)}><option value="">{l.type ? 'No type' : 'Type…'}</option><option value="supports">Supports</option><option value="contradicts">Contradicts</option><option value="extends">Extends</option><option value="example">Example</option></select>}<button onClick={l.remove} title="Remove link" aria-label="Remove link" style={sx('background:transparent;border:0;color:var(--faint);cursor:pointer;padding:0 2px;font-size:15px')}>×</button></div>
+            <div style={sx('display:flex;gap:6px;align-items:center')}><a onClick={l.go} style={sx(`font:600 11.5px 'JetBrains Mono';flex:1;color:${l.idColor}`)}>{l.id}</a>{l.live && <select className="lt-chip" value={l.type} onChange={l.setType} aria-label={`Link type for ${l.id}: ${l.typeLabel}`} title="Link type (optional)" style={sx(`color:${l.typeColor};font-weight:${l.type ? 600 : 500}`)}><option value="">{l.type ? 'No type' : 'Type…'}</option><option value="supports">Supports</option><option value="contradicts">Contradicts</option><option value="extends">Extends</option><option value="example">Example</option></select>}{l.live && <button onClick={l.beside} title="Open beside this note" aria-label={`Open ${l.id} beside this note`} style={sx('background:transparent;border:0;color:var(--ink-4);cursor:pointer;padding:0 2px;font-size:13px')}>⇆</button>}<button onClick={l.remove} title="Remove link" aria-label="Remove link" style={sx('background:transparent;border:0;color:var(--faint);cursor:pointer;padding:0 2px;font-size:15px')}>×</button></div>
+            <a onClick={l.go} style={sx(`font-weight:600;color:var(--ink);text-decoration:${l.titleDeco}`)}>{l.title}</a>
             {l.live && <textarea value={l.reason} onChange={l.setReason} placeholder="Why is this link interesting?" rows={1} style={sx("field-sizing:content;resize:none;border:0;outline:0;background:transparent;padding:0;font:italic 400 14px/1.35 'Newsreader';color:var(--ink-3)")} />}
             {l.gone && <span style={sx('font-size:12px;color:var(--muted)')}>The note this pointed to was deleted.</span>}
           </div>
@@ -187,7 +240,20 @@ export function NoteView({ v }) {
   const { N, L } = v;
   if (N.empty) return <EmptyBox v={v} />;
   return (
-    <div style={sx(`flex:1;min-height:0;display:grid;grid-template-columns:${L.noteCols};gap:14px;overflow:${L.scrollOuter};align-content:start;grid-auto-rows:${L.rows}`)}>
+    <div style={sx(`flex:1;min-height:0;display:grid;grid-template-columns:${N.beside ? 'minmax(0,1fr) ' + (N.notFocus ? '300px' : '') : L.noteCols};gap:14px;overflow:${L.scrollOuter};align-content:start;grid-auto-rows:${L.rows}`)}>
+      {N.beside ? <div style={sx(`min-height:0;min-width:0;display:grid;grid-template-columns:${N.beside.cols};gap:0`)}>
+        <NoteMain v={Object.assign({}, v, { L: Object.assign({}, L, { titleSize: '28px', articlePad: '28px 30px 32px', hideOnMobile: 'none' }) })} />
+        <Divider B={N.beside} />
+        <BesidePane v={v} />
+      </div> : <NoteMain v={v} />}
+      {N.notFocus && <Context v={v} />}
+    </div>
+  );
+}
+
+function NoteMain({ v }) {
+  const { N, L } = v;
+  return (
       <main style={sx(`min-height:0;min-width:0;overflow:${L.panelOverflow};display:flex;flex-direction:column;background:rgba(var(--paper-rgb),.86);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(var(--glass),.78);box-shadow:inset 0 1px 0 rgba(var(--glass),.9),0 16px 44px rgba(var(--shadow-rgb),.09);border-radius:20px;transition:box-shadow .3s`)}>
         <div style={sx(`display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:${L.headerPad};border-bottom:1px solid rgba(var(--ink-rgb),.07);font-size:12.5px;color:var(--muted);position:sticky;top:0;background:rgba(var(--paper-rgb),.74);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:2;border-radius:20px 20px 0 0`)}>
           <div style={sx('display:flex;gap:7px;align-items:center;flex-wrap:wrap;min-width:0')}><span>Slip-box</span>{N.crumbs.map(c => <span key={c.id} style={sx('display:flex;gap:7px')}><span>/</span><a onClick={c.go} style={sx('color:var(--ink-4)')}><span style={sx("font-family:'JetBrains Mono';font-size:11.5px")}>{c.id}</span> <span style={sx(`display:${L.hideOnMobile}`)}>{c.short}</span></a></span>)}</div>
@@ -195,13 +261,12 @@ export function NoteView({ v }) {
             {N.showPill && <span style={sx("font:600 11px 'JetBrains Mono';padding:4px 8px;border-radius:12px;background:rgba(var(--ink-rgb),.06);color:var(--ink-3)")} title="Before-you-file checklist">{N.doneText}</span>}
             <span style={sx(`display:${L.hideOnMobile};font:600 10px 'Hanken Grotesk';letter-spacing:.07em;text-transform:uppercase;border:1px solid var(--ink);color:var(--ink);padding:3px 7px;border-radius:4px`)}>Permanent</span>
             <span style={sx(`display:${L.hideOnMobile}`)}>{N.ago}</span>
+            {N.layout.length > 0 && <div role="radiogroup" aria-label="Layout" style={sx('display:flex;gap:2px;padding:2px;border-radius:8px;background:rgba(var(--ink-rgb),.06)')}>{N.layout.map(o => <button key={o.key} role="radio" aria-checked={o.on} disabled={!o.enabled} onClick={o.pick} title={o.key === 'split' ? 'Open a linked note beside this one' : 'One note'} style={sx(`border:0;border-radius:6px;padding:4px 9px;min-height:26px;font:${o.on ? 600 : 500} 12px 'Hanken Grotesk';cursor:${o.enabled ? 'pointer' : 'default'};opacity:${o.enabled ? 1 : .4};background:${o.on ? 'rgba(var(--paper-rgb),.95)' : 'transparent'};color:${o.on ? 'var(--ink)' : 'var(--ink-4)'};box-shadow:${o.on ? '0 1px 3px rgba(var(--shadow-rgb),.12)' : 'none'}`)}>{o.label}</button>)}</div>}
             <button onClick={N.toggleFocus} title="Focus mode (F)" className="hv-ink" style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.18);border-radius:8px;padding:6px 10px;min-height:32px;font:500 12.5px 'Hanken Grotesk';color:var(--ink-3);cursor:pointer")}>{N.focusLabel}</button>
             <button onClick={N.toggleEdit} style={sx(`background:${N.editBg};color:${N.editColor};border:1px solid var(--ink);border-radius:8px;padding:6px 12px;min-height:32px;font:600 12.5px 'Hanken Grotesk';cursor:pointer`)}>{N.editLabel}</button>
           </div>
         </div>
         <Article v={v} />
       </main>
-      {N.notFocus && <Context v={v} />}
-    </div>
   );
 }

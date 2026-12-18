@@ -183,6 +183,50 @@ try {
   await page.keyboard.press('Escape');
   await sideTabs.getByRole('radio', { name: 'Links' }).click();
 
+  // --- D4 Split view and face-off ------------------------------------------------------
+  await card('1b').locator('a').nth(1).click({ modifiers: ['ControlOrMeta'] });
+  const besideOf = id => page.getByRole('region', { name: new RegExp('^Beside: ' + id + ' ') });
+  await besideOf('1b').waitFor();
+  check(await page.getByRole('heading', { name: /Cognitive diversity pays off most/ }).isVisible(), '⌘-click a link opens it beside the note; the note stays');
+  check(!(await page.locator('.faceoff-pill').count()), 'a Supports link opens a plain split, no face-off');
+  const div = page.getByRole('separator', { name: 'Resize split' });
+  await div.focus(); await page.keyboard.press('ArrowRight');
+  check(await div.getAttribute('aria-valuenow') === '55', 'the divider resizes from the keyboard');
+  const box = await div.boundingBox();
+  await page.mouse.move(box.x + 6, box.y + 200); await page.mouse.down(); await page.mouse.move(box.x - 120, box.y + 200, { steps: 4 }); await page.mouse.up();
+  check(+(await div.getAttribute('aria-valuenow')) < 50, 'and by dragging');
+  await page.keyboard.press('Escape');
+  await besideOf('1b').waitFor({ state: 'hidden' });
+  check(true, 'esc closes the split');
+  // a Contradicts link opens as a face-off
+  await card('3b').locator('a').nth(1).click({ modifiers: ['ControlOrMeta'] });
+  await besideOf('3b').waitFor();
+  check((await page.locator('.faceoff-pill').innerText()).includes('Contradicts'), 'a Contradicts link opens as a face-off');
+  check(await page.getByText('Why you linked them').isVisible(), 'the face-off shows why you linked them');
+  await shot(page, 'faceoff');
+  await page.getByRole('button', { name: 'Resolve with a new note' }).click();
+  await page.getByRole('textbox', { name: 'What resolves it?' }).fill('Diversity pays off only once critique stops rewarding confidence');
+  await shot(page, 'faceoff-resolve');
+  await page.getByRole('button', { name: 'File as 2a1b' }).click();
+  await page.getByRole('textbox', { name: 'Text of note 2a1b' }).waitFor();
+  d = await saved(page);
+  const res = note(d, '2a1b');
+  check(res && res.links.length === 2 && res.links.every(l => /Resolves the contradiction between 2a1 and 3b/.test(l.reason)), 'Resolve files 2a1b after 2a1, linked to both, and opens it to explain');
+  check(!SB.openContradictions(d.notes.filter(n => !n.deleted)).some(c => [c.from, c.to].sort().join() === '2a1,3b'), 'the contradiction no longer counts as open');
+  // the Layout control and the right-click twin
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await page.getByRole('radio', { name: 'Split' }).click();
+  await besideOf('3b').waitFor();
+  await page.getByRole('radio', { name: 'Single' }).click();
+  await besideOf('3b').waitFor({ state: 'hidden' });
+  await app.evaluate(({ ipcMain }) => { ipcMain.removeHandler('menu:popup'); ipcMain.handle('menu:popup', () => 'beside'); });
+  await tree('1').click({ button: 'right' });
+  await besideOf('1').waitFor();
+  check(true, 'Single | Split and right-click › Open Beside work too');
+  await page.keyboard.press('Escape');
+  await page.locator(`[draggable="true"][aria-label^="2a1 "]`).first().click();
+  await page.getByRole('heading', { name: /Cognitive diversity pays off most/ }).waitFor();
+
   check(!errors.length, 'no console errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   console.log('\nAll feature checks passed.');
 } catch (e) {

@@ -23,7 +23,7 @@ const MOD = IS_MAC ? '⌘' : 'Ctrl ';
 const TITLE_BAR = !!(bridge() && bridge().platform === 'darwin');
 
 export default class App extends React.Component {
-  state = { cloud: { checked: false, user: null, status: 'off', error: '', at: 0 }, acctForm: { mode: 'link', email: '', password: '', busy: '', sent: false, paste: '', info: '' }, theme: getThemeSetting(), dark: false, ready: false, profile: { name: '' }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', proc: null, w: typeof window !== 'undefined' ? window.innerWidth : 1400, navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', url: '', err: '' }, srcLink: null, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, split: null, acct: false, settings: false, confirm: null, side: 'links', mapDepth: 1, notRelated: readNotRelated(), linkSheet: null, dragOver: false, toast: null, sync: 'synced', importErr: '', revTouched: {}, dataPath: '' };
+  state = { cloud: { checked: false, user: null, status: 'off', error: '', at: 0 }, acctForm: { mode: 'link', email: '', password: '', busy: '', sent: false, paste: '', info: '' }, theme: getThemeSetting(), dark: false, ready: false, profile: { name: '' }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', proc: null, w: typeof window !== 'undefined' ? window.innerWidth : 1400, navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', url: '', err: '' }, srcLink: null, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, split: null, acct: false, settings: false, confirm: null, side: 'links', mapDepth: 1, notRelated: readNotRelated(), linkSheet: null, dragOver: false, beside: null, lastBeside: null, besideW: 0.5, resolving: null, toast: null, sync: 'synced', importErr: '', revTouched: {}, dataPath: '' };
   palRef = el => { if (el) setTimeout(() => el.focus(), 0); };
   capRef = el => { if (el) setTimeout(() => el.focus(), 0); };
   titleRef = el => { if (el && !el.value) setTimeout(() => el.focus(), 0); };
@@ -144,6 +144,8 @@ export default class App extends React.Component {
       if (s.settings) return this.setState({ settings: false });
       if (s.acct) return this.setState({ acct: false });
       if (s.navOpen) return this.setState({ navOpen: false });
+      if (s.resolving != null && s.view === 'note') return this.setState({ resolving: null });
+      if (s.beside && s.view === 'note') return this.closeBeside();
       if (s.focus) return this.setFocus(false);
       return;
     }
@@ -217,12 +219,12 @@ export default class App extends React.Component {
     e.preventDefault();
     const s = this.state, cur = s.view === 'note' && s.cur && s.cur !== id ? s.cur : null;
     const items = [{ id: 'open', label: `Open ${id}` }];
-    if (this.extraNoteMenu) items.push(...this.extraNoteMenu(id));
+    if (cur) items.push({ id: 'beside', label: `Open ${id} Beside ${cur}` });
     items.push({ separator: true }, { id: 'link', label: cur ? `Link ${cur} to ${id}…` : 'Link to…', enabled: !!cur });
     const pick = await b.popupMenu(items);
     if (pick === 'open') this.go(id);
     else if (pick === 'link' && cur) this.openLinkSheet(cur, id);
-    else if (pick && this.onNoteMenu) this.onNoteMenu(pick, id);
+    else if (pick === 'beside' && cur) this.openBeside(id);
   }
   askDelete(n, kids, backs) {
     const bits = []; if (kids) bits.push(`${kids} note${kids > 1 ? 's follow' : ' follows'} it in the sequence`); if (backs) bits.push(`${backs} note${backs > 1 ? 's link' : ' links'} to it`);
@@ -258,6 +260,66 @@ export default class App extends React.Component {
     r.readAsText(f);
   }
 
+  // Reading view: paragraphs, then lines, each read by format.js (same rules as the editor and the iPhone).
+  // A click on a [[link]] opens it; ⌘-click (Ctrl-click elsewhere) opens it beside this note.
+  parasOf(n, byId, follow) {
+    const CLS = [[FS.bold, 'b'], [FS.italic, 'i'], [FS.strike, 's'], [FS.mark, 'm'], [FS.code, 'c']];
+    return (n.body || '').split(/\n\s*\n/).filter(x => x.trim()).map(par => ({ lines: par.split('\n').map(line => {
+      const f = formatLine(line);
+      const kind = f.kind === 'heading' ? `k-h h${f.level}` : f.kind === 'task' ? (f.done ? 'k-task k-done' : 'k-task') : f.kind === 'bullet' ? 'k-li' : f.kind === 'quote' ? 'k-q' : '';
+      const segs = formattedText(f, line).map(r => {
+        const cls = CLS.filter(([b]) => r.style & b).map(([, c]) => c).join(' ');
+        if (!r.link) return { isText: true, isLink: false, isBroken: false, text: r.text, cls };
+        const ok = !!byId[r.link];
+        return { isText: false, isLink: ok, isBroken: !ok, id: r.link, cls, tip: ok ? byId[r.link].title + (follow ? '' : `  (${IS_MAC ? '⌘' : 'Ctrl'}-click to open beside)`) : 'No note with this ID', go: e => { e.stopPropagation(); if (!ok) return; if (follow) follow(r.link, e); else this.follow(r.link, e); } };
+      });
+      return { cls: 'rl ' + kind, task: f.kind === 'task', done: !!f.done, segs };
+    }) }));
+  }
+  // Click opens; ⌘-click opens beside the current note (D4).
+  follow(id, e) { if (e && (e.metaKey || e.ctrlKey) && this.state.view === 'note' && this.state.cur && id !== this.state.cur) this.openBeside(id); else this.go(id); }
+  openBeside(id) { const s = this.state; if (!s.cur || id === s.cur) return; this.setState({ view: 'note', beside: id, lastBeside: id, resolving: null }); }
+  closeBeside() { this.setState({ beside: null, resolving: null }); }
+  // The split (D4): the other note beside this one, and a face-off when they contradict each other.
+  vBeside(s, n, notes, byId) {
+    const T = SB.trunc, b = s.beside && s.beside !== n.id ? byId[s.beside] : null;
+    const firstLink = n.links.find(l => byId[l.to] && l.to !== n.id);
+    const linkedWith = id => n.links.some(l => l.to === id) || (byId[id] && byId[id].links.some(l => l.to === n.id));
+    const cand = (s.lastBeside && s.lastBeside !== n.id && byId[s.lastBeside] && linkedWith(s.lastBeside)) ? s.lastBeside : firstLink ? firstLink.to : null;
+    const layout = [{ key: 'single', label: 'Single', on: !b, pick: () => this.closeBeside(), enabled: true }, { key: 'split', label: 'Split', on: !!b, pick: () => { if (!b && cand) this.openBeside(cand); }, enabled: !!(b || cand) }];
+    if (!b) return { beside: null, layout };
+    const ab = n.links.find(l => l.to === b.id), ba = b.links.find(l => l.to === n.id);
+    const link = (ab && ab.type === 'contradicts') ? ab : (ba && ba.type === 'contradicts') ? ba : ab || ba || null;
+    const contra = !!link && link.type === 'contradicts';
+    const open = contra && SB.openContradictions(notes).some(c => [c.from, c.to].sort().join('|') === [n.id, b.id].sort().join('|'));
+    const newId = SB.nextChild(n.id, this.state.d.notes);
+    const w = s.besideW || 0.5;
+    const nudge = dv => this.setState(st => ({ besideW: Math.max(.25, Math.min(.75, Math.round(((st.besideW || .5) + dv) * 100) / 100)) }));
+    return { layout, beside: {
+      id: b.id, title: (b.title || '').trim() || 'Untitled', paras: this.parasOf(b, byId, (id, e) => { if (id === n.id) return; if (e && (e.metaKey || e.ctrlKey)) this.go(id); else this.openBeside(id); }),
+      hasReason: !!(link && link.reason.trim()), reason: link ? link.reason : '', typeLabel: link ? ltLabel(link.type) : '', contra, open, resolved: contra && !open,
+      w, cols: `minmax(0,${w}fr) 12px minmax(0,${1 - w}fr)`,
+      onDivider: e => { const grid = e.currentTarget.parentElement, a = grid.children[0].getBoundingClientRect(), c = grid.children[2].getBoundingClientRect(); e.currentTarget.setPointerCapture(e.pointerId); const move = ev => this.setState({ besideW: Math.max(.25, Math.min(.75, (ev.clientX - a.left) / (c.right - a.left))) }); const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); },
+      onDividerKey: e => { if (e.key === 'ArrowLeft') { e.preventDefault(); nudge(-.05); } else if (e.key === 'ArrowRight') { e.preventDefault(); nudge(.05); } else if (e.key === 'Home') { e.preventDefault(); this.setState({ besideW: .5 }); } },
+      swap: () => { const cur = n.id; this.go(b.id); this.setState({ beside: cur, lastBeside: cur }); },
+      close: () => this.closeBeside(),
+      stillOpen: () => { this.closeBeside(); this.toast('Left open. It stays in Review under Open contradictions.'); },
+      resolving: s.resolving != null, resolution: s.resolving || '', newId, canFile: !!(s.resolving || '').trim(),
+      startResolve: () => this.setState({ resolving: '' }), cancelResolve: () => this.setState({ resolving: null }),
+      onResolution: e => this.setState({ resolving: e.target.value }),
+      onResolveKey: e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); this.resolveFaceOff(n.id, b.id); } },
+      file: () => this.resolveFaceOff(n.id, b.id)
+    } };
+  }
+  // Files the resolution after the first note, linked to both, and opens it to explain (as FaceOff.swift).
+  resolveFaceOff(a, b) {
+    const title = (this.state.resolving || '').trim(); if (!title) return;
+    const id = SB.nextChild(a, this.state.d.notes), why = `Resolves the contradiction between ${a} and ${b}.`;
+    this.upd(d => { const now = Date.now(); d.notes.push(SB.mk({ id, title, links: [{ to: a, reason: why }, { to: b, reason: why }], created: now, edited: now, visited: now })); });
+    this.setState({ beside: null, resolving: null });
+    this.nav({ view: 'note', cur: id, editing: true });
+    this.toast(`Filed as ${id}. Explain it in your own words.`);
+  }
   // The side panel's switcher (D3): Links | Map | Suggested.
   vSide(s, n, notes, byId) {
     const T = SB.trunc;
@@ -282,25 +344,13 @@ export default class App extends React.Component {
     return { sideTabs: tabs, sideKey, side: s.side, map, suggested, noSuggested: !suggested.length, linked: linkedIds.map(i => ({ id: i, title: T(byId[i].title, 60), go: () => this.go(i) })) };
   }
   // A dot on the map opens its note; D4 makes ⌘-click open it beside this one.
-  openFromMap(e, id) { this.go(id); }
+  openFromMap(e, id) { this.follow(id, e); }
   vNote(s, d, notes, all, byId, curId, focus, L) {
     const T = SB.trunc, n = byId[curId];
     if (!n) return { N: { has: false, empty: true, start: () => this.create('1'), capture: () => this.openCap(), read: () => this.nav({ view: d.sources.length ? 'lit' : 'sources' }), process: () => this.nav({ view: 'inbox' }), hasInbox: d.fleeting.length > 0, inboxText: `${d.fleeting.length} slip${d.fleeting.length === 1 ? '' : 's'} waiting in your inbox`, canSample: !all.length && !d.fleeting.length && !d.sources.length, sample: () => this.loadSample() } };
     const editing = s.editing || (!n.title && !n.body);
     const crumbs = SB.lineage(n.id).slice(1).reverse().filter(id => byId[id]).map(id => ({ id, short: T(byId[id].title, 22), go: () => this.go(id) }));
-    // Reading view: paragraphs, then lines, each read by format.js (same rules as the editor and the iPhone).
-    const CLS = [[FS.bold, 'b'], [FS.italic, 'i'], [FS.strike, 's'], [FS.mark, 'm'], [FS.code, 'c']];
-    const paras = (n.body || '').split(/\n\s*\n/).filter(x => x.trim()).map(par => ({ lines: par.split('\n').map(line => {
-      const f = formatLine(line);
-      const kind = f.kind === 'heading' ? `k-h h${f.level}` : f.kind === 'task' ? (f.done ? 'k-task k-done' : 'k-task') : f.kind === 'bullet' ? 'k-li' : f.kind === 'quote' ? 'k-q' : '';
-      const segs = formattedText(f, line).map(r => {
-        const cls = CLS.filter(([b]) => r.style & b).map(([, c]) => c).join(' ');
-        if (!r.link) return { isText: true, isLink: false, isBroken: false, text: r.text, cls };
-        const ok = !!byId[r.link];
-        return { isText: false, isLink: ok, isBroken: !ok, id: r.link, cls, tip: ok ? byId[r.link].title : 'No note with this ID', go: e => { e.stopPropagation(); if (ok) this.go(r.link); } };
-      });
-      return { cls: 'rl ' + kind, task: f.kind === 'task', done: !!f.done, segs };
-    }) }));
+    const paras = this.parasOf(n, byId);
     const src = d.sources.find(x => x.id === n.source);
     const real = n.links.filter(l => byId[l.to]).length, missing = n.links.filter(l => byId[l.to] && !l.reason.trim()).length;
     const reach = SB.reachable(n.id, d.index);
@@ -344,12 +394,13 @@ export default class App extends React.Component {
       answer: () => this.create(continueId, { prompt: `${prompt} (on ${n.id})` }), continueNote: () => this.create(continueId),
       seq, hasSeq: seq.length > 0,
       linkCount: n.links.length,
-      links: n.links.map((l, i) => { const t = byId[l.to]; const gone = !t; const lt = LT[l.type]; return { id: l.to, type: l.type || '', typeLabel: ltLabel(l.type), typeColor: lt ? lt.color : 'var(--faint)', edge: lt ? lt.color : 'transparent', setType: e => { const v = e.target.value; this.updNote(n.id, x => { if (SB.LINK_TYPES.includes(v)) x.links[i].type = v; else delete x.links[i].type; }); }, edit: () => this.openLinkSheet(n.id, l.to), title: t ? T(t.title, 48) : (all.some(x => x.id === l.to) ? 'Deleted note' : 'Missing note'), reason: l.reason, live: !gone, gone, idColor: gone ? 'var(--faint)' : 'var(--accent)', titleDeco: gone ? 'line-through' : 'none', border: gone ? 'rgba(var(--ink-rgb),.12)' : l.reason.trim() ? 'rgba(var(--glass),.75)' : 'rgba(var(--accent-rgb),.45)', go: () => t && this.go(l.to), setReason: e => { const v = e.target.value; this.updNote(n.id, x => { x.links[i].reason = v; }); }, remove: () => this.updNote(n.id, x => { x.links.splice(i, 1); }) }; }),
+      links: n.links.map((l, i) => { const t = byId[l.to]; const gone = !t; const lt = LT[l.type]; return { id: l.to, type: l.type || '', typeLabel: ltLabel(l.type), typeColor: lt ? lt.color : 'var(--faint)', edge: lt ? lt.color : 'transparent', setType: e => { const v = e.target.value; this.updNote(n.id, x => { if (SB.LINK_TYPES.includes(v)) x.links[i].type = v; else delete x.links[i].type; }); }, edit: () => this.openLinkSheet(n.id, l.to), title: t ? T(t.title, 48) : (all.some(x => x.id === l.to) ? 'Deleted note' : 'Missing note'), reason: l.reason, live: !gone, gone, idColor: gone ? 'var(--faint)' : 'var(--accent)', titleDeco: gone ? 'line-through' : 'none', border: gone ? 'rgba(var(--ink-rgb),.12)' : l.reason.trim() ? 'rgba(var(--glass),.75)' : 'rgba(var(--accent-rgb),.45)', go: e => t && this.follow(l.to, e), beside: () => t && this.openBeside(l.to), setReason: e => { const v = e.target.value; this.updNote(n.id, x => { x.links[i].reason = v; }); }, remove: () => this.updNote(n.id, x => { x.links.splice(i, 1); }) }; }),
       linkOpts: notes.filter(x => x.id !== n.id && !n.links.some(l => l.to === x.id)).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 40)}` })),
       addLink: e => { const v = e.target.value; if (v && v !== n.id) this.openLinkSheet(n.id, v); },
       dragOver: s.dragOver, onDragOver: e => { if (!hasNote(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'link'; if (!this.state.dragOver) this.setState({ dragOver: true }); }, onDragLeave: e => { if (!e.currentTarget.contains(e.relatedTarget)) this.setState({ dragOver: false }); }, onDrop: e => { if (!hasNote(e)) return; e.preventDefault(); this.openLinkSheet(n.id, e.dataTransfer.getData(NOTE_MIME)); this.setState({ dragOver: false }); },
       backs, backCount: backs.length, noBacks: !backs.length,
       ...this.vSide(s, n, notes, byId),
+      ...(L.stackNote ? { beside: null, layout: [] } : this.vBeside(s, n, notes, byId)),
       entries: d.index.filter(e => e.ids.includes(n.id)).map(e => ({ term: e.term, go: () => this.nav({ view: 'index' }) })),
       entryOpts: d.index.filter(e => !e.ids.includes(n.id)).map(e => ({ term: e.term })), noIndex: !d.index.length, goIndex: () => this.nav({ view: 'index' }),
       addEntry: e => { const v = e.target.value; if (v) this.upd(dd => { const en = dd.index.find(x => x.term === v); if (en && !en.ids.includes(n.id)) en.ids.push(n.id); }); },
@@ -640,7 +691,7 @@ export default class App extends React.Component {
       mainCols: (narrow || focus) ? 'minmax(0,1fr)' : rail ? '60px minmax(0,1fr)' : '252px minmax(0,1fr)',
       pad: mobile ? '8px' : narrow ? '10px' : '14px',
       sideDisplay: focus || rail ? 'none' : (narrow && !s.navOpen ? 'none' : 'flex'), sidePos: narrow ? 'fixed' : 'relative', sideInset: narrow ? '10px' : 'auto', sideW: narrow ? 'min(300px, calc(100vw - 40px))' : 'auto', sideBg: narrow ? 'rgba(var(--side-rgb-2),.95)' : 'rgba(var(--side-rgb),.5)',
-      noteCols: (stack || focus) ? 'minmax(0,1fr)' : 'minmax(0,1fr) 300px', twoCols: stack ? 'minmax(0,1fr)' : '320px minmax(0,1fr)', graphCols: stack ? 'minmax(0,1fr)' : 'minmax(0,1fr) 300px',
+      stackNote: stack, noteCols: (stack || focus) ? 'minmax(0,1fr)' : 'minmax(0,1fr) 300px', twoCols: stack ? 'minmax(0,1fr)' : '320px minmax(0,1fr)', graphCols: stack ? 'minmax(0,1fr)' : 'minmax(0,1fr) 300px',
       scrollOuter: stack ? 'auto' : 'hidden', panelOverflow: stack ? 'visible' : 'auto', rows: stack ? 'max-content' : 'minmax(0,1fr)', // wide: one row that fills the window, so panels reach the bottom
       articlePad: focus ? (mobile ? '44px 22px 90px' : '88px 40px 140px') : mobile ? '22px 18px 28px' : narrow ? '28px 28px 32px' : '40px 56px 36px',
       articleMax: focus ? '720px' : '680px', bodySize: focus && !mobile ? '19.5px' : mobile ? '17px' : '18px', titleSize: mobile ? '26px' : focus ? '36px' : '32px',
@@ -657,7 +708,7 @@ export default class App extends React.Component {
     const navDefs = [['inbox', 'Inbox', d.fleeting.length || '', 'y'], ['review', 'Review', rv.total || '', 'r'], ['note', 'Slip-box', notes.length], ['graph', 'Graph', ''], ['lit', 'Literature notes', d.lit.length], ['sources', 'Sources', d.sources.length], ['index', 'Index', d.index.length], ['projects', 'Projects', d.projects.length]];
     const NAV_GLYPH = { inbox: '▱', review: '✓', note: '▤', graph: '◎', lit: '¶', sources: '§', index: '#', projects: '✎' };
     const nav = navDefs.map(([key, label, count, hl]) => { const on = s.view === key; return { key, label, count, glyph: NAV_GLYPH[key], tip: count ? `${label} (${count})` : label, hasDot: !!(hl && count), dotBg: hl === 'y' ? 'var(--gold)' : 'var(--accent)', railBg: on ? 'rgba(var(--glass),.75)' : 'transparent', railColor: on ? 'var(--ink)' : 'var(--ink-4)', bg: on ? 'rgba(var(--glass),.72)' : 'transparent', shadow: on ? '0 1px 2px rgba(var(--shadow-rgb),.06)' : 'none', weight: on ? 600 : 400, badgeBg: hl === 'y' && count ? 'var(--hl)' : hl === 'r' && count ? 'rgba(var(--accent-rgb),.1)' : 'transparent', badgeColor: hl === 'r' && count ? 'var(--accent)' : hl === 'y' && count ? 'var(--ink)' : 'var(--muted)', go: () => this.nav(key === 'note' ? { view: 'note', cur: curId } : { view: key }) }; });
-    const tree = notes.map(n => { const on = s.view === 'note' && curId === n.id; return { id: n.id, title: (n.title || '').trim() || 'Untitled', pad: (8 + (SB.segs(n.id).length - 1) * 11) + 'px', bg: on ? 'rgba(var(--glass),.75)' : 'transparent', idColor: on ? 'var(--accent)' : 'var(--muted)', weight: on ? 600 : 400, go: () => this.go(n.id), drag: e => dragNote(e, n.id), menu: e => this.noteMenu(e, n.id), key: e => { if (e.key === 'Enter') this.go(n.id); } }; });
+    const tree = notes.map(n => { const on = s.view === 'note' && curId === n.id; return { id: n.id, title: (n.title || '').trim() || 'Untitled', pad: (8 + (SB.segs(n.id).length - 1) * 11) + 'px', bg: on ? 'rgba(var(--glass),.75)' : 'transparent', idColor: on ? 'var(--accent)' : 'var(--muted)', weight: on ? 600 : 400, go: e => this.follow(n.id, e), drag: e => dragNote(e, n.id), menu: e => this.noteMenu(e, n.id), key: e => { if (e.key === 'Enter') this.go(n.id); } }; });
     const sourceOpts = d.sources.map(x => ({ id: x.id, label: `${x.author} — ${T(x.title, 38)}` }));
     const name = (s.profile.name || '').trim() || 'You';
     const initials = name.split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();

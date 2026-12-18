@@ -129,3 +129,10 @@ button:active:not(:disabled){transform:scale(.97)}
 .map-dot .id { font: 600 10px 'JetBrains Mono'; color: var(--ink-3); background: rgba(var(--paper-rgb), .9); padding: 0 3px; border-radius: 3px; }
 .map-dot:hover .dot, .map-dot:focus-visible .dot { transform: scale(1.25); }
 .map-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* Split view (D4): the divider and the face-off pill. */
+.split-div { position: relative; cursor: col-resize; display: flex; justify-content: center; outline: none; touch-action: none; }
+.split-div::before { content: ''; width: 2px; margin: 18px 0; border-radius: 2px; background: rgba(var(--ink-rgb), .08); transition: background .15s; }
+.split-div:hover::before, .split-div:focus-visible::before { background: rgba(var(--accent-rgb), .55); }
+.faceoff-pill { position: absolute; top: 25px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap; background: var(--accent); color: var(--on-accent); font: 600 12.5px 'Hanken Grotesk'; padding: 6px 12px; border-radius: 16px; box-shadow: 0 6px 16px rgba(var(--accent-rgb), .3); pointer-events: none; }
+.faceoff-pill.done { background: var(--green); box-shadow: 0 6px 16px rgba(var(--green-rgb), .3); }
