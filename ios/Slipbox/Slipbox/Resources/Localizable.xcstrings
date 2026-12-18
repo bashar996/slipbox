@@ -6625,6 +6625,186 @@
           }
         }
       }
+    },
+    "Photo of a page" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "صورة صفحة"
+          }
+        }
+      }
+    },
+    "Quote lines from a photo of the page you're reading." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اقتبس أسطرًا من صورة الصفحة التي تقرؤها."
+          }
+        }
+      }
+    },
+    "Reading the page…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تُقرأ الصفحة…"
+          }
+        }
+      }
+    },
+    "Another photo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "صورة أخرى"
+          }
+        }
+      }
+    },
+    "Take a photo of the page. The text is read on this iPhone, then you pick the lines to keep." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "صوّر الصفحة. يُقرأ النص على هذا الآيفون، ثم تختار الأسطر التي تريدها."
+          }
+        }
+      }
+    },
+    "Take a photo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "التقط صورة"
+          }
+        }
+      }
+    },
+    "Choose a photo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اختر صورة"
+          }
+        }
+      }
+    },
+    "The lines you pick become a literature note here, with the page number." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تصبح الأسطر التي تختارها هنا ملاحظة قراءة، مع رقم الصفحة."
+          }
+        }
+      }
+    },
+    "No text found on this photo." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لم يُعثر على نص في هذه الصورة."
+          }
+        }
+      }
+    },
+    "Drag over the lines you want" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اسحب فوق الأسطر التي تريدها"
+          }
+        }
+      }
+    },
+    "Leaves this line out of the quote." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يُخرج هذا السطر من الاقتباس."
+          }
+        }
+      }
+    },
+    "Adds this line to the quote." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يضيف هذا السطر إلى الاقتباس."
+          }
+        }
+      }
+    },
+    "Page number" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "رقم الصفحة"
+          }
+        }
+      }
+    },
+    "Try another photo, flat and in good light." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "جرّب صورة أخرى، والصفحة مستوية والإضاءة جيدة."
+          }
+        }
+      }
+    },
+    "Drag over lines on the photo, or tap them, to quote them." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اسحب فوق أسطر الصورة أو انقرها لتقتبسها."
+          }
+        }
+      }
+    },
+    "Too long for one note. Pick fewer lines." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أطول من ملاحظة واحدة. اختر أسطرًا أقل."
+          }
+        }
+      }
+    },
+    "Save quote" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "احفظ الاقتباس"
+          }
+        }
+      }
+    },
+    "New literature note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ملاحظة قراءة جديدة"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

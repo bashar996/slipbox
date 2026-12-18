@@ -73,6 +73,7 @@ targets:
           - CFBundleURLSchemes: [com.googleusercontent.apps.811423350813-db0oefanohf51qb1jq9aq1iip66fn0o0]
           # slipbox:// links from the widgets and controls.
           - CFBundleURLSchemes: [slipbox]
+        NSCameraUsageDescription: Slipbox uses the camera only when you photograph a page to quote it. The text is read on this iPhone.
         NSMicrophoneUsageDescription: Slipbox listens only while you dictate a slip, so you can catch a thought by speaking.
         NSSpeechRecognitionUsageDescription: Slipbox turns what you dictate into the text of a slip. It recognises speech on the device where your language allows it.
         # A note dragged inside the app (drag across the fold to link).

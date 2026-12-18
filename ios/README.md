@@ -223,3 +223,11 @@ Checked in the Duo simulator, half open at 100° and turned so the fold runs acr
 - On the Mac this becomes a menu bar extra (D6).
 
 Checked in the iPhone 18 Pro simulator: added the medium Revisit widget from the gallery (the small one previews as the gold card); Another moved from 2b to 1 without opening the app; Link it opened note 1 on "Link 1 to…"; with the snapshot file moved away (as when the App Group is refused) Another reloaded it to "Pick a note to revisit", and tapping that opened Review on "Haven't seen these in a while". Not checked in the simulator: the Lock Screen widget.
+
+## Photo of a page (item 10)
+
+In Library › Literature notes, the page button beside the source (**Photo of a page**) opens the camera, or **Choose a photo** from the library. The text is read on the iPhone (Vision's text recognition, any language it knows, nothing leaves the device). The photo shows each line it found; **drag over the lines you want**, or tap them one by one (the twin of the drag; dragging from a picked line unpicks). VoiceOver reads each line as a button that adds or leaves it out.
+
+The note on the other page (below the photo on one screen) shows the source (the one you were writing about, changeable), the page number found in the running head or foot ("162 · THE DIFFERENCE", a lone "163"; chapter headings are skipped), and the quote: lines joined, words broken across lines put back together, "…" where it starts or stops mid-sentence and between lines left out. **Save quote** saves it as a literature note with the page, like the composer does (the same 600-character limit; the composer's "in your own words" nudge applies when you develop it). Core: `guessPageNumber`, `quoteFromLines`, `quoteFromRuns` (`PageTextTests`). The camera's permission text is in `project.yml` and `InfoPlist.xcstrings`. Not on the Mac.
+
+Checked in the Duo simulator (no camera there, so from a photo of a rendered page): open flat, the page on one side and the note on the other; page 162 found; a drag picked two lines, a tap a third further down (" … " between); Save quote added it to The Difference with "p. 162".

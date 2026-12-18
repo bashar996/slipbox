@@ -107,6 +107,7 @@ private struct LitRow: View {
 private struct LitComposer: View {
     @Environment(BoxStore.self) private var store
     @Environment(AppState.self) private var app
+    @State private var photographing = false
 
     var body: some View {
         @Bindable var app = app
@@ -128,7 +129,18 @@ private struct LitComposer: View {
                 .tint(.token(.ink))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(minHeight: 44)
+                // Item 10: quote straight from the page, with its number.
+                Button { photographing = true } label: {
+                    Label("Photo of a page", systemImage: "doc.text.viewfinder")
+                        .labelStyle(.iconOnly)
+                        .font(.system(size: 19))
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .tint(.token(.blue))
+                .accessibilityLabel(Text("Photo of a page"))
+                .accessibilityHint(Text("Quote lines from a photo of the page you're reading."))
             }
+            .fullScreenCover(isPresented: $photographing) { PagePhotoFlow() }
 
             TextField("What does the author say, in your words? Two or three sentences.", text: $app.litText, axis: .vertical)
                 .lineLimit(3...12)

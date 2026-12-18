@@ -42,6 +42,8 @@
 	<string>1</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Slipbox uses the camera only when you photograph a page to quote it. The text is read on this iPhone.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Slipbox listens only while you dictate a slip, so you can catch a thought by speaking.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
