@@ -106,6 +106,51 @@ try {
   check(await page.locator('.sbx-fmt .k-li').count() >= 2, 'reading view shows the list');
   await shot(page, 'reading-formatted');
 
+  // --- D2 Link types and drag to link --------------------------------------------------
+  const card = id => page.locator(`[data-link="${id}"]`);
+  await card('1b').getByRole('combobox', { name: /Link type for 1b/ }).selectOption('supports');
+  d = await saved(page);
+  check(note(d, '2a1').links.find(l => l.to === '1b').type === 'supports', 'the type chip sets a link type');
+  check(!('type' in note(d, '2a1').links.find(l => l.to === '1a2')), 'other links stay untyped, with no type key');
+  await card('1b').getByRole('combobox').selectOption('');
+  d = await saved(page);
+  check(!('type' in note(d, '2a1').links.find(l => l.to === '1b')), '“No type” removes the type again');
+  await card('1b').getByRole('combobox').selectOption('supports');
+  // drag a note from the sidebar onto the side panel
+  const tree = id => page.locator(`[draggable="true"][aria-label^="${id} "]`).first();
+  await tree('3b').dragTo(page.getByText('Drop a note here to link it'));
+  const sheet = page.getByRole('dialog', { name: 'Why are they linked?' });
+  await sheet.waitFor();
+  check(await sheet.getByRole('button', { name: 'Link', exact: true }).isDisabled(), 'dragging a note onto the panel asks why; Link waits for a reason');
+  await sheet.getByRole('radio', { name: 'Contradicts' }).click();
+  await sheet.getByRole('textbox', { name: 'Reason for the link' }).fill('Says the loudest frame wins, not the most diverse.');
+  await shot(page, 'link-sheet');
+  await page.keyboard.press(`${MOD}+Enter`);
+  await sheet.waitFor({ state: 'hidden' });
+  d = await saved(page);
+  let l3 = note(d, '2a1').links.find(l => l.to === '3b');
+  check(l3 && l3.type === 'contradicts' && l3.reason.startsWith('Says the loudest'), 'the sheet saves the reason and the type');
+  check(await card('3b').getByRole('combobox').evaluate(el => el.value) === 'contradicts', 'the card shows the Contradicts chip');
+  await shot(page, 'link-types');
+  // right-click › Link to… (the menu twin). The native menu is answered from the main process.
+  await app.evaluate(({ ipcMain }) => { ipcMain.removeHandler('menu:popup'); ipcMain.handle('menu:popup', (_e, items) => { global.__lastMenu = items; return 'link'; }); });
+  await tree('1').click({ button: 'right' });
+  await sheet.waitFor();
+  const menuItems = await app.evaluate(() => global.__lastMenu.map(i => i.label || '—'));
+  check(menuItems.includes('Link 2a1 to 1…'), 'right-click on a note offers “Link 2a1 to 1…”');
+  await page.keyboard.press('Escape');
+  await sheet.waitFor({ state: 'hidden' });
+  d = await saved(page);
+  check(!note(d, '2a1').links.some(l => l.to === '1'), 'Escape closes the sheet without linking');
+  // the picker opens the same sheet
+  await page.getByRole('combobox', { name: 'Link to another note' }).selectOption('1');
+  await sheet.waitFor();
+  await sheet.getByRole('textbox').fill('Where the whole thread starts.');
+  await sheet.getByRole('button', { name: 'Link', exact: true }).click();
+  d = await saved(page);
+  l3 = note(d, '2a1').links.find(l => l.to === '1');
+  check(l3 && l3.reason && !('type' in l3), 'the picker links through the same sheet, untyped when no type is chosen');
+
   check(!errors.length, 'no console errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   console.log('\nAll feature checks passed.');
 } catch (e) {

@@ -86,7 +86,7 @@ function Context({ v }) {
   const { N, L } = v;
   const sel = "background:transparent;border:1px dashed rgba(var(--ink-rgb),.25);font-size:12px;color:var(--ink-4);cursor:pointer";
   return (
-    <aside style={sx(`min-height:0;overflow:${L.panelOverflow};padding:20px 18px;display:flex;flex-direction:column;gap:22px;font-size:13px;${GLASS}`)}>
+    <aside aria-label="Links and context" onDragOver={N.onDragOver} onDragLeave={N.onDragLeave} onDrop={N.onDrop} style={sx(`min-height:0;overflow:${L.panelOverflow};padding:20px 18px;display:flex;flex-direction:column;gap:22px;font-size:13px;${GLASS}${N.dragOver ? ';box-shadow:inset 0 0 0 2px rgba(var(--accent-rgb),.5)' : ''}`)}>
       <section style={sx('display:flex;flex-direction:column;gap:8px')}>
         <div style={sx('display:flex;justify-content:space-between;align-items:baseline')}><span style={sx(LABEL)}>In the sequence</span><a onClick={N.inGraph} style={sx('font-size:12px')}>See in graph</a></div>
         {N.seq.map(q => <div key={q.arrow + q.id} onClick={q.go} className="hv-w55" style={sx('display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:baseline;padding:4px 6px;margin:0 -6px;border-radius:6px;cursor:pointer')}><span style={sx("font:500 11.5px 'JetBrains Mono';color:var(--muted)")}>{q.arrow} {q.id}</span><span>{q.title}</span></div>)}
@@ -95,13 +95,14 @@ function Context({ v }) {
       <section style={sx('display:flex;flex-direction:column;gap:10px')}>
         <div style={sx(LABEL)}>Links out · {N.linkCount}</div>
         {N.links.map(l => (
-          <div key={l.id} style={sx(`background:rgba(var(--glass),.58);border:1px solid ${l.border};border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px`)}>
-            <div style={sx('display:flex;gap:8px;align-items:baseline')}><a onClick={l.go} style={sx(`font:600 11.5px 'JetBrains Mono';flex:none;color:${l.idColor}`)}>{l.id}</a><a onClick={l.go} style={sx(`font-weight:600;color:var(--ink);flex:1;text-decoration:${l.titleDeco}`)}>{l.title}</a><button onClick={l.remove} title="Remove link" aria-label="Remove link" style={sx('background:transparent;border:0;color:var(--faint);cursor:pointer;padding:0 2px;font-size:15px')}>×</button></div>
+          <div key={l.id} data-link={l.id} style={sx(`background:rgba(var(--glass),.58);border:1px solid ${l.border};border-left:3px solid ${l.edge};border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px`)}>
+            <div style={sx('display:flex;gap:8px;align-items:baseline')}><a onClick={l.go} style={sx(`font:600 11.5px 'JetBrains Mono';flex:none;color:${l.idColor}`)}>{l.id}</a><a onClick={l.go} style={sx(`font-weight:600;color:var(--ink);flex:1;min-width:0;text-decoration:${l.titleDeco}`)}>{l.title}</a>{l.live && <select className="lt-chip" value={l.type} onChange={l.setType} aria-label={`Link type for ${l.id}: ${l.typeLabel}`} title="Link type (optional)" style={sx(`color:${l.typeColor};font-weight:${l.type ? 600 : 500}`)}><option value="">{l.type ? 'No type' : 'Type…'}</option><option value="supports">Supports</option><option value="contradicts">Contradicts</option><option value="extends">Extends</option><option value="example">Example</option></select>}<button onClick={l.remove} title="Remove link" aria-label="Remove link" style={sx('background:transparent;border:0;color:var(--faint);cursor:pointer;padding:0 2px;font-size:15px')}>×</button></div>
             {l.live && <textarea value={l.reason} onChange={l.setReason} placeholder="Why is this link interesting?" rows={1} style={sx("field-sizing:content;resize:none;border:0;outline:0;background:transparent;padding:0;font:italic 400 14px/1.35 'Newsreader';color:var(--ink-3)")} />}
             {l.gone && <span style={sx('font-size:12px;color:var(--muted)')}>The note this pointed to was deleted.</span>}
           </div>
         ))}
-        <select value="" onChange={N.addLink} style={sx('background:rgba(var(--glass),.45);border:1px dashed rgba(var(--ink-rgb),.25);border-radius:8px;padding:8px 9px;font-size:12.5px;color:var(--ink-4);cursor:pointer;min-width:0')}><option value="">+ Link to another note…</option>{N.linkOpts.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
+        <div aria-hidden="true" style={sx(`padding:14px;border-radius:12px;border:1.5px dashed rgba(var(--accent-rgb),${N.dragOver ? '.9' : '.5'});background:rgba(var(--accent-rgb),${N.dragOver ? '.12' : '.05'});text-align:center;font-size:13px;color:var(--accent);transition:background .15s`)}>{N.dragOver ? 'Drop to link it' : 'Drop a note here to link it'}</div>
+        <select value="" onChange={N.addLink} aria-label="Link to another note" style={sx('background:rgba(var(--glass),.45);border:1px dashed rgba(var(--ink-rgb),.25);border-radius:8px;padding:8px 9px;font-size:12.5px;color:var(--ink-4);cursor:pointer;min-width:0')}><option value="">+ Link to another note…</option>{N.linkOpts.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
       </section>
       <section style={sx('display:flex;flex-direction:column;gap:8px')}>
         <div style={sx(LABEL)}>Backlinks · {N.backCount}</div>

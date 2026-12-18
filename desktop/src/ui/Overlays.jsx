@@ -178,6 +178,32 @@ function Confirm({ v }) {
   );
 }
 
+function LinkSheet({ v }) {
+  const { LS } = v;
+  return (
+    <div onClick={LS.cancel} style={sx(`position:fixed;inset:0;z-index:60;background:rgba(var(--scrim-rgb),.22);${BACK};align-items:flex-start;padding:12vh 16px 16px`)}>
+      <div onClick={LS.stop} role="dialog" aria-modal="true" aria-labelledby="ls-title" style={sx('width:100%;max-width:480px;box-sizing:border-box;background:rgba(var(--paper-rgb),.95);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid rgba(var(--glass),.8);box-shadow:0 30px 80px rgba(var(--shadow-rgb-2),.28);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;animation:rise .18s ease both')}>
+        <span id="ls-title" style={sx("font:500 21px/1.25 'Newsreader'")}>Why are they linked?</span>
+        <div style={sx('display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px;align-items:baseline')}>
+          <span style={sx("font:600 11.5px 'JetBrains Mono';color:var(--accent)")}>{LS.from}</span><span>{LS.fromTitle}</span>
+          <span style={sx("font:600 11.5px 'JetBrains Mono';color:var(--accent)")}>→ {LS.to}</span><span>{LS.toTitle}</span>
+        </div>
+        <textarea autoFocus value={LS.reason} onChange={LS.onReason} onKeyDown={LS.onKey} aria-label="Reason for the link" placeholder="Say why in a sentence. You'll thank yourself in a year." rows={3} style={sx("resize:vertical;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font:italic 400 15px/1.4 'Newsreader';color:var(--ink);outline-offset:2px")} />
+        <div style={sx('display:flex;flex-direction:column;gap:6px')}>
+          <span id="ls-type" style={sx("font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:var(--muted)")}>Type · optional</span>
+          <div role="radiogroup" aria-labelledby="ls-type" style={sx('display:flex;gap:6px;flex-wrap:wrap')}>
+            {LS.types.map(t => <button key={t.key} role="radio" aria-checked={t.on} onClick={t.pick} style={sx(`display:flex;align-items:center;gap:6px;border-radius:14px;padding:5px 11px;min-height:28px;font:${t.on ? 600 : 500} 12.5px 'Hanken Grotesk';cursor:pointer;background:${t.on ? 'rgba(var(--ink-rgb),.08)' : 'transparent'};border:1px solid ${t.on ? t.color : 'rgba(var(--ink-rgb),.16)'};color:${t.color}`)}><span aria-hidden="true" style={sx(`width:14px;border-top:2px ${t.line} ${t.color}`)} />{t.label}</button>)}
+          </div>
+        </div>
+        <div style={sx('display:flex;justify-content:space-between;align-items:center;gap:8px')}>
+          <span style={sx('font-size:12px;color:var(--muted)')}>{LS.canSave ? '⌘↩ to save' : 'A link needs a reason.'}</span>
+          <div style={sx('display:flex;gap:8px')}><button onClick={LS.cancel} style={sx(GHOST)}>Cancel</button><button onClick={LS.save} disabled={!LS.canSave} style={sx(`background:var(--ink);color:var(--paper);border:0;border-radius:10px;padding:10px 16px;font:600 13px 'Hanken Grotesk';cursor:pointer;opacity:${LS.canSave ? 1 : .35}`)}>{LS.ok}</button></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Toast({ v }) {
   const { TO } = v;
   return (
@@ -192,6 +218,7 @@ export function Overlays({ v }) {
     {v.SP.open && <Split v={v} />}
     {v.ST.open && <Settings v={v} />}
     {v.CF.open && <Confirm v={v} />}
+    {v.LS.open && <LinkSheet v={v} />}
     {v.TO.open && <Toast v={v} />}
   </>;
 }

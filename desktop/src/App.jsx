@@ -2,6 +2,7 @@
 // Desktop changes: no accounts (one local slip-box saved to disk), native save dialogs, menu commands.
 import React from 'react';
 import { SB } from './core.js';
+import { LT, LT_ORDER, ltLabel, NOTE_MIME, dragNote, hasNote } from './ui/linkTypes.js';
 import { formatLine, formattedText, inlineLinkSuggestions, stripMarkers, S as FS } from './format.js';
 import { Shell } from './ui/Shell.jsx';
 import { getThemeSetting, setThemeSetting, watchSystemTheme, resolveTheme } from './theme.js';
@@ -17,7 +18,7 @@ const MOD = IS_MAC ? '⌘' : 'Ctrl ';
 const TITLE_BAR = !!(bridge() && bridge().platform === 'darwin');
 
 export default class App extends React.Component {
-  state = { cloud: { checked: false, user: null, status: 'off', error: '', at: 0 }, acctForm: { mode: 'link', email: '', password: '', busy: '', sent: false, paste: '', info: '' }, theme: getThemeSetting(), dark: false, ready: false, profile: { name: '' }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', proc: null, w: typeof window !== 'undefined' ? window.innerWidth : 1400, navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', url: '', err: '' }, srcLink: null, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, split: null, acct: false, settings: false, confirm: null, toast: null, sync: 'synced', importErr: '', revTouched: {}, dataPath: '' };
+  state = { cloud: { checked: false, user: null, status: 'off', error: '', at: 0 }, acctForm: { mode: 'link', email: '', password: '', busy: '', sent: false, paste: '', info: '' }, theme: getThemeSetting(), dark: false, ready: false, profile: { name: '' }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', proc: null, w: typeof window !== 'undefined' ? window.innerWidth : 1400, navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', url: '', err: '' }, srcLink: null, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, split: null, acct: false, settings: false, confirm: null, linkSheet: null, dragOver: false, toast: null, sync: 'synced', importErr: '', revTouched: {}, dataPath: '' };
   palRef = el => { if (el) setTimeout(() => el.focus(), 0); };
   capRef = el => { if (el) setTimeout(() => el.focus(), 0); };
   titleRef = el => { if (el && !el.value) setTimeout(() => el.focus(), 0); };
@@ -132,6 +133,7 @@ export default class App extends React.Component {
     if (e.key === 'Escape') {
       if (s.pal.open) return this.setState({ pal: { open: false, q: '', sel: 0 } });
       if (s.confirm) return this.setState({ confirm: null });
+      if (s.linkSheet) return this.setState({ linkSheet: null });
       if (s.split) return this.setState({ split: null });
       if (s.cap) return this.setState({ cap: false });
       if (s.settings) return this.setState({ settings: false });
@@ -140,7 +142,7 @@ export default class App extends React.Component {
       if (s.focus) return this.setFocus(false);
       return;
     }
-    if (typing || e.metaKey || e.ctrlKey || e.altKey || s.pal.open || s.cap || s.confirm || s.split || s.settings) return;
+    if (typing || e.metaKey || e.ctrlKey || e.altKey || s.pal.open || s.cap || s.confirm || s.linkSheet || s.split || s.settings) return;
     if (e.key === 'n' || e.key === 'N') { e.preventDefault(); this.openCap(); }
     else if (e.key === '[' && s.w >= 900) { e.preventDefault(); this.toggleSide(); }
     else if (e.key === '/') { e.preventDefault(); this.setState({ pal: { open: true, q: '', sel: 0 } }); }
@@ -191,6 +193,32 @@ export default class App extends React.Component {
     this.setState({ editing: false });
   }
   random() { const live = this.state.d.notes.filter(n => !n.deleted && n.id !== this.state.cur); if (!live.length) { this.toast('You need a few more notes for that.'); return; } this.go(live[Math.floor(Math.random() * live.length)].id); }
+  // "Why are they linked?" The one way a link is made by drag, menu or picker: reason first, type optional.
+  openLinkSheet(from, to) {
+    const d = this.state.d, n = d.notes.find(x => x.id === from && !x.deleted);
+    if (!n || !to || to === from || !d.notes.some(x => x.id === to && !x.deleted)) return;
+    const l = n.links.find(x => x.to === to);
+    this.setState({ linkSheet: { from, to, reason: l ? l.reason : '', type: (l && l.type) || '', exists: !!l }, dragOver: false });
+  }
+  saveLinkSheet() {
+    const ls = this.state.linkSheet; if (!ls || !ls.reason.trim()) return;
+    this.updNote(ls.from, x => { let l = x.links.find(y => y.to === ls.to); if (!l) { l = { to: ls.to, reason: '' }; x.links.push(l); } l.reason = ls.reason.trim(); if (SB.LINK_TYPES.includes(ls.type)) l.type = ls.type; else delete l.type; });
+    this.setState({ linkSheet: null });
+    this.toast(ls.exists ? `Updated the link to ${ls.to}.` : `Linked ${ls.from} → ${ls.to}.`);
+  }
+  // Right-click on a note anywhere (sidebar, map): the menu twin of dragging it onto the side panel.
+  async noteMenu(e, id) {
+    const b = bridge(); if (!b || !b.popupMenu) return;
+    e.preventDefault();
+    const s = this.state, cur = s.view === 'note' && s.cur && s.cur !== id ? s.cur : null;
+    const items = [{ id: 'open', label: `Open ${id}` }];
+    if (this.extraNoteMenu) items.push(...this.extraNoteMenu(id));
+    items.push({ separator: true }, { id: 'link', label: cur ? `Link ${cur} to ${id}…` : 'Link to…', enabled: !!cur });
+    const pick = await b.popupMenu(items);
+    if (pick === 'open') this.go(id);
+    else if (pick === 'link' && cur) this.openLinkSheet(cur, id);
+    else if (pick && this.onNoteMenu) this.onNoteMenu(pick, id);
+  }
   askDelete(n, kids, backs) {
     const bits = []; if (kids) bits.push(`${kids} note${kids > 1 ? 's follow' : ' follows'} it in the sequence`); if (backs) bits.push(`${backs} note${backs > 1 ? 's link' : ' links'} to it`);
     this.setState({ confirm: { title: `Delete ${n.id}?`, body: (bits.length ? bits.join(' and ') + '. ' : '') + `The ID ${n.id} stays reserved so the sequence never shifts; links to it will show as deleted.`, ok: 'Delete note', danger: true, run: () => this.doDelete(n.id) } });
@@ -286,9 +314,10 @@ export default class App extends React.Component {
       answer: () => this.create(continueId, { prompt: `${prompt} (on ${n.id})` }), continueNote: () => this.create(continueId),
       seq, hasSeq: seq.length > 0,
       linkCount: n.links.length,
-      links: n.links.map((l, i) => { const t = byId[l.to]; const gone = !t; return { id: l.to, title: t ? T(t.title, 48) : (all.some(x => x.id === l.to) ? 'Deleted note' : 'Missing note'), reason: l.reason, live: !gone, gone, idColor: gone ? 'var(--faint)' : 'var(--accent)', titleDeco: gone ? 'line-through' : 'none', border: gone ? 'rgba(var(--ink-rgb),.12)' : l.reason.trim() ? 'rgba(var(--glass),.75)' : 'rgba(var(--accent-rgb),.45)', go: () => t && this.go(l.to), setReason: e => { const v = e.target.value; this.updNote(n.id, x => { x.links[i].reason = v; }); }, remove: () => this.updNote(n.id, x => { x.links.splice(i, 1); }) }; }),
+      links: n.links.map((l, i) => { const t = byId[l.to]; const gone = !t; const lt = LT[l.type]; return { id: l.to, type: l.type || '', typeLabel: ltLabel(l.type), typeColor: lt ? lt.color : 'var(--faint)', edge: lt ? lt.color : 'transparent', setType: e => { const v = e.target.value; this.updNote(n.id, x => { if (SB.LINK_TYPES.includes(v)) x.links[i].type = v; else delete x.links[i].type; }); }, edit: () => this.openLinkSheet(n.id, l.to), title: t ? T(t.title, 48) : (all.some(x => x.id === l.to) ? 'Deleted note' : 'Missing note'), reason: l.reason, live: !gone, gone, idColor: gone ? 'var(--faint)' : 'var(--accent)', titleDeco: gone ? 'line-through' : 'none', border: gone ? 'rgba(var(--ink-rgb),.12)' : l.reason.trim() ? 'rgba(var(--glass),.75)' : 'rgba(var(--accent-rgb),.45)', go: () => t && this.go(l.to), setReason: e => { const v = e.target.value; this.updNote(n.id, x => { x.links[i].reason = v; }); }, remove: () => this.updNote(n.id, x => { x.links.splice(i, 1); }) }; }),
       linkOpts: notes.filter(x => x.id !== n.id && !n.links.some(l => l.to === x.id)).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 40)}` })),
-      addLink: e => { const v = e.target.value; if (v && v !== n.id) this.updNote(n.id, x => { if (!x.links.some(l => l.to === v)) x.links.push({ to: v, reason: '' }); }); },
+      addLink: e => { const v = e.target.value; if (v && v !== n.id) this.openLinkSheet(n.id, v); },
+      dragOver: s.dragOver, onDragOver: e => { if (!hasNote(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'link'; if (!this.state.dragOver) this.setState({ dragOver: true }); }, onDragLeave: e => { if (!e.currentTarget.contains(e.relatedTarget)) this.setState({ dragOver: false }); }, onDrop: e => { if (!hasNote(e)) return; e.preventDefault(); this.openLinkSheet(n.id, e.dataTransfer.getData(NOTE_MIME)); this.setState({ dragOver: false }); },
       backs, backCount: backs.length, noBacks: !backs.length,
       entries: d.index.filter(e => e.ids.includes(n.id)).map(e => ({ term: e.term, go: () => this.nav({ view: 'index' }) })),
       entryOpts: d.index.filter(e => !e.ids.includes(n.id)).map(e => ({ term: e.term })), noIndex: !d.index.length, goIndex: () => this.nav({ view: 'index' }),
@@ -536,6 +565,13 @@ export default class App extends React.Component {
     // confirm
     const cf = s.confirm;
     const CF = cf ? { open: true, title: cf.title, body: cf.body, ok: cf.ok, okBg: cf.danger ? 'var(--accent)' : 'var(--ink)', okColor: cf.danger ? 'var(--on-accent)' : 'var(--paper)', needsText: !!cf.requireText, requireText: cf.requireText || '', typed: cf.typed || '', onTyped: e => this.setState({ confirm: Object.assign({}, cf, { typed: e.target.value }) }), disabled: !!cf.requireText && (cf.typed || '').trim().toLowerCase() !== cf.requireText, opacity: (!cf.requireText || (cf.typed || '').trim().toLowerCase() === cf.requireText) ? 1 : .35, run: () => { if (cf.requireText && (cf.typed || '').trim().toLowerCase() !== cf.requireText) return; cf.run(); }, cancel: () => this.setState({ confirm: null }), stop: e => e.stopPropagation() } : { open: false };
+    // link sheet
+    const ls = s.linkSheet;
+    const LS = ls && byId[ls.from] && byId[ls.to] ? { open: true, from: ls.from, to: ls.to, fromTitle: T(byId[ls.from].title, 60), toTitle: T(byId[ls.to].title, 60), reason: ls.reason, exists: ls.exists, ok: ls.exists ? 'Save' : 'Link', canSave: !!ls.reason.trim(),
+      onReason: e => this.setState({ linkSheet: Object.assign({}, ls, { reason: e.target.value }) }),
+      onKey: e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); this.saveLinkSheet(); } },
+      types: [''].concat(LT_ORDER).map(t => ({ key: t || 'none', label: ltLabel(t), on: ls.type === t, color: t ? LT[t].color : 'var(--ink-4)', line: t ? LT[t].line : 'solid', pick: () => this.setState({ linkSheet: Object.assign({}, ls, { type: t }) }) })),
+      save: () => this.saveLinkSheet(), cancel: () => this.setState({ linkSheet: null }), stop: e => e.stopPropagation() } : { open: false };
     // settings
     const coachDefs = [['strong', 'Strong', 'Checklist and a question on every note'], ['light', 'Light', 'Checklist only'], ['off', 'Off', 'Just the tools']];
     const b = bridge();
@@ -554,7 +590,7 @@ export default class App extends React.Component {
     const TO = s.toast ? { open: true, msg: s.toast.msg, hasAction: !!s.toast.fn && !!s.toast.label, label: s.toast.label, run: () => { const f = s.toast.fn; this.setState({ toast: null }); if (f) f(); }, close: () => this.setState({ toast: null }), bottom: mobile && !s.focus ? '86px' : '22px' } : { open: false };
     const tabDefs = [['capture', 'Capture', () => this.nav({ view: 'capture' })], ['inbox', 'Inbox', () => this.nav({ view: 'inbox' })], ['note', 'Box', () => this.nav({ view: 'note', cur: curId })], ['search', 'Search', () => this.setState({ pal: { open: true, q: '', sel: 0 } })], ['more', 'More', () => this.setState({ navOpen: true })]];
     const tabs = tabDefs.map(([k, l, fn]) => { const on = s.view === k || (k === 'more' && ['review', 'graph', 'lit', 'sources', 'index', 'projects'].includes(s.view)); const badge = k === 'inbox' ? d.fleeting.length : k === 'more' ? rv.total : 0; return { key: k, label: l, glyph: GLYPH[k], color: on ? 'var(--ink)' : 'var(--muted)', weight: on ? 700 : 500, bg: on ? 'rgba(var(--glass),.7)' : 'transparent', hasBadge: badge > 0, badge, badgeBg: k === 'inbox' ? 'var(--hl)' : 'rgba(var(--accent-rgb),.14)', go: fn }; });
-    return { cap, pal, SP, CF, ST, TO, tabs, exitFocus: () => this.setFocus(false) };
+    return { cap, pal, SP, CF, LS, ST, TO, tabs, exitFocus: () => this.setFocus(false) };
   }
   renderVals() {
     const s = this.state;
@@ -590,7 +626,7 @@ export default class App extends React.Component {
     const navDefs = [['inbox', 'Inbox', d.fleeting.length || '', 'y'], ['review', 'Review', rv.total || '', 'r'], ['note', 'Slip-box', notes.length], ['graph', 'Graph', ''], ['lit', 'Literature notes', d.lit.length], ['sources', 'Sources', d.sources.length], ['index', 'Index', d.index.length], ['projects', 'Projects', d.projects.length]];
     const NAV_GLYPH = { inbox: '▱', review: '✓', note: '▤', graph: '◎', lit: '¶', sources: '§', index: '#', projects: '✎' };
     const nav = navDefs.map(([key, label, count, hl]) => { const on = s.view === key; return { key, label, count, glyph: NAV_GLYPH[key], tip: count ? `${label} (${count})` : label, hasDot: !!(hl && count), dotBg: hl === 'y' ? 'var(--gold)' : 'var(--accent)', railBg: on ? 'rgba(var(--glass),.75)' : 'transparent', railColor: on ? 'var(--ink)' : 'var(--ink-4)', bg: on ? 'rgba(var(--glass),.72)' : 'transparent', shadow: on ? '0 1px 2px rgba(var(--shadow-rgb),.06)' : 'none', weight: on ? 600 : 400, badgeBg: hl === 'y' && count ? 'var(--hl)' : hl === 'r' && count ? 'rgba(var(--accent-rgb),.1)' : 'transparent', badgeColor: hl === 'r' && count ? 'var(--accent)' : hl === 'y' && count ? 'var(--ink)' : 'var(--muted)', go: () => this.nav(key === 'note' ? { view: 'note', cur: curId } : { view: key }) }; });
-    const tree = notes.map(n => { const on = s.view === 'note' && curId === n.id; return { id: n.id, title: (n.title || '').trim() || 'Untitled', pad: (8 + (SB.segs(n.id).length - 1) * 11) + 'px', bg: on ? 'rgba(var(--glass),.75)' : 'transparent', idColor: on ? 'var(--accent)' : 'var(--muted)', weight: on ? 600 : 400, go: () => this.go(n.id) }; });
+    const tree = notes.map(n => { const on = s.view === 'note' && curId === n.id; return { id: n.id, title: (n.title || '').trim() || 'Untitled', pad: (8 + (SB.segs(n.id).length - 1) * 11) + 'px', bg: on ? 'rgba(var(--glass),.75)' : 'transparent', idColor: on ? 'var(--accent)' : 'var(--muted)', weight: on ? 600 : 400, go: () => this.go(n.id), drag: e => dragNote(e, n.id), menu: e => this.noteMenu(e, n.id), key: e => { if (e.key === 'Enter') this.go(n.id); } }; });
     const sourceOpts = d.sources.map(x => ({ id: x.id, label: `${x.author} — ${T(x.title, 38)}` }));
     const name = (s.profile.name || '').trim() || 'You';
     const initials = name.split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();

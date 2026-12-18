@@ -117,3 +117,7 @@ button:active:not(:disabled){transform:scale(.97)}
 .sbx-fmt .k-done .box{background:var(--ink);border-color:var(--ink)}
 .sbx-fmt .k-done{color:var(--muted)}
 .sbx-fmt .k-h{font-weight:600}
+
+/* Link type chip (D2): a native pop-up button dressed as a quiet chip. */
+.lt-chip { flex: none; appearance: none; -webkit-appearance: none; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 1px 4px; font: 500 11.5px 'Hanken Grotesk'; cursor: pointer; max-width: 96px; }
+.lt-chip:hover, .lt-chip:focus-visible { border-color: rgba(var(--ink-rgb), .18); background: rgba(var(--glass), .6); }

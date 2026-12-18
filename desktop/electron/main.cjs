@@ -68,6 +68,20 @@ ipcMain.on('menu:format', (_e, on) => {
   for (const id of ['bold', 'italic', 'highlight', 'strike', 'code', 'heading', 'bullet', 'task', 'quote', 'link']) { const it = m.getMenuItemById('fmt:' + id); if (it) it.enabled = !!on; }
 });
 
+// A native context menu for the page (right-click on a note, a slip, a link). The page sends plain
+// items and gets back the id of the one picked, or null. Native menus read out in VoiceOver and
+// open from the keyboard with Shift-F10 or the context-menu key.
+ipcMain.handle('menu:popup', (e, items) => new Promise(resolve => {
+  let picked = null;
+  const build = list => (list || []).map(it => it.separator ? { type: 'separator' } : {
+    label: String(it.label || ''), enabled: it.enabled !== false, type: it.checked != null ? 'checkbox' : 'normal', checked: !!it.checked,
+    submenu: it.submenu ? build(it.submenu) : undefined,
+    click: it.submenu ? undefined : () => { picked = it.id; }
+  });
+  const menu = Menu.buildFromTemplate(build(items));
+  menu.popup({ window: BrowserWindow.fromWebContents(e.sender), callback: () => setImmediate(() => resolve(picked)) });
+}));
+
 ipcMain.handle('file:save', async (e, { name, text, filters }) => {
   const win = BrowserWindow.fromWebContents(e.sender);
   const res = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), name), filters: filters || [] });
