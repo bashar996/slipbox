@@ -1,0 +1,107 @@
+import SwiftUI
+import UIKit
+
+/// Ways to put the keyboard away, on every screen:
+/// - a bar above the keyboard with a Done button, shown only while the keyboard is up;
+/// - tapping anywhere outside a text field (the tap still reaches whatever was tapped);
+/// - dragging a scrolling page down (each screen's `.scrollDismissesKeyboard`).
+///
+/// Apply `.keyboardDismissControls()` once to the root view and once to each sheet's root: a sheet
+/// covers the root's bar, so it needs its own.
+extension View {
+    func keyboardDismissControls() -> some View { modifier(KeyboardDismissControls()) }
+}
+
+/// Ends editing in the whole app, whichever field has the keyboard.
+@MainActor func dismissKeyboard() {
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+}
+
+private struct KeyboardDismissControls: ViewModifier {
+    @State private var keyboardShown = false
+
+    func body(content: Content) -> some View {
+        content
+            // Passed down to every scrolling view inside; a screen's own setting still wins.
+            .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if keyboardShown { KeyboardDoneBar() }
+            }
+            .background { TapOutsideToDismiss().frame(width: 0, height: 0).accessibilityHidden(true) }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                keyboardShown = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                keyboardShown = false
+            }
+    }
+}
+
+/// The thin bar that sits on top of the keyboard: Done on the trailing side.
+private struct KeyboardDoneBar: View {
+    var body: some View {
+        HStack {
+            Spacer(minLength: 0)
+            Button {
+                dismissKeyboard()
+            } label: {
+                Label("Done", systemImage: "keyboard.chevron.compact.down")
+                    .labelStyle(.titleAndIcon)
+                    .typeStyle(.controlStrong)
+                    .foregroundStyle(.token(.accent))
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Hide keyboard"))
+        }
+        .background(.bar)
+        .overlay(alignment: .top) { Divider() }
+    }
+}
+
+/// Adds one tap recognizer to the window that ends editing when a tap lands outside any text field or
+/// text view. It never cancels the tap, so buttons and rows still work, and it ignores taps inside
+/// text inputs so moving between fields or placing the cursor still works.
+private struct TapOutsideToDismiss: UIViewRepresentable {
+    func makeUIView(context: Context) -> InstallerView { InstallerView() }
+    func updateUIView(_ uiView: InstallerView, context: Context) {}
+
+    final class InstallerView: UIView {
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard let window else { return }
+            let name = "slipbox.tapOutsideToDismissKeyboard"
+            if window.gestureRecognizers?.contains(where: { $0.name == name }) == true { return }
+            let tap = UITapGestureRecognizer(target: TapOutsideDelegate.shared, action: #selector(TapOutsideDelegate.tapped(_:)))
+            tap.name = name
+            tap.cancelsTouchesInView = false
+            tap.delaysTouchesBegan = false
+            tap.delaysTouchesEnded = false
+            tap.delegate = TapOutsideDelegate.shared
+            window.addGestureRecognizer(tap)
+        }
+    }
+}
+
+@MainActor
+private final class TapOutsideDelegate: NSObject, UIGestureRecognizerDelegate {
+    static let shared = TapOutsideDelegate()
+
+    @objc func tapped(_ recognizer: UITapGestureRecognizer) {
+        recognizer.view?.endEditing(true)
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        var view = touch.view
+        while let v = view {
+            if v is UITextField || v is UITextView || v is UISearchBar { return false }
+            view = v.superview
+        }
+        return true
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+}

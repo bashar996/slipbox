@@ -62,6 +62,35 @@ try {
   const file = JSON.parse(fs.readFileSync(path.join(dataDir, 'slipbox.json'), 'utf8'));
   check(file.d.notes.length === 1 && file.d.fleeting.length === 0, 'data file holds 1 note and an empty inbox');
 
+  // Sources: the optional Link field
+  await page.locator('nav').getByText('Sources', { exact: true }).click();
+  await page.getByText('Your reference manager').waitFor();
+  await page.getByPlaceholder('Title', { exact: true }).fill('Smoke Book');
+  await page.getByPlaceholder('Link (optional)').fill('not a link');
+  await page.getByRole('button', { name: 'Add source' }).click();
+  check(await page.getByText("That doesn't look like a web address.").isVisible(), 'a bad link is refused with a plain message');
+  await page.getByPlaceholder('Link (optional)').fill('www.example.org/book');
+  await page.getByRole('button', { name: 'Add source' }).click();
+  await page.getByText('Source added.').waitFor();
+  const link = page.getByRole('link', { name: /example\.org/ });
+  check(await link.getAttribute('href') === 'https://www.example.org/book', 'a source saves its link and shows the site name');
+  await page.getByTitle('Smoke Book').waitFor().catch(() => {});
+  await page.getByPlaceholder('Title', { exact: true }).fill('Linkless Paper');
+  await page.getByRole('button', { name: 'Add source' }).click();
+  await page.getByRole('button', { name: '+ Link' }).click();
+  check(await page.getByText('Your reference manager').isVisible(), '“+ Link” edits in place without opening the source');
+  await page.getByLabel('Link', { exact: true }).fill('doi:10.1000/xyz');
+  await shot(page, 'source-link-edit');
+  await page.keyboard.press('Enter');
+  check(await page.getByRole('link', { name: /doi\.org/ }).getAttribute('href') === 'https://doi.org/10.1000/xyz', 'a link can be added to an existing source, and a DOI becomes a doi.org link');
+  await page.getByRole('button', { name: 'Edit link' }).first().click();
+  await page.getByLabel('Link', { exact: true }).fill('');
+  await page.getByRole('button', { name: 'Save link' }).click();
+  await page.waitForTimeout(900);
+  const srcs = JSON.parse(fs.readFileSync(path.join(dataDir, 'slipbox.json'), 'utf8')).d.sources;
+  check(srcs.length === 2 && !('url' in srcs.find(x => x.title === 'Smoke Book')) && srcs.find(x => x.title === 'Linkless Paper').url === 'https://doi.org/10.1000/xyz', 'emptying the link removes it from the saved file');
+  await shot(page, 'source-links');
+
   // Sample slip-box via Settings
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+,' : 'Control+,').catch(() => {});
   if (!(await page.getByText('Method coaching').isVisible().catch(() => false))) { await page.locator('aside button', { hasText: '⋯' }).click(); await page.getByText('Settings & data').click(); }

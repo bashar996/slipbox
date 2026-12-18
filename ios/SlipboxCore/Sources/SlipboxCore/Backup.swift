@@ -86,7 +86,7 @@ public func migrate(_ d: [String: Any], now: Millis) -> Box {
                     prompt: n["prompt"] as? String)
     }
     let fleeting = arr("fleeting").map { Fleeting(id: str($0, "id"), text: str($0, "text"), origin: str($0, "origin"), ts: ms($0, "ts")) }
-    let sources = arr("sources").map { Source(id: str($0, "id"), author: str($0, "author"), year: str($0, "year"), title: str($0, "title"), kind: str($0, "kind", "Book")) }
+    let sources = arr("sources").map { Source(id: str($0, "id"), author: str($0, "author"), year: str($0, "year"), title: str($0, "title"), kind: str($0, "kind", "Book"), url: $0["url"] as? String) }
     let lit = arr("lit").map { LitNote(id: str($0, "id"), src: str($0, "src"), text: str($0, "text"), page: str($0, "page")) }
     let index = arr("index").map { IndexEntry(term: str($0, "term"), ids: ($0["ids"] as? [Any])?.compactMap { $0 as? String } ?? []) }
     let projects = arr("projects").map { p -> Project in

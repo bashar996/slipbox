@@ -35,6 +35,7 @@ extension SourceError {
         case .needsTitle: "A source needs a title."
         case .badYear: "Year should be a number, like 2017."
         case .duplicate: "That source is already in your list."
+        case .badLink: "That doesn't look like a web address."
         }
     }
 }

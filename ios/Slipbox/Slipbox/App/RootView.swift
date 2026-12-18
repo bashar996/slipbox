@@ -54,6 +54,7 @@ struct RootView: View {
                 tabLabel("Library", "line.3.horizontal")
             }
         }
+        .keyboardDismissControls()
         .overlay { ToastOverlay() }
         .safeAreaInset(edge: .top) {
             if store.saveState == .failed {
@@ -61,10 +62,10 @@ struct RootView: View {
             }
         }
         .sheet(isPresented: $app.searchPresented) {
-            SearchView()
+            SearchView().keyboardDismissControls()
         }
         .sheet(isPresented: $app.settingsPresented) {
-            SettingsView()
+            SettingsView().keyboardDismissControls()
         }
         .fileExporter(isPresented: $exportingBackup, document: BackupDocument(box: store.box),
                       contentType: .json, defaultFilename: backupFileName(on: .now)) { _ in }

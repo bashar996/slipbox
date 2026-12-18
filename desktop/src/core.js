@@ -191,5 +191,17 @@
     'Where else have you seen the same pattern?'
   ];
 
-  export const SB = { DAY, MIN, SEED, EMPTY, mk, segs, cmpId, parentOf, lineage, nextChild, isValidId, trunc, ago, clone, reachable, migrate, validateImport, connected, buildGraph, buildReview, boxMarkdown, projectMarkdown, download, plain, PROMPTS };
+  // A source's optional link. Empty text means no link (null). A missing scheme gets https://, a DOI
+  // ("10.1000/xyz" or "doi:10.1000/xyz") becomes a doi.org link, and only http(s) addresses with a dotted
+  // host are accepted (false). Same rules as normalizeSourceLink in ios/SlipboxCore (Rules.swift).
+  const normalizeLink = raw => {
+    let s = String(raw || '').trim();
+    if (!s) return null;
+    if (/^(doi:\s*)?10\.\d{4,9}\/\S+$/i.test(s)) s = 'https://doi.org/' + s.replace(/^doi:\s*/i, '');
+    else if (!/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(s)) s = 'https://' + s;
+    return /^https?:\/\/[^\s/?#@]+\.[^\s/?#@.]+(?::\d+)?([/?#]\S*)?$/i.test(s) ? s : false;
+  };
+  const linkLabel = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return url; } };
+
+  export const SB = { normalizeLink, linkLabel, DAY, MIN, SEED, EMPTY, mk, segs, cmpId, parentOf, lineage, nextChild, isValidId, trunc, ago, clone, reachable, migrate, validateImport, connected, buildGraph, buildReview, boxMarkdown, projectMarkdown, download, plain, PROMPTS };
 

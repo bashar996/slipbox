@@ -25,8 +25,8 @@ extension BoxStore {
 
     /// Adds a source from the form. Returns the reason it was refused, or nil when it was added.
     /// New sources get the ID `s` plus the time, as the prototype gives them.
-    func addSource(title: String, author: String, year: String, kind: String) -> SourceError? {
-        switch validateNewSource(title: title, author: author, year: year, kind: kind, existing: box.sources, id: "s\(now)") {
+    func addSource(title: String, author: String, year: String, kind: String, link: String = "") -> SourceError? {
+        switch validateNewSource(title: title, author: author, year: year, kind: kind, url: link, existing: box.sources, id: "s\(now)") {
         case .failure(let e):
             return e.error
         case .success(let source):
@@ -38,6 +38,13 @@ extension BoxStore {
 
     /// Removes a source, its literature notes, and the citation on notes that used it.
     func removeSource(_ id: String) { update { $0.removeSource(id) } }
+
+    /// Sets a source's link, or removes it when `link` is empty. Returns the reason it was refused.
+    func setSourceLink(_ id: String, _ link: String) -> SourceError? {
+        if case .failure(let e) = normalizeSourceLink(link) { return e.error }
+        update { $0.setSourceLink(id, link) }
+        return nil
+    }
 
     // MARK: Index
 

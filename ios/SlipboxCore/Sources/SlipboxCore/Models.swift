@@ -67,8 +67,12 @@ public struct Source: Codable, Equatable, Sendable, Identifiable {
     public var year: String
     public var title: String
     public var kind: String
-    public init(id: String, author: String, year: String, title: String, kind: String) {
+    /// An optional web address (always http or https once saved). Absent rather than empty, so items
+    /// written before the field existed compare equal.
+    public var url: String?
+    public init(id: String, author: String, year: String, title: String, kind: String, url: String? = nil) {
         self.id = id; self.author = author; self.year = year; self.title = title; self.kind = kind
+        self.url = (url?.isEmpty ?? true) ? nil : url
     }
 }
 
