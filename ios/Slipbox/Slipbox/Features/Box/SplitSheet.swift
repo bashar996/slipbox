@@ -98,7 +98,7 @@ struct SplitSheet: View {
             .background {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(.token(.surface))
-                    .strokeBorder(.token(.rule), lineWidth: 1)
+                    .strokeBorder(.fieldBorder, lineWidth: 1)
             }
             .accessibilityLabel(Text(label))
     }

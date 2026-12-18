@@ -117,7 +117,7 @@ struct InlineLinkSuggestionList: View {
     }
 
     private func detail(backs: Int, source: Source?) -> Text {
-        let linked = backs == 0 ? nil : backs == 1 ? Text("Linked from 1 note") : Text("Linked from \(backs) notes")
+        let linked = backs == 0 ? nil : Text("Linked from \(backs) notes")
         let src = source.map { Text(verbatim: "\($0.author), \(trunc($0.title, 28))") }
         switch (linked, src) {
         case let (l?, s?): return Text("\(l) · \(s)")

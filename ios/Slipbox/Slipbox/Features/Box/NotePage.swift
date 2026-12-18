@@ -336,7 +336,7 @@ struct NotePage: View {
             .background {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(.token(.surface).opacity(0.5))
-                    .strokeBorder(.token(.rule), lineWidth: 1)
+                    .strokeBorder(.fieldBorder, lineWidth: 1)
             }
             .accessibilityLabel(Text("Explain it in your own words"))
         HStack(spacing: 8) {

@@ -172,7 +172,7 @@ struct FaceOffView: View {
                 .background(.token(.card), in: .rect(cornerRadius: 10, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(.token(.hairlineB), lineWidth: 1)
+                        .strokeBorder(.fieldBorder, lineWidth: 1)
                 }
             HStack {
                 SupportingText("It becomes \(isolatedID(newId)), after \(isolatedID(pair.a)), linked to both.")

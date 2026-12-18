@@ -220,7 +220,7 @@ struct FieldStyle: ViewModifier {
             .background {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(.token(.surface))
-                    .strokeBorder(.token(invalid ? .accent : .rule), lineWidth: 1)
+                    .strokeBorder(invalid ? .token(.accent) : .fieldBorder, lineWidth: 1)
             }
     }
 }

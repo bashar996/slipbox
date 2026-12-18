@@ -358,7 +358,7 @@ private struct LinkCard: View {
         .background {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(.token(.surface).opacity(0.58))
-                .strokeBorder(missing ? .token(.accent).opacity(0.45) : .token(.surface).opacity(0.75), lineWidth: 1)
+                .strokeBorder(missing ? .token(.accent) : .fieldBorder, lineWidth: 1)
         }
     }
 }

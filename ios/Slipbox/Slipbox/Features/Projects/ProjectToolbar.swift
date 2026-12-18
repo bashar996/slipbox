@@ -28,20 +28,19 @@ struct ProjectToolbar: ViewModifier {
                 }
                 if let project {
                     ToolbarItem(placement: .primaryAction) {
-                        // The design labels Export with its word, not a symbol.
-                        Button("Export") { exporting = true }
+                        // Audit: a symbol and its title.
+                        Button("Export", systemImage: "square.and.arrow.up") { exporting = true }
+                            .labelStyle(.titleAndIcon)
                             .accessibilityLabel(Text("Export as Markdown"))
                     }
-                    ToolbarItem(placement: .primaryAction) {
-                        Menu("More", systemImage: "ellipsis") {
-                            Button("Copy Markdown") {
-                                UIPasteboard.general.string = projectMarkdown(project, store.box)
-                                store.showToast("Draft copied as Markdown.")
-                            }
-                            Button("+ Bridge") { store.appendBridge(in: project.id) }
-                            Button("Delete project", role: .destructive) { confirmingDelete = true }
+                    // Audit: the system's overflow menu, not a custom "…" button.
+                    ToolbarItemGroup(placement: .secondaryAction) {
+                        Button("Copy Markdown", systemImage: "doc.on.doc") {
+                            UIPasteboard.general.string = projectMarkdown(project, store.box)
+                            store.showToast("Draft copied as Markdown.")
                         }
-                        .accessibilityLabel(Text("More actions"))
+                        Button("Add a bridge", systemImage: "plus") { store.appendBridge(in: project.id) }
+                        Button("Delete project", systemImage: "trash", role: .destructive) { confirmingDelete = true }
                     }
                 }
                 if search { SearchToolbarItem() }

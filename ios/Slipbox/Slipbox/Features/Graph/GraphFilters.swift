@@ -49,7 +49,7 @@ struct GraphFilterPanel: View {
                 if let center {
                     ForEach([1, 2], id: \.self) { steps in
                         let here = GraphFilter.Around.note(center, steps: steps)
-                        chip(steps == 1 ? Text("\(isolatedID(center)) · 1 step") : Text("\(isolatedID(center)) · \(steps) steps"),
+                        chip(Text("\(isolatedID(center)) · \(steps) steps"),
                              on: app.graphFilter.around == here) { app.graphFilter.around = here }
                     }
                 }

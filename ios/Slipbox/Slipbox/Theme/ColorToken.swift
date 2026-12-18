@@ -44,4 +44,8 @@ enum ColorToken: String, CaseIterable, Identifiable {
 extension ShapeStyle where Self == Color {
     /// A design token colour from the asset catalog.
     static func token(_ token: ColorToken) -> Color { token.color }
+
+    /// The border of a text field: `faint`, 3.5:1 on white and 3.4:1 on the dark surface, so the
+    /// field reads as a control (WCAG 1.4.11 asks for 3:1). `rule` stays for cards and dividers.
+    static var fieldBorder: Color { ColorToken.faint.color }
 }
