@@ -63,6 +63,11 @@ struct BoxTab: View {
         .sheet(item: $linkingFrom) { target in
             LinkPickerSheet(from: target.id)
         }
+        .onChange(of: app.linkPickerRequest, initial: true) { _, id in
+            guard let id else { return }
+            app.linkPickerRequest = nil
+            linkingFrom = SplitTarget(id: id)
+        }
         .onAppear(perform: syncCurrent)
         .onChange(of: current?.id) { syncCurrent() }
         // Any change of note (Continue, Answer, a pick on page A) returns compact width to the note.

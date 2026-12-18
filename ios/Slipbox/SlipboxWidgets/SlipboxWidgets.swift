@@ -12,6 +12,8 @@ struct SlipboxWidgets: WidgetBundle {
         NewSlipWidget()
         DictateSlipWidget()
         InboxCountWidget()
+        RevisitWidget()
+        OldestNoteWidget()
         NewSlipControl()
         DictateSlipControl()
     }

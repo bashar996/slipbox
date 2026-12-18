@@ -38,7 +38,7 @@ enum SharedContainer {
 }
 
 /// Links into the app, used by widgets: `slipbox://capture`, `slipbox://capture?listen=1&from=lock`,
-/// `slipbox://inbox`, `slipbox://note/2a1`, `slipbox://revisit`.
+/// `slipbox://inbox`, `slipbox://note/2a1`, `slipbox://note/2a1?link=1`, `slipbox://revisit`.
 enum AppLink {
     static let scheme = "slipbox"
 
@@ -47,5 +47,8 @@ enum AppLink {
     }
     static let inbox = URL(string: "\(scheme)://inbox")!
     static let revisit = URL(string: "\(scheme)://revisit")!
-    static func note(_ id: String) -> URL { URL(string: "\(scheme)://note/\(id)")! }
+    /// `link`: open the note on "Link to…" (the Revisit widget's Link it).
+    static func note(_ id: String, link: Bool = false) -> URL {
+        URL(string: "\(scheme)://note/\(id)\(link ? "?link=1" : "")")!
+    }
 }

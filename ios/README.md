@@ -212,3 +212,14 @@ Half fold the Duo on a table with a project open in Library › Projects: the dr
 - Layout: `TwoPage(stripWhileTyping:)` holds the draft above the fold and the board below it, measured from the fold the system reports. When the keyboard comes up the window shrinks to the top half; normally that would set the pages side by side, so here the draft keeps that space and the shelf sits under it as a strip. The fold's frame is now in global coordinates (`foldFrame`), the space its readers measure themselves in. Draft items travel as `app.slipbox.draft-item`, declared in `project.yml`.
 
 Checked in the Duo simulator, half open at 100° and turned so the fold runs across: the board below the draft; tapping bridge 3 on the board scrolled the draft to it and put the cursor in it; the shelf above the on-screen keyboard; tapping 1b on the shelf inserted it after the bridge with a new bridge focused ("5 of 9"); Hide keyboard showed the board with the new order; dragging 1b onto card 1 moved it to the front. Core tests cover the shelf's order.
+
+## Revisit widget (item 9)
+
+- **Home Screen, Revisit** (small and medium): one note you haven't touched in a while, a different one each day (it changes at midnight). The medium one says how long ("untouched 41 days") and has **Link it**, which opens the note on "Link 1 to…", and **Another**, which shows the next note without opening the app (an interactive widget button; `AnotherRevisitIntent`). Tapping the note opens it. The small one is the gold card from the design.
+- **Lock Screen, Oldest untouched note** (circular: the days; rectangular: the days and the title). Tapping opens the note.
+- The notes come from the snapshot the app already writes to the App Group (`WidgetSnapshot.revisit`, item 1): now up to a week of the longest untouched notes, where opening *or* editing a note counts as touching it, so a note you just wrote doesn't come up. `revisitCard(day:skip:)` picks the day's note (tested in `CaptureTests`). Opening a note from the widget counts as a visit, so it leaves the list.
+- **Free account fallback.** Without the App Group there is no snapshot: the widget says **Pick a note to revisit · Opens Slipbox**, and tapping it opens Review scrolled to "Haven't seen these in a while" (`slipbox://revisit`). The Lock Screen widget shows the revisit symbol and opens the same place.
+- New links: `slipbox://note/1?link=1` (open on Link to…).
+- On the Mac this becomes a menu bar extra (D6).
+
+Checked in the iPhone 18 Pro simulator: added the medium Revisit widget from the gallery (the small one previews as the gold card); Another moved from 2b to 1 without opening the app; Link it opened note 1 on "Link 1 to…"; with the snapshot file moved away (as when the App Group is refused) Another reloaded it to "Pick a note to revisit", and tapping that opened Review on "Haven't seen these in a while". Not checked in the simulator: the Lock Screen widget.

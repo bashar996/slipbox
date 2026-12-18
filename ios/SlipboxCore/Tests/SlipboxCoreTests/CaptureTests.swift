@@ -58,10 +58,36 @@ struct CaptureTests {
         let s = box.widgetSnapshot(now: now)
         #expect(s.inbox == box.fleeting.count)
         #expect(s.stale == box.fleeting.filter { slipAge($0, now: now).stale }.count)
-        #expect(s.revisit.count <= 5)
-        #expect(s.revisit.map(\.lastVisited) == s.revisit.map(\.lastVisited).sorted())
+        #expect(s.revisit.count <= 7)
+        #expect(s.revisit.map(\.touched) == s.revisit.map(\.touched).sorted())
         let data = try! JSONEncoder().encode(s)
         #expect(try! JSONDecoder().decode(WidgetSnapshot.self, from: data) == s)
+    }
+
+    @Test func editingCountsAsTouched() {
+        var box = Box.sample(now: now)
+        let oldest = box.widgetSnapshot(now: now).revisit[0].id
+        let i = box.notes.firstIndex { $0.id == oldest }!
+        box.notes[i].edited = now
+        #expect(!box.widgetSnapshot(now: now).revisit.contains { $0.id == oldest })
+    }
+
+    @Test func revisitGoesThroughOneADayAndAnotherSkips() {
+        let card = { (id: String) in WidgetSnapshot.NoteCard(id: id, title: id, body: "", links: 0, touched: 0) }
+        let s = WidgetSnapshot(inbox: 0, stale: 0, revisit: ["a", "b", "c"].map(card), written: 0)
+        #expect((0..<4).map { s.revisitCard(day: $0, skip: 0)!.id } == ["a", "b", "c", "a"])
+        #expect(s.revisitCard(day: 1, skip: 1)?.id == "c")
+        #expect(s.revisitCard(day: -1, skip: 0)?.id == "c")
+        #expect(WidgetSnapshot(inbox: 0, stale: 0, revisit: [], written: 0).revisitCard(day: 3, skip: 0) == nil)
+        #expect(card("x").daysUntouched(now: 41 * 86_400_000 + 5) == 41)
+    }
+
+    @Test func dayChangesAtLocalMidnight() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Asia/Riyadh")!
+        let late = cal.date(from: DateComponents(year: 2026, month: 12, day: 18, hour: 23, minute: 59))!
+        let early = cal.date(from: DateComponents(year: 2026, month: 12, day: 19, hour: 0, minute: 1))!
+        #expect(WidgetSnapshot.day(early, calendar: cal) == WidgetSnapshot.day(late, calendar: cal) + 1)
     }
 }
 

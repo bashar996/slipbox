@@ -129,14 +129,20 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         public var title: String
         public var body: String
         public var links: Int
-        public var lastVisited: Millis
-        public init(id: String, title: String, body: String, links: Int, lastVisited: Millis) {
-            self.id = id; self.title = title; self.body = body; self.links = links; self.lastVisited = lastVisited
+        /// When the note was last opened or edited, whichever is later.
+        public var touched: Millis
+        public init(id: String, title: String, body: String, links: Int, touched: Millis) {
+            self.id = id; self.title = title; self.body = body; self.links = links; self.touched = touched
+        }
+
+        /// Whole days since the note was touched.
+        public func daysUntouched(now: Millis) -> Int {
+            max(0, Int((now - touched) / 86_400_000))
         }
     }
     public var inbox: Int
     public var stale: Int
-    /// Notes worth revisiting, longest unvisited first.
+    /// Notes worth revisiting, longest untouched first.
     public var revisit: [NoteCard]
     public var written: Millis
 
@@ -145,18 +151,37 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     }
 
     public static let fileName = "widget.json"
+
+    /// The Revisit widget's note: one a day, going through the list in turn, `skip` places further on for
+    /// each time "Another" was tapped. `day` counts days (any fixed origin). Nil with nothing to revisit.
+    public func revisitCard(day: Int, skip: Int) -> NoteCard? {
+        guard !revisit.isEmpty else { return nil }
+        let n = revisit.count
+        return revisit[(((day + skip) % n) + n) % n]
+    }
+
+    /// The day number `revisitCard` uses for a time: days since 1970 in the local time zone, so the note
+    /// changes at midnight.
+    public static func day(_ date: Date, calendar: Calendar = .current) -> Int {
+        let start = calendar.startOfDay(for: date)
+        let offset = calendar.timeZone.secondsFromGMT(for: start)
+        return Int(((start.timeIntervalSince1970 + Double(offset)) / 86_400).rounded())
+    }
 }
 
 extension Box {
-    /// The widgets' view of the box: the inbox count, how many slips are going stale, and up to five notes
-    /// to revisit (the longest unvisited notes that have something written).
+    /// The widgets' view of the box: the inbox count, how many slips are going stale, and up to a week of
+    /// notes to revisit (the longest untouched notes that have something written; opened or edited both
+    /// count as touched).
     public func widgetSnapshot(now: Millis) -> WidgetSnapshot {
         let stale = fleeting.filter { slipAge($0, now: now).stale }.count
         let cards = liveNotes
             .filter { !$0.title.isEmpty || !$0.body.isEmpty }
-            .sorted { ($0.visited, $0.id) < ($1.visited, $1.id) }
-            .prefix(5)
-            .map { WidgetSnapshot.NoteCard(id: $0.id, title: $0.title, body: trunc(plain($0.body), 140), links: $0.links.count, lastVisited: $0.visited) }
+            .map { (note: $0, touched: max($0.visited, $0.edited)) }
+            .sorted { ($0.touched, $0.note.id) < ($1.touched, $1.note.id) }
+            .prefix(7)
+            .map { WidgetSnapshot.NoteCard(id: $0.note.id, title: $0.note.title, body: trunc(plain($0.note.body), 140),
+                                           links: $0.note.links.count, touched: $0.touched) }
         return WidgetSnapshot(inbox: fleeting.count, stale: stale, revisit: Array(cards), written: now)
     }
 }

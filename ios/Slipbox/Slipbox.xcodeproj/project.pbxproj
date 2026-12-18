@@ -45,6 +45,7 @@
 		69C3A2B93BA40D3D59C16FE9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 11F3500E06FA89FABB1F8E30 /* Assets.xcassets */; };
 		6A1766A813B24E3F2CFC62EB /* CoreStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38CAA90CADD2925003730E85 /* CoreStrings.swift */; };
 		6F1F7A9EA823D787E98B3320 /* SlipboxCore in Frameworks */ = {isa = PBXBuildFile; productRef = AAFF8FFE2B6DD41C7EA225FA /* SlipboxCore */; };
+		6FB6879F2931F92EAA13A635 /* RevisitWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C9B8587023EF0D70AB5642E /* RevisitWidget.swift */; };
 		73C741945131289CF9548FD6 /* SpecimenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99E4FCA6D2966DBB1D860FD6 /* SpecimenView.swift */; };
 		746B54C2450A52E928EF580C /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 977BCF6E984E3337B3B30758 /* FirebaseAuth */; };
 		74FDCD0B1D71E632D5FA5505 /* ProjectDraftView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 482A73A05493EE40D720317B /* ProjectDraftView.swift */; };
@@ -189,6 +190,7 @@
 		5AB033EE5B5D0E28B9E82362 /* SlipboxShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SlipboxShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5AE6A37AFF0AD0EF8A276B81 /* CaptureTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureTab.swift; sourceTree = "<group>"; };
 		5BAC9E68ADC63F4493F69449 /* BoxWelcome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoxWelcome.swift; sourceTree = "<group>"; };
+		5C9B8587023EF0D70AB5642E /* RevisitWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RevisitWidget.swift; sourceTree = "<group>"; };
 		5D423CC0CFC683883D76AD16 /* QuickSlipSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickSlipSheet.swift; sourceTree = "<group>"; };
 		5D83BFD034F89B51C4D9B150 /* AccountSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSection.swift; sourceTree = "<group>"; };
 		67ED34FE9DF0D279DBBD958E /* FaceOff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceOff.swift; sourceTree = "<group>"; };
@@ -512,6 +514,7 @@
 			children = (
 				93055154537BAC7C11EA2751 /* Info.plist */,
 				08631352763155CCFBE240CE /* Localizable.xcstrings */,
+				5C9B8587023EF0D70AB5642E /* RevisitWidget.swift */,
 				DFB9DA1BF5F5BD47CAAF82E7 /* SlipboxWidgets.entitlements */,
 				4C7199E4DD12355DBA5BF2C3 /* SlipboxWidgets.swift */,
 			);
@@ -885,6 +888,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B48C9334370EA6B4C641C093 /* QuickSlipIntent.swift in Sources */,
+				6FB6879F2931F92EAA13A635 /* RevisitWidget.swift in Sources */,
 				5C913DF5BA244340A6495118 /* SharedContainer.swift in Sources */,
 				99E7E9873082710D6CF1B874 /* SlipboxWidgets.swift in Sources */,
 			);
