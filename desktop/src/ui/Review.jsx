@@ -48,6 +48,21 @@ export function ReviewView({ v }) {
           </section>
         )}
 
+        {R.hasContradictions && (
+          <section style={sx('display:flex;flex-direction:column;gap:10px')}>
+            <Head title="Open contradictions" count={R.contradictionCount} />
+            {R.contradictions.map(x => (
+              <div key={x.key} style={sx(ROW)}>
+                <div style={sx('display:flex;flex-direction:column;gap:4px;min-width:0')}>
+                  <div style={sx('display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13px')}><a onClick={x.go} style={sx("font:600 11.5px 'JetBrains Mono'")}>{x.from}</a><span style={sx('color:var(--ink-1)')}>{x.fromTitle}</span><span style={sx('color:var(--accent)')} aria-label="contradicts">⇄</span><span style={sx("font:600 11.5px 'JetBrains Mono';color:var(--muted)")}>{x.to}</span><span style={sx('color:var(--ink-1)')}>{x.toTitle}</span></div>
+                  {x.reason && <span style={sx("font:italic 400 14px/1.35 'Newsreader';color:var(--ink-3)")}>{x.reason}</span>}
+                </div>
+              </div>
+            ))}
+            <More text={R.contradictionsMore} />
+          </section>
+        )}
+
         {R.hasUnchecked && (
           <section style={sx('display:flex;flex-direction:column;gap:10px')}>
             <Head title="Not yet confirmed" count={R.uncheckedCount} />

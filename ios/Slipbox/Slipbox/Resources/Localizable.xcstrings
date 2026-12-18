@@ -5915,6 +5915,126 @@
           }
         }
       }
+    },
+    "Supports" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يدعم"
+          }
+        }
+      }
+    },
+    "Contradicts" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يناقض"
+          }
+        }
+      }
+    },
+    "Extends" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يوسّع"
+          }
+        }
+      }
+    },
+    "Example of" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مثال على"
+          }
+        }
+      }
+    },
+    "Type · optional" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "النوع · اختياري"
+          }
+        }
+      }
+    },
+    "Type of link, optional" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "نوع الرابط، اختياري"
+          }
+        }
+      }
+    },
+    "Add type" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أضف نوعًا"
+          }
+        }
+      }
+    },
+    "No type" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "بلا نوع"
+          }
+        }
+      }
+    },
+    "Link type: %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "نوع الرابط: %@"
+          }
+        }
+      }
+    },
+    "Add link type" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أضف نوع الرابط"
+          }
+        }
+      }
+    },
+    "Open contradictions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تناقضات مفتوحة"
+          }
+        }
+      }
+    },
+    "contradicts" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يناقض"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

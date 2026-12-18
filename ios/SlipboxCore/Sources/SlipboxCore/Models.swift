@@ -12,7 +12,30 @@ public struct Link: Codable, Equatable, Hashable, Sendable {
     public var to: String
     /// Why the link is interesting. Empty when not given yet.
     public var reason: String
-    public init(to: String, reason: String = "") { self.to = to; self.reason = reason }
+    /// What kind of link it is, if the user said. Optional: old links, and most new ones, have none.
+    public var type: LinkType?
+    public init(to: String, reason: String = "", type: LinkType? = nil) { self.to = to; self.reason = reason; self.type = type }
+
+    private enum CodingKeys: String, CodingKey { case to, reason, type }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        to = try c.decode(String.self, forKey: .to)
+        reason = try c.decodeIfPresent(String.self, forKey: .reason) ?? ""
+        // A type this version doesn't know (from a newer app) reads as untyped rather than failing the note.
+        type = (try? c.decodeIfPresent(String.self, forKey: .type)).flatMap { $0.flatMap(LinkType.init(rawValue:)) }
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(to, forKey: .to)
+        try c.encode(reason, forKey: .reason)
+        // Untyped links are written exactly as before, with no `type` key.
+        try c.encodeIfPresent(type, forKey: .type)
+    }
+}
+
+/// The optional kind of a link. Stored as these raw values by both apps (desktop/src/core.js LINK_TYPES).
+public enum LinkType: String, Codable, CaseIterable, Sendable {
+    case supports, contradicts, extends, example
 }
 
 public struct Note: Codable, Equatable, Sendable, Identifiable {

@@ -435,6 +435,7 @@ private struct LinkCard: View {
                     .typeStyle(.reason)
                     .foregroundStyle(.token(.ink))
                     .frame(minHeight: 32)
+                LinkTypeMenu(type: link.type) { store.setLinkType(from: from, to: link.to, type: $0) }
             }
         }
         .padding(.horizontal, 12)

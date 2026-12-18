@@ -191,6 +191,8 @@ extension BoxStore {
 
     func setReason(from: String, to: String, reason: String) { update { $0.setReason(from: from, to: to, reason: reason, now: now) } }
 
+    func setLinkType(from: String, to: String, type: LinkType?) { update { $0.setLinkType(from: from, to: to, type: type, now: now) } }
+
     func removeLink(from: String, to: String) { update { $0.removeLink(from: from, to: to, now: now) } }
 
     func pin(_ noteId: String, to term: String) { update { $0.pin(noteId, to: term) } }

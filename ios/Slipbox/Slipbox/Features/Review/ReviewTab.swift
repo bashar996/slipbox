@@ -78,7 +78,7 @@ struct ReviewTab: View {
 
     private func filters(_ review: Review) -> some View {
         let counts: [(ReviewQueue, Int)] = [
-            (.reasons, review.noReason.count), (.islands, review.islands.count),
+            (.reasons, review.noReason.count), (.contradictions, review.contradictions.count), (.islands, review.islands.count),
             (.unreachable, review.unreachable.count), (.unchecked, review.unchecked.count)
         ].filter { $0.1 > 0 }
         return VStack(spacing: 2) {
@@ -138,6 +138,13 @@ struct ReviewTab: View {
                 QueueSection(queue: .reasons, count: review.noReason.count, more: reasons.count - 6) {
                     ForEach(reasons.prefix(6), id: \.key) { row in
                         reasonRow(row)
+                    }
+                }
+            }
+            if !review.contradictions.isEmpty && show(.contradictions) {
+                QueueSection(queue: .contradictions, count: review.contradictions.count, more: review.contradictions.count - 5) {
+                    ForEach(review.contradictions.prefix(5), id: \.self) { c in
+                        contradictionRow(c)
                     }
                 }
             }
@@ -291,6 +298,38 @@ struct ReviewTab: View {
         .buttonStyle(.plain)
     }
 
+    /// Two notes that contradict each other, and why. Opens the first; the face-off view comes with item 7.
+    private func contradictionRow(_ c: Review.Contradiction) -> some View {
+        let byId = store.liveById
+        return Button {
+            app.open(c.from, in: store)
+        } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    IDText(c.from, style: .openNoteID, color: .accent)
+                    titleText(byId[c.from]?.title ?? "", 44).typeStyle(.control).foregroundStyle(.token(.ink))
+                    Image(systemName: LinkType.contradicts.symbol)
+                        .imageScale(.small)
+                        .foregroundStyle(.token(.accent))
+                        .accessibilityLabel(Text("contradicts"))
+                    IDText(c.to, style: .openNoteID, color: .muted)
+                    titleText(byId[c.to]?.title ?? "", 44).typeStyle(.control).foregroundStyle(.token(.ink))
+                }
+                .multilineTextAlignment(.leading)
+                if !jsTrim(c.reason).isEmpty {
+                    Text(verbatim: c.reason)
+                        .typeStyle(.reason)
+                        .foregroundStyle(.token(.ink3))
+                        .multilineTextAlignment(.leading)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
     private func islandRow(_ note: Note, notes: [Note]) -> some View {
         AdaptiveRow {
             noteButton(note)
@@ -433,11 +472,12 @@ struct ReviewTab: View {
 
 /// The four filterable queues, with their headings.
 private enum ReviewQueue: Hashable {
-    case reasons, islands, unreachable, unchecked
+    case reasons, contradictions, islands, unreachable, unchecked
 
     var title: LocalizedStringKey {
         switch self {
         case .reasons: "Links without a reason"
+        case .contradictions: "Open contradictions"
         case .islands: "Islands: no links in or out"
         case .unreachable: "Not reachable from the index"
         case .unchecked: "Not yet confirmed"

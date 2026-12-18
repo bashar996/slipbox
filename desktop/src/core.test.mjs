@@ -26,3 +26,27 @@ test('label is the host', () => {
   assert.equal(SB.linkLabel('https://www.example.org/book'), 'example.org');
   assert.equal(SB.linkLabel('https://doi.org/10.1000/xyz'), 'doi.org');
 });
+
+// Link types (build list item 4). Same cases as ios/SlipboxCore/Tests/SlipboxCoreTests/LinkTypeTests.swift.
+const lnote = (id, links = []) => SB.mk({ id, title: 'Note ' + id, body: '', source: '', page: '', links, ownWords: true, oneIdea: true, created: 1, edited: 1, visited: 1 });
+
+test('old links stay untyped; known types survive an import; unknown ones are dropped', () => {
+  const d = SB.migrate({ notes: [{ id: '1', links: [{ to: '2', reason: 'r' }, { to: '3', reason: '', type: 'contradicts' }, { to: '4', type: 'refutes' }] }] });
+  assert.deepEqual(d.notes[0].links, [{ to: '2', reason: 'r' }, { to: '3', reason: '', type: 'contradicts' }, { to: '4', reason: '' }]);
+  assert.equal('type' in d.notes[0].links[0], false);
+});
+
+test('graph edges carry the pair\'s type, and a reason on either side makes the edge strong', () => {
+  const g = SB.buildGraph([lnote('1', [{ to: '2', reason: '' }]), lnote('2', [{ to: '1', reason: 'why', type: 'example' }])], 'whole', null, 1);
+  const e = g.edges.find(x => x.type === 'link');
+  assert.equal(e.linkType, 'example');
+  assert.equal(e.weak, false);
+});
+
+test('a contradiction stays open until a note links to both sides', () => {
+  const notes = [lnote('2a1', [{ to: '3b', reason: 'which holds?', type: 'contradicts' }]), lnote('3b', [{ to: '2a1', reason: '', type: 'contradicts' }]), lnote('4')];
+  assert.deepEqual(SB.openContradictions(notes), [{ from: '2a1', to: '3b', reason: 'which holds?' }]);
+  assert.equal(SB.buildReview(notes, []).contradictions.length, 1);
+  notes[2].links = [{ to: '2a1', reason: '' }, { to: '3b', reason: '' }];
+  assert.deepEqual(SB.openContradictions(notes), []);
+});

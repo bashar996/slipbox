@@ -25,6 +25,8 @@ struct LinkDraft: Equatable, Identifiable {
     let from: String
     let to: String
     var reason = ""
+    /// Optional (item 4). Most links have none.
+    var type: LinkType? = nil
     var id: String { "\(from)→\(to)" }
 }
 
@@ -34,6 +36,7 @@ extension BoxStore {
         update { box in
             box.addLink(from: draft.from, to: draft.to, now: now)
             box.setReason(from: draft.from, to: draft.to, reason: jsTrim(draft.reason), now: now)
+            box.setLinkType(from: draft.from, to: draft.to, type: draft.type, now: now)
         }
         showToast("Linked \(isolatedID(draft.from)) to \(isolatedID(draft.to)).")
     }
@@ -43,8 +46,8 @@ extension AppState {
     /// Starts a link from `from` to `to`, unless they're the same note. An existing link starts with its reason.
     func proposeLink(from: String, to: String, in store: BoxStore) {
         guard from != to, store.note(from) != nil, store.note(to) != nil else { return }
-        let existing = store.note(from)?.links.first { $0.to == to }?.reason ?? ""
-        linkDraft = LinkDraft(from: from, to: to, reason: existing)
+        let existing = store.note(from)?.links.first { $0.to == to }
+        linkDraft = LinkDraft(from: from, to: to, reason: existing?.reason ?? "", type: existing?.type)
     }
 }
 
@@ -101,6 +104,14 @@ struct LinkReasonCard: View {
     @FocusState private var focused: Bool
 
     private var canLink: Bool { !jsTrim(draft.reason).isEmpty }
+    @Environment(\.keyboardBarHeight) private var keyboardBarHeight
+
+    private var linkButton: some View {
+        Button("Link", action: confirm)
+            .buttonStyle(.slipboxPrimary)
+            .disabled(!canLink)
+            .keyboardShortcut(.return, modifiers: .command)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -113,6 +124,8 @@ struct LinkReasonCard: View {
                     .foregroundStyle(.token(.ink3))
                     .lineLimit(1)
                 Spacer(minLength: 4)
+                // Link is up here, not under the chips: with the keyboard up on page B there is no room below.
+                linkButton
                 Button("Cancel link", systemImage: "xmark", action: cancel)
                     .labelStyle(.iconOnly)
                     .buttonStyle(.plain)
@@ -133,13 +146,9 @@ struct LinkReasonCard: View {
                 .focused($focused)
                 .slipboxField(.reason)
                 .accessibilityLabel(Text("Why the link is interesting"))
-            HStack {
+            LinkTypePicker(type: $draft.type)
+            if keyboardBarHeight == 0 {
                 SupportingText("A link without a reason is hard to use later.")
-                Spacer(minLength: 8)
-                Button("Link", action: confirm)
-                    .buttonStyle(.slipboxPrimary)
-                    .disabled(!canLink)
-                    .keyboardShortcut(.return, modifiers: .command)
             }
         }
         .padding(16)

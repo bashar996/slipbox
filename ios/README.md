@@ -136,3 +136,22 @@ the keyboard's Done bar (`keyboardBarHeight`), which used to cover controls at t
 Checked in the iPhone Duo simulator: menu and More › Link to… paths, reason required, link saved.
 The simulator lit the drop target but never completed a synthetic drag, so **try the finger drag on
 the Duo** (open flat and book).
+
+## Link types (item 4)
+
+A link can say what kind it is: **Supports**, **Contradicts**, **Extends** or **Example of**. The type is
+optional and the reason stays required. Pick it in "Why are they linked?" (tap a chosen chip again to
+clear it), or later from the small menu under each link on page A's Connections ("Add type").
+
+- **Data.** `Link.type` is optional; the JSON key `type` holds `supports`, `contradicts`, `extends` or
+  `example`. Untyped links (every link made before this) are written exactly as before, with no `type`
+  key. A value an older app doesn't know reads as untyped, so a newer phone can't break an older Mac.
+  Both apps keep the field through import and sync (`migrate` in `Backup.swift` and in
+  `desktop/src/core.js`, which used to rebuild links as `{to, reason}` and would have dropped it).
+- **Graph.** Typed links take their type's colour and stroke (Supports green solid, Contradicts red dashed,
+  Extends gold dotted, Example blue solid); the legend lists the types in view. Untyped links with a
+  reason are now a neutral dash, so red means a contradiction or a missing reason.
+- **Review.** "Open contradictions": Contradicts links that no note has resolved yet. A contradiction
+  counts as resolved once a third note links to both sides. The Mac's Review lists them too, and both
+  apps count them in the "things to tend to" total. The face-off view comes with item 7.
+- The Mac shows types in Review and keeps them in its data; type chips on the Mac are D2.

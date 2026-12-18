@@ -74,3 +74,11 @@ test('the same clash arriving live moves the local note aside before the remote 
   assert.deepEqual(out.notes.map(n => `${n.id}:${n.title}`).sort(), ['2a3:Theirs', '2a4:Mine', '2a:Note 2a']);
   assert.deepEqual(resolveIdClash(local, [{ ...change, item: note('2a3', { title: 'Edited', created: 100 }) }]).renamed, [], 'an edit of the same note is not a clash');
 });
+
+test('a link\'s type travels through sync, and an untyped link is written without one', () => {
+  const box = { ...SB.EMPTY(), notes: [SB.mk({ id: '1', title: 'A', body: '', source: '', page: '', links: [{ to: '2', reason: 'r', type: 'supports' }, { to: '3', reason: '' }], ownWords: true, oneIdea: true, created: 1, edited: 1, visited: 1 })] };
+  const [op] = diff(toMaps({ ...SB.EMPTY() }), box);
+  assert.deepEqual(op.item.links, [{ to: '2', reason: 'r', type: 'supports' }, { to: '3', reason: '' }]);
+  const back = applyRemote({ ...SB.EMPTY() }, [{ col: 'notes', id: '1', item: op.item }]);
+  assert.equal(back.notes[0].links[0].type, 'supports');
+});
