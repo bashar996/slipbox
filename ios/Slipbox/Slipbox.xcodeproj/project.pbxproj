@@ -44,6 +44,7 @@
 		9F86F53B366DADA2AB9935D7 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 568F1906C972F61B0CEEA1AE /* Localizable.xcstrings */; };
 		A1BFBB8E716CAB70E0F73B39 /* BoxSidePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC5FC2B1093129BC63592861 /* BoxSidePage.swift */; };
 		A6B4777F1A161A1832D44E00 /* IBMPlexSansArabic-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 30D95A2DDFE92A216F6DEE6D /* IBMPlexSansArabic-SemiBold.ttf */; };
+		A83B884261622253E02C6FE5 /* KeyboardDismiss.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38643B3E400C677D518BEB9D /* KeyboardDismiss.swift */; };
 		ABF69E9C5AE9C9693B18447F /* BoxStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C00AFFC09B5EE34DD1FA1AF /* BoxStoreTests.swift */; };
 		AD76F7E6C431DDB98BC824D3 /* NotePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90CB9B157A05F776328E6F41 /* NotePage.swift */; };
 		B1AFC9D3CFDF53DABF5AE297 /* JetBrainsMono.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7700B70074DED3FA1133B3A1 /* JetBrainsMono.ttf */; };
@@ -104,6 +105,7 @@
 		30D95A2DDFE92A216F6DEE6D /* IBMPlexSansArabic-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexSansArabic-SemiBold.ttf"; sourceTree = "<group>"; };
 		33F099E2F3CA65144A3D0BB6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		36834BE14036D231D8DB2657 /* IndexView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndexView.swift; sourceTree = "<group>"; };
+		38643B3E400C677D518BEB9D /* KeyboardDismiss.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardDismiss.swift; sourceTree = "<group>"; };
 		38CAA90CADD2925003730E85 /* CoreStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreStrings.swift; sourceTree = "<group>"; };
 		3997D6F58B68678EE84D08C4 /* SlipboxCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SlipboxCore; path = ../SlipboxCore; sourceTree = SOURCE_ROOT; };
 		3A9BB5B93F05570953AB4D85 /* TwoPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoPage.swift; sourceTree = "<group>"; };
@@ -256,6 +258,7 @@
 				58D91ACC84FCA1802A7E0586 /* Components.swift */,
 				38CAA90CADD2925003730E85 /* CoreStrings.swift */,
 				D2ADC3A5EBC4C8C0402F86BF /* Documents.swift */,
+				38643B3E400C677D518BEB9D /* KeyboardDismiss.swift */,
 				FF25D45FE7C2A8A44741CA6B /* Posture.swift */,
 				DB66658BB0746576F1E11041 /* Preferences.swift */,
 				13C043B40DBCCDFFA328C62A /* ToastView.swift */,
@@ -590,6 +593,7 @@
 				1ABF3552D49D09040919CF9B /* GraphScreen.swift in Sources */,
 				86ED73B129ACD279A6D5FC5E /* InboxTab.swift in Sources */,
 				F83215164F3A1FA69C177C1E /* IndexView.swift in Sources */,
+				A83B884261622253E02C6FE5 /* KeyboardDismiss.swift in Sources */,
 				E084022669DE186DEA2D6D5C /* LibraryList.swift in Sources */,
 				9D4059C1BCA59DC2F6BBC7B7 /* LibraryStore.swift in Sources */,
 				EDBCB11AD8285CE555589CD0 /* LibraryStyles.swift in Sources */,
