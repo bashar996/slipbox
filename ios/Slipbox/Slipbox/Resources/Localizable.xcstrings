@@ -5765,6 +5765,156 @@
           }
         }
       }
+    },
+    "Drop to link with %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أفلت للربط مع %@"
+          }
+        }
+      }
+    },
+    "Why are they linked?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لماذا ترتبطان؟"
+          }
+        }
+      }
+    },
+    "Reason" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "السبب"
+          }
+        }
+      }
+    },
+    "Cancel link" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "إلغاء الربط"
+          }
+        }
+      }
+    },
+    "New link from %@ to %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "رابط جديد من %1$@ إلى %2$@"
+          }
+        }
+      }
+    },
+    "A link without a reason is hard to use later." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يصعب استخدام رابط بلا سبب لاحقًا."
+          }
+        }
+      }
+    },
+    "Link %@ to…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اربط %@ بـ…"
+          }
+        }
+      }
+    },
+    "Already linked" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مرتبطة بالفعل"
+          }
+        }
+      }
+    },
+    "Link with %@…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اربط مع %@…"
+          }
+        }
+      }
+    },
+    "Link with %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اربط مع %@"
+          }
+        }
+      }
+    },
+    "Linked %@ to %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "رُبطت %1$@ بـ%2$@."
+          }
+        }
+      }
+    },
+    "Link to…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اربط بـ…"
+          }
+        }
+      }
+    },
+    "Why the link is interesting" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لماذا الرابط مثير للاهتمام"
+          }
+        }
+      }
+    },
+    "Link with…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اربط مع…"
+          }
+        }
+      }
+    },
+    "Search or jump to ID" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ابحث أو انتقل إلى معرّف"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -63,7 +63,7 @@ private struct SequenceList: View {
                 ScrollView {
                     LazyVStack(spacing: 1) {
                         ForEach(notes) { n in
-                            TreeRow(note: n, current: n.id == note.id) { actions.open(n.id) }
+                            TreeRow(note: n, current: n.id == note.id, linkTo: n.id == note.id ? nil : note.id) { actions.open(n.id) }
                                 .id(n.id)
                         }
                     }
@@ -107,7 +107,11 @@ private struct SequenceList: View {
 private struct TreeRow: View {
     let note: Note
     let current: Bool
+    /// The note on page B, which this row can be linked with by dragging it across the fold or from its menu.
+    let linkTo: String?
     let action: () -> Void
+    @Environment(BoxStore.self) private var store
+    @Environment(AppState.self) private var app
 
     var body: some View {
         Button(action: action) {
@@ -132,6 +136,40 @@ private struct TreeRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(current ? .isSelected : [])
+        .modifier(LinkableRow(note: note, linkTo: linkTo))
+    }
+}
+
+/// Lifts a row to drag it onto page B, with "Link with 2a1…" on its menu and as a VoiceOver action.
+private struct LinkableRow: ViewModifier {
+    let note: Note
+    let linkTo: String?
+    @Environment(BoxStore.self) private var store
+    @Environment(AppState.self) private var app
+
+    func body(content: Content) -> some View {
+        if let linkTo {
+            content
+                .draggable(NoteRef(id: note.id)) {
+                    HStack(spacing: 8) {
+                        IDText(note.id, style: .badge, color: .accent)
+                        Text(verbatim: trunc(note.title, 40)).typeStyle(.controlStrong).foregroundStyle(.token(.ink))
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(.token(.slip), in: .rect(cornerRadius: 8, style: .continuous))
+                }
+                .contextMenu {
+                    Button("Link with \(isolatedID(linkTo))…", systemImage: "link") {
+                        app.proposeLink(from: linkTo, to: note.id, in: store)
+                    }
+                }
+                .accessibilityAction(named: Text("Link with \(isolatedID(linkTo))")) {
+                    app.proposeLink(from: linkTo, to: note.id, in: store)
+                }
+        } else {
+            content
+        }
     }
 }
 

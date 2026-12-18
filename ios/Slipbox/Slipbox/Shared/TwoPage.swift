@@ -46,6 +46,7 @@ private struct PageModifier: ViewModifier {
     let surface: PageSurface
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.keyboardBarHeight) private var keyboardBarHeight
 
     func body(content: Content) -> some View {
         // Reduce Transparency and Increase Contrast make the pages opaque (section 9).
@@ -60,5 +61,7 @@ private struct PageModifier: ViewModifier {
             }
             .containerShape(.rect(cornerRadius: 18))
             .padding(6)
+            // Stay clear of the keyboard's Done bar (the keyboard itself is already avoided).
+            .padding(.bottom, keyboardBarHeight)
     }
 }

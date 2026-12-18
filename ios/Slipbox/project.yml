@@ -75,6 +75,12 @@ targets:
           - CFBundleURLSchemes: [slipbox]
         NSMicrophoneUsageDescription: Slipbox listens only while you dictate a slip, so you can catch a thought by speaking.
         NSSpeechRecognitionUsageDescription: Slipbox turns what you dictate into the text of a slip. It recognises speech on the device where your language allows it.
+        # A note dragged inside the app (drag across the fold to link).
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: app.slipbox.note
+            UTTypeDescription: Slipbox note
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification: {}
         UILaunchScreen:
           UIColorName: bg
         UIApplicationSceneManifest:

@@ -66,6 +66,8 @@ final class AppState {
     var settingsPresented = false
     /// The quick slip sheet, opened by the Action button, Control Center, the Lock Screen or Shortcuts.
     var quickSlip: QuickSlipRequest?
+    /// A link being made on page B ("Why are they linked?"), after a drop or a pick.
+    var linkDraft: LinkDraft?
 
     var snapshot: Snapshot {
         Snapshot(tab: tab, currentNote: currentNote, editing: editing, boxSide: boxSide, librarySection: librarySection,

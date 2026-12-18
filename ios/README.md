@@ -112,3 +112,27 @@ The quick slip is a sheet over whatever is open (`Features/Capture/QuickSlipShee
 ## Share sheet (item 2)
 
 "Slipbox" in the share sheet (`Slipbox/SlipboxShare/`) shows the quote (the selection in Safari, or the shared text), a card for the page it came from, and a "Your thought" field. Save writes one slip to the App Group queue: the thought, the quote in quotation marks, then "— title · address" (`SharedClip` in `SlipboxCore/Capture.swift`, tested in `ShareSheetTests`). Its origin is "Shared from <site>". The app moves it into the inbox the next time it becomes active. In Safari, `Preprocess.js` hands over the page's title, address and selected text. Without the App Group the sheet says it can't save, and Save stays off.
+
+## Drag across the fold to link (item 3)
+
+With both pages showing (open flat, book), drag a note from the sequence on page A onto the note on
+page B. Page B outlines itself ("Drop to link with 2a1") and the drop opens **Why are they linked?**
+at the bottom of the page: the reason is required, the Link button stays off until there is one.
+Linking a pair that is already linked edits that link's reason instead of adding a second one.
+
+Every way to start it ends in the same card:
+
+| Way in | Where |
+| --- | --- |
+| Drag a row across the fold | Sequence list on page A (`LinkableRow` in `BoxSidePage.swift`) |
+| Long-press a row › **Link with 2a1…** | The same rows' context menu |
+| VoiceOver: actions rotor › **Link with 2a1** | The same rows |
+| More (⋯) › **Link to…** | Picks any note from a searchable list (`LinkPickerSheet`), works in one-page layouts too |
+
+The dragged item is a `NoteRef` with its own type, `app.slipbox.note` (declared in `project.yml`),
+so nothing outside Slipbox accepts it. Link types come in item 4. The pages now pad themselves above
+the keyboard's Done bar (`keyboardBarHeight`), which used to cover controls at the bottom of page B.
+
+Checked in the iPhone Duo simulator: menu and More › Link to… paths, reason required, link saved.
+The simulator lit the drop target but never completed a synthetic drag, so **try the finger drag on
+the Duo** (open flat and book).

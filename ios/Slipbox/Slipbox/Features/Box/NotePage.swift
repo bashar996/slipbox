@@ -44,6 +44,21 @@ struct NotePage: View {
         }
     }
 
+    /// "Why are they linked?" after a note was dropped on this page or picked with Link to….
+    @ViewBuilder
+    private var linkCard: some View {
+        @Bindable var app = app
+        if let draft = app.linkDraft, draft.from == note.id {
+            LinkReasonCard(draft: Binding(get: { app.linkDraft ?? draft }, set: { app.linkDraft = $0 }),
+                           cancel: { app.linkDraft = nil },
+                           confirm: {
+                               if let d = app.linkDraft { store.link(d) }
+                               app.linkDraft = nil
+                           })
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
+    }
+
     var body: some View {
         let liveById = store.liveById
         let checks = noteChecks(note, liveById: liveById, index: store.box.index)
@@ -75,6 +90,8 @@ struct NotePage: View {
             .padding(padding)
         }
         .scrollDismissesKeyboard(.interactively)
+        .linkDropTarget(for: note.id)
+        .safeAreaInset(edge: .bottom, spacing: 0) { linkCard }
         .onAppear(perform: focusNewNote)
         .onChange(of: note.id) { focusNewNote() }
     }
