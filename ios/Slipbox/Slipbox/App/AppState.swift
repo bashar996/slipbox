@@ -13,7 +13,7 @@ enum LibrarySection: String, Codable, Hashable {
 }
 
 /// What page A of the Box tab shows.
-enum BoxSide: String, Codable, Hashable { case sequence, connections, map }
+enum BoxSide: String, Codable, Hashable { case sequence, connections, map, suggested }
 
 /// The Inbox's two jobs on two pages (item 7): Sort files slips fast by dropping them on the slip-box;
 /// Process writes one slip properly. One page always processes.

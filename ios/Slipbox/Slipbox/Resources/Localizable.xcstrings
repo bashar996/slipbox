@@ -6965,6 +6965,106 @@
           }
         }
       }
+    },
+    "Might connect · %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "قد تتصل · %lld"
+          }
+        }
+      }
+    },
+    "Only you link. These notes share words with %@; nothing is linked until you say why." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الربط بيدك وحدك. تشترك هذه الملاحظات في كلمات مع %@، ولا يُربط شيء حتى تكتب السبب."
+          }
+        }
+      }
+    },
+    "Nothing else shares enough words with this note yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا شيء آخر يشترك مع هذه الملاحظة في ما يكفي من الكلمات بعد."
+          }
+        }
+      }
+    },
+    "Linked · %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مربوطة · %lld"
+          }
+        }
+      }
+    },
+    "Won't suggest %@ for %@ again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لن تُقترح %1$@ مع %2$@ مجددًا."
+          }
+        }
+      }
+    },
+    "Link…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اربط…"
+          }
+        }
+      }
+    },
+    "Link %@ to %@…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اربط %1$@ بـ %2$@…"
+          }
+        }
+      }
+    },
+    "Not related" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا علاقة"
+          }
+        }
+      }
+    },
+    "Both mention %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "كلتاهما تذكر %@"
+          }
+        }
+      }
+    },
+    "Match strength %lld of 3" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "قوة التطابق %lld من 3"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
