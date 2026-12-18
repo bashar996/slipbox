@@ -4,6 +4,7 @@ import React from 'react';
 import { SB } from './core.js';
 import { LT, LT_ORDER, ltLabel, NOTE_MIME, dragNote, hasNote } from './ui/linkTypes.js';
 import { suggestLinks, notRelatedKey } from './suggest.js';
+import { applyGraphFilter, defaultFilter, isActive as filterActive, edgeKind, EDGE_KINDS } from './graphFilter.js';
 import { parseMyClippings, parseKindleNotebook, parseReadwiseExport, mergeBooks, importHighlights, knownQuotes, hasHighlight, quoteLine, normalizedQuote } from './highlights.js';
 import { formatLine, formattedText, inlineLinkSuggestions, stripMarkers, S as FS } from './format.js';
 import { Shell } from './ui/Shell.jsx';
@@ -28,7 +29,7 @@ const MOD = IS_MAC ? '⌘' : 'Ctrl ';
 const TITLE_BAR = !!(bridge() && bridge().platform === 'darwin');
 
 export default class App extends React.Component {
-  state = { cloud: { checked: false, user: null, status: 'off', error: '', at: 0 }, acctForm: { mode: 'link', email: '', password: '', busy: '', sent: false, paste: '', info: '' }, theme: getThemeSetting(), dark: false, ready: false, profile: { name: '' }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', proc: null, w: typeof window !== 'undefined' ? window.innerWidth : 1400, navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', url: '', err: '' }, srcLink: null, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, split: null, acct: false, settings: false, confirm: null, side: 'links', mapDepth: 1, notRelated: readNotRelated(), linkSheet: null, dragOver: false, beside: null, lastBeside: null, besideW: 0.5, resolving: null, inboxMode: 'process', slipSel: [], drafts: {}, sortOver: null, notePick: null, imp: null, toast: null, sync: 'synced', importErr: '', revTouched: {}, dataPath: '' };
+  state = { cloud: { checked: false, user: null, status: 'off', error: '', at: 0 }, acctForm: { mode: 'link', email: '', password: '', busy: '', sent: false, paste: '', info: '' }, theme: getThemeSetting(), dark: false, ready: false, profile: { name: '' }, d: null, prefs: { coach: 'strong' }, view: 'note', cur: null, editing: false, focus: false, cap: false, capText: '', proc: null, w: typeof window !== 'undefined' ? window.innerWidth : 1400, navOpen: false, q: 0, proj: null, lit: { src: '', text: '', page: '' }, srcDraft: { title: '', author: '', year: '', kind: 'Book', url: '', err: '' }, srcLink: null, termDraft: '', termErr: '', projDraft: '', pal: { open: false, q: '', sel: 0 }, graph: { mode: 'local', depth: 1, sel: null }, graphFilter: defaultFilter(), split: null, acct: false, settings: false, confirm: null, side: 'links', mapDepth: 1, notRelated: readNotRelated(), linkSheet: null, dragOver: false, beside: null, lastBeside: null, besideW: 0.5, resolving: null, inboxMode: 'process', slipSel: [], drafts: {}, sortOver: null, notePick: null, imp: null, toast: null, sync: 'synced', importErr: '', revTouched: {}, dataPath: '' };
   palRef = el => { if (el) setTimeout(() => el.focus(), 0); };
   capRef = el => { if (el) setTimeout(() => el.focus(), 0); };
   titleRef = el => { if (el && !el.value) setTimeout(() => el.focus(), 0); };
@@ -602,7 +603,12 @@ export default class App extends React.Component {
     const center = curId, gr = SB.buildGraph(notes, g.mode, center, g.depth);
     const sel = byId[g.sel] && gr.pos[g.sel] ? g.sel : center;
     const touches = e => e.a === sel || e.b === sel;
+    // D8 filters: what doesn't match is dimmed, never removed, so the shape of the box stays readable.
+    // "Around" a note follows the note you're on, so the filter stays meaningful as you move.
+    const f = s.graphFilter, on = filterActive(f), kept = applyGraphFilter(f.around.kind === 'note' ? Object.assign({}, f, { around: Object.assign({}, f.around, { id: center }) }) : f, gr, notes, s.d.projects);
+    const setF = patch => this.setState(st => ({ graphFilter: Object.assign({}, st.graphFilter, patch) }));
     const nodes = Object.entries(gr.pos).map(([id, p]) => {
+      const dim = !kept.nodes.has(id);
       const isC = g.mode === 'local' && id === center, isS = id === sel, isl = gr.island(id), root = g.mode === 'whole' && p.ring === 0;
       const size = isC ? 18 : root ? 14 : 10;
       // Canvas titles only where there's room: local 1-step (centre + ring), or an explicitly picked node. Everything else: ID + hover title + side panel.
@@ -614,9 +620,9 @@ export default class App extends React.Component {
       const side = p.x > 82 ? 'right' : p.x < 18 ? 'left' : 'mid';
       const hx = side === 'right' ? 'calc(-100% + 14px)' : side === 'left' ? '-14px' : '-50%';
       const labelTf = above ? `translate(${hx}, calc(-100% - ${off}px))` : `translate(${hx}, ${off + 16}px)`;
-      return { id, left: p.x + '%', top: p.y + '%', size: size + 'px', tf: `translate(-50%, -${size / 2}px)`, labelTf, labelZ: isS ? 2 : 1, labelBg: isS ? 'rgba(var(--paper-rgb),.96)' : 'rgba(var(--paper-rgb),.82)', labelMax: full ? '170px' : '120px', bg: isS && !isC ? 'var(--accent)' : isC ? 'var(--ink)' : isl ? 'rgba(var(--paper-rgb),.6)' : 'var(--card)', border: isS ? 'var(--accent)' : isl ? 'var(--faint)' : 'var(--ink)', bstyle: isl ? 'dashed' : 'solid', label: showLabel ? T(byId[id].title, full ? (mobile ? 30 : 48) : 26) : '', labelAlign: side === 'right' ? 'right' : side === 'left' ? 'left' : 'center', fullTitle: `${id} · ${byId[id].title}`, hasLabel: showLabel, idColor: isS ? 'var(--accent)' : 'var(--ink)', z: isS || isC ? 3 : 2, pick: e => { e.stopPropagation(); this.setState({ graph: Object.assign({}, g, { sel: id }) }); }, open: e => { e.stopPropagation(); this.go(id); } };
+      return { id, left: p.x + '%', top: p.y + '%', size: size + 'px', tf: `translate(-50%, -${size / 2}px)`, labelTf, labelZ: isS ? 2 : 1, labelBg: isS ? 'rgba(var(--paper-rgb),.96)' : 'rgba(var(--paper-rgb),.82)', labelMax: full ? '170px' : '120px', bg: isS && !isC ? 'var(--accent)' : isC ? 'var(--ink)' : isl ? 'rgba(var(--paper-rgb),.6)' : 'var(--card)', border: isS ? 'var(--accent)' : isl ? 'var(--faint)' : 'var(--ink)', bstyle: isl ? 'dashed' : 'solid', label: showLabel ? T(byId[id].title, full ? (mobile ? 30 : 48) : 26) : '', labelAlign: side === 'right' ? 'right' : side === 'left' ? 'left' : 'center', fullTitle: `${id} · ${byId[id].title}`, hasLabel: showLabel, idColor: isS ? 'var(--accent)' : 'var(--ink)', z: isS || isC ? 3 : 2, op: dim ? .22 : 1, dim, pick: e => { e.stopPropagation(); this.setState({ graph: Object.assign({}, g, { sel: id }) }); }, open: e => { e.stopPropagation(); this.go(id); } };
     });
-    const lines = gr.edges.map((e, i) => { const a = gr.pos[e.a], b = gr.pos[e.b], hot = touches(e); return React.createElement('line', { key: i, x1: a.x, y1: a.y, x2: b.x, y2: b.y, style: { stroke: e.type === 'seq' ? 'var(--ink)' : 'var(--accent)' }, strokeOpacity: hot ? .95 : e.type === 'seq' ? .38 : e.weak ? .35 : .62, strokeWidth: hot ? 2.2 : 1.3, strokeDasharray: e.type === 'seq' ? 'none' : e.weak ? '1.5 5' : '5 4', vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round' }); });
+    const lines = gr.edges.map((e, i) => { const a = gr.pos[e.a], b = gr.pos[e.b], hot = touches(e), lt = LT[e.linkType], dim = !kept.edges.has(i); return React.createElement('line', { key: i, 'data-kind': edgeKind(e), 'data-dim': dim ? '1' : '0', x1: a.x, y1: a.y, x2: b.x, y2: b.y, style: { stroke: e.type === 'seq' ? 'var(--ink)' : lt ? lt.color : e.weak ? 'var(--accent)' : 'var(--ink-3)' }, strokeOpacity: dim ? .08 : hot ? .95 : e.type === 'seq' ? .38 : lt ? .85 : e.weak ? .35 : .62, strokeWidth: hot ? 2.2 : 1.3, strokeDasharray: e.type === 'seq' ? 'none' : lt ? (lt.dash || 'none') : e.weak ? '1.5 5' : '5 4', vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round' }); });
     const edgesEl = React.createElement('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' } }, lines);
     const sn = byId[sel];
     const lc = sn.links.filter(l => byId[l.to]).length, bc = notes.filter(x => x.links.some(l => l.to === sel)).length;
@@ -629,6 +635,14 @@ export default class App extends React.Component {
       centerId: center, centerTitle: T(byId[center].title, 60), count: gr.count,
       selId: sel, selTitle: (sn.title || '').trim() || 'Untitled', selExcerpt: T(SB.plain(stripMarkers(sn.body)).replace(/\n+/g, ' '), 180), selStats: `${lc} link${lc === 1 ? '' : 's'} out · ${bc} in`, selIsland: !lc && !bc,
       canCenter: g.mode === 'local' && sel !== center, open: () => this.go(sel), recenter: () => this.setState({ cur: sel, graph: Object.assign({}, g, { sel: null }) }), clear: () => this.setState({ graph: Object.assign({}, g, { sel: null }) }),
+      filter: {
+        active: on, count: `${kept.nodes.size} of ${Object.keys(gr.pos).length} notes`, clear: () => this.setState({ graphFilter: defaultFilter() }),
+        show: [['withSource', 'With a source'], ['withoutSource', 'Without a source']].map(([k, label]) => ({ key: k, label, on: f[k], toggle: () => setF({ [k]: !f[k] }) })),
+        edges: EDGE_KINDS.map(k => { const lt = LT[k]; return { key: k, label: lt ? lt.label : k === 'seq' ? 'Sequence' : 'No type', on: f.edges.includes(k), color: lt ? lt.color : k === 'seq' ? 'rgba(var(--ink-rgb),.55)' : 'var(--ink-3)', line: lt ? lt.line : k === 'seq' ? 'solid' : 'dashed', toggle: () => setF({ edges: f.edges.includes(k) ? f.edges.filter(x => x !== k) : f.edges.concat(k) }) }; }),
+        around: [{ key: 'everything', label: 'Everything', a: { kind: 'everything' } }, { key: 'n1', label: `${center} · 1 step`, a: { kind: 'note', steps: 1 } }, { key: 'n2', label: `${center} · 2 steps`, a: { kind: 'note', steps: 2 } }, { key: 'islands', label: 'Islands', a: { kind: 'islands' } }]
+          .concat(s.d.projects.slice(0, 4).map(p => ({ key: 'p' + p.id, label: T(p.title || p.kind, 24), a: { kind: 'project', id: p.id } })))
+          .map(o => ({ key: o.key, label: o.label, on: JSON.stringify(o.a) === JSON.stringify(f.around), pick: () => setF({ around: o.a }) }))
+      },
       islands: islandList.slice(0, 8).map(n => ({ id: n.id, title: T(n.title, 44), pick: () => this.setState({ cur: n.id, graph: Object.assign({}, g, { mode: 'local', sel: null }) }) })), hasIslands: islandList.length > 0, islandCount: islandList.length
     } };
   }

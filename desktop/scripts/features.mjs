@@ -313,6 +313,30 @@ try {
   await page.keyboard.press('Escape');
   await imp.waitFor({ state: 'hidden' });
 
+  // --- D8 Graph filters -----------------------------------------------------------
+  await page.locator('nav').getByText('Graph', { exact: true }).first().click();
+  await page.getByRole('button', { name: 'Whole box' }).click();
+  await settle(page);
+  const filters = page.getByRole('region', { name: 'Graph filters' });
+  const lines = () => page.$$eval('svg line[data-kind]', ls => ls.map(l => ({ kind: l.dataset.kind, dim: l.dataset.dim === '1' })));
+  check((await lines()).every(l => !l.dim) && !(await filters.getByText(/ of \d+ notes/).count()), 'with no filter nothing is dimmed and no count shows');
+  const seq = filters.getByRole('button', { name: 'Sequence links' });
+  await seq.focus(); await page.keyboard.press('Space');
+  check(await seq.getAttribute('aria-pressed') === 'false', 'a link-kind chip toggles from the keyboard');
+  let ls = await lines();
+  check(ls.some(l => l.kind === 'seq') && ls.filter(l => l.kind === 'seq').every(l => l.dim) && ls.filter(l => l.kind !== 'seq').every(l => !l.dim), 'turning off Sequence dims only sequence lines, never removes them');
+  check(await filters.getByRole('button', { name: 'Clear filters' }).isVisible(), 'an active filter offers “Clear filters”');
+  await filters.getByRole('radio', { name: 'Islands' }).click();
+  const nodes = () => page.$$eval('[role="button"][data-dim]', ns => ns.map(n => n.dataset.dim === '1'));
+  const ns = await nodes();
+  check(ns.some(x => x) && ns.some(x => !x) && (await filters.getByText(`${ns.filter(x => !x).length} of ${ns.length} notes`).isVisible()), 'Around: Islands dims the rest and counts “N of M notes”');
+  await filters.getByRole('radio', { name: 'Everything' }).click();
+  await filters.getByRole('button', { name: /^Without a source/ }).click();
+  check((await nodes()).some(x => x), 'Show: hiding notes without a source dims them');
+  await shot(page, 'graph-filters');
+  await filters.getByRole('button', { name: 'Clear filters' }).click();
+  check((await nodes()).every(x => !x) && (await lines()).every(l => !l.dim), '“Clear filters” brings everything back');
+
   check(!errors.length, 'no console errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   console.log('\nAll feature checks passed.');
 } catch (e) {
