@@ -48,11 +48,27 @@ export function SourcesView({ v }) {
       <div style={sx('display:flex;flex-direction:column')}>
         {L.srcHead && <div style={sx(`display:grid;grid-template-columns:${L.srcCols};gap:12px;padding:0 0 8px;font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid rgba(var(--ink-rgb),.1)`)}><span>Title</span><span>Author</span><span>Year</span><span>Lit.</span><span>Cited</span><span /></div>}
         {v.srcRows.map(r => (
-          <div key={r.key} onClick={r.go} className="hv-w50" style={sx(`display:grid;grid-template-columns:${L.srcCols};gap:12px;padding:11px 0;align-items:baseline;border-bottom:1px solid rgba(var(--ink-rgb),.06);cursor:pointer`)}>
-            <span style={sx('display:flex;flex-direction:column;gap:2px;min-width:0')}><i style={sx("font:italic 400 16px/1.3 'Newsreader'")}>{r.title}</i><span style={sx('font-size:11.5px;color:var(--muted)')}>{r.kind}</span>{L.srcMeta && <span style={sx('font-size:12px;color:var(--ink-4)')}>{r.meta}</span>}</span>
+          <React.Fragment key={r.key}>
+          <div onClick={r.go} className="hv-w50" style={sx(`display:grid;grid-template-columns:${L.srcCols};gap:12px;padding:11px 0;align-items:baseline;border-bottom:1px solid rgba(var(--ink-rgb),.06);cursor:pointer`)}>
+            <span style={sx('display:flex;flex-direction:column;gap:2px;min-width:0')}><i style={sx("font:italic 400 16px/1.3 'Newsreader'")}>{r.title}</i><span style={sx('font-size:11.5px;color:var(--muted)')}>{r.kind}</span>{L.srcMeta && <span style={sx('font-size:12px;color:var(--ink-4)')}>{r.meta}</span>}
+              <span style={sx('display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:12px')}>
+                {r.url && <a href={r.url} target="_blank" rel="noreferrer" onClick={r.stop} title={r.url} style={sx('color:var(--blue);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%')}>{r.linkLabel} ↗</a>}
+                {!r.link && <button onClick={r.editLink} className="src-link-btn" style={sx('background:transparent;border:0;padding:0;color:var(--muted);font-size:12px;cursor:pointer')}>{r.url ? 'Edit link' : '+ Link'}</button>}
+              </span></span>
             {L.srcHead && <><span style={sx('font-size:13.5px')}>{r.author}</span><span style={sx("font:500 12px 'JetBrains Mono'")}>{r.year}</span><span style={sx("font:500 12px 'JetBrains Mono';color:var(--blue)")}>{r.litCount}</span><span style={sx("font:500 12px 'JetBrains Mono'")}>{r.citeCount}</span></>}
             <button onClick={r.remove} title="Remove source" aria-label="Remove source" style={sx(`${X_BTN};padding:0`)}>×</button>
           </div>
+          {r.link && (
+            <div style={sx('display:flex;flex-direction:column;gap:6px;padding:8px 0 12px;border-bottom:1px solid rgba(var(--ink-rgb),.06)')}>
+              <div style={sx('display:flex;gap:8px;flex-wrap:wrap;align-items:center')}>
+                <input autoFocus value={r.link.val} onChange={r.link.onVal} onKeyDown={r.link.onKey} placeholder="Web address or DOI (leave empty to remove)" aria-label="Link" spellCheck={false} style={sx(`flex:1;min-width:220px;${INPUT}`)} />
+                <button onClick={r.link.save} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:9px 13px;font:600 13px 'Hanken Grotesk';cursor:pointer")}>Save link</button>
+                <button onClick={r.link.cancel} style={sx("background:transparent;border:0;color:var(--muted);font:500 13px 'Hanken Grotesk';cursor:pointer")}>Cancel</button>
+              </div>
+              {r.link.hasErr && <span style={sx('font-size:12.5px;color:var(--accent)')}>{r.link.err}</span>}
+            </div>
+          )}
+          </React.Fragment>
         ))}
         {v.srcEmpty && <div style={sx("padding:14px 0;font:italic 400 17px/1.5 'Newsreader';color:var(--ink-4)")}>No sources yet. Add the book or paper you're reading.</div>}
       </div>
@@ -61,6 +77,7 @@ export function SourcesView({ v }) {
           <input value={sd.title} onChange={sd.onTitle} placeholder="Title" style={sx(`flex:2;min-width:160px;${INPUT}`)} />
           <input value={sd.author} onChange={sd.onAuthor} placeholder="Author" style={sx(`flex:1;min-width:130px;${INPUT}`)} />
           <input value={sd.year} onChange={sd.onYear} placeholder="Year" inputMode="numeric" style={sx(`width:70px;${INPUT}`)} />
+          <input value={sd.url} onChange={sd.onUrl} onKeyDown={sd.onUrlKey} placeholder="Link (optional)" aria-label="Link (optional)" spellCheck={false} style={sx(`flex:2;min-width:180px;${INPUT}`)} />
           <select value={sd.kind} onChange={sd.onKind} style={sx('background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:9px 10px;font-size:14px')}>{['Book', 'Paper', 'Article', 'Report', 'Talk', 'Podcast'].map(k => <option key={k} value={k}>{k}</option>)}</select>
           <button onClick={sd.save} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:10px 14px;font:600 13px 'Hanken Grotesk';cursor:pointer")}>Add source</button>
         </div>

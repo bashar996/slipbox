@@ -40,7 +40,7 @@ struct ReviewTab: View {
             .scrollDismissesKeyboard(.interactively)
             .background { Backdrop() }
             .toolbar { SearchToolbarItem() }
-            .sheet(item: $splitting) { SplitSheet(noteId: $0.id) }
+            .sheet(item: $splitting) { SplitSheet(noteId: $0.id).keyboardDismissControls() }
         }
         .onChange(of: app.tab) {
             if app.tab != .review { touched = [] }

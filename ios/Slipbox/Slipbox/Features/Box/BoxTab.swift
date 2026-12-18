@@ -57,7 +57,7 @@ struct BoxTab: View {
             Text(deleteMessage(id: id, follow: impact.follow, linking: impact.linking))
         }
         .sheet(item: $splitting) { target in
-            SplitSheet(noteId: target.id)
+            SplitSheet(noteId: target.id).keyboardDismissControls()
         }
         .onAppear(perform: syncCurrent)
         .onChange(of: current?.id) { syncCurrent() }

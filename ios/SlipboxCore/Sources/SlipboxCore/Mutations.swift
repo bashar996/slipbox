@@ -191,6 +191,17 @@ extension Box {
         for i in notes.indices where notes[i].source == id { notes[i].source = ""; notes[i].page = "" }
     }
 
+    /// Sets or clears (empty text) a source's link. Returns the error when the text isn't a web address.
+    @discardableResult
+    public mutating func setSourceLink(_ id: String, _ raw: String) -> SourceError? {
+        switch normalizeSourceLink(raw) {
+        case .failure(let e): return e.error
+        case .success(let url):
+            if let i = sources.firstIndex(where: { $0.id == id }) { sources[i].url = url }
+            return nil
+        }
+    }
+
     // MARK: Index
 
     /// Adds a term (kept sorted), unless its folded form exists. Returns the error text when rejected.

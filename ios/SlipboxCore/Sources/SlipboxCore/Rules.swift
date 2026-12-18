@@ -189,9 +189,10 @@ public func nextLitId(_ lit: [LitNote]) -> String {
 // MARK: Sources
 
 public enum SourceError: Equatable, Sendable {
-    case needsTitle, badYear, duplicate
+    case needsTitle, badYear, duplicate, badLink
     public var english: String {
         switch self {
+        case .badLink: return "That doesn't look like a web address."
         case .needsTitle: return "A source needs a title."
         case .badYear: return "Year should be a number, like 2017."
         case .duplicate: return "That source is already in your list."
@@ -200,14 +201,37 @@ public enum SourceError: Equatable, Sendable {
 }
 
 /// Validates the add-source form. On success returns the source to add (empty author becomes "Unknown").
-public func validateNewSource(title: String, author: String, year: String, kind: String, existing: [Source], id: String) -> Result<Source, SourceErrorBox> {
+public func validateNewSource(title: String, author: String, year: String, kind: String, url: String = "", existing: [Source], id: String) -> Result<Source, SourceErrorBox> {
     let t = jsTrim(title)
     if t.isEmpty { return .failure(SourceErrorBox(.needsTitle)) }
     let y = jsTrim(digits(year))   // typed Arabic-Indic digits are accepted (handover section 9)
     if !y.isEmpty && !(y.count >= 3 && y.count <= 4 && y.allSatisfy { $0.isASCII && $0.isNumber }) { return .failure(SourceErrorBox(.badYear)) }
     let a = jsTrim(author).isEmpty ? "Unknown" : jsTrim(author)
     if existing.contains(where: { $0.title.lowercased() == t.lowercased() && $0.author.lowercased() == a.lowercased() }) { return .failure(SourceErrorBox(.duplicate)) }
-    return .success(Source(id: id, author: a, year: y, title: t, kind: kind))
+    guard case .success(let link) = normalizeSourceLink(url) else { return .failure(SourceErrorBox(.badLink)) }
+    return .success(Source(id: id, author: a, year: y, title: t, kind: kind, url: link))
+}
+
+/// Turns what was typed in a source's Link field into the address to save. Empty means no link (nil).
+/// A missing scheme gets https://; a DOI ("10.1000/xyz" or "doi:10.1000/xyz") becomes a doi.org link.
+/// Only http and https addresses with a dotted host are accepted. Same rules as the desktop's
+/// normalizeLink in desktop/src/core.js.
+public func normalizeSourceLink(_ raw: String) -> Result<String?, SourceErrorBox> {
+    var s = jsTrim(raw)
+    if s.isEmpty { return .success(nil) }
+    if s.range(of: #"^(doi:\s*)?10\.\d{4,9}/\S+$"#, options: [.regularExpression, .caseInsensitive]) != nil {
+        s = "https://doi.org/" + s.replacingOccurrences(of: #"^doi:\s*"#, with: "", options: [.regularExpression, .caseInsensitive])
+    } else if s.range(of: #"^[A-Za-z][A-Za-z0-9+.-]*:(?!\d)"#, options: .regularExpression) == nil {
+        s = "https://" + s
+    }
+    let ok = s.range(of: #"^https?://[^\s/?#@]+\.[^\s/?#@.]+(?::\d+)?([/?#]\S*)?$"#, options: [.regularExpression, .caseInsensitive]) != nil
+    return ok ? .success(s) : .failure(SourceErrorBox(.badLink))
+}
+
+/// The part of a source link shown on screen: the host without "www.".
+public func sourceLinkLabel(_ url: String) -> String {
+    guard let host = URL(string: url)?.host() else { return url }
+    return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
 }
 
 /// Wraps SourceError so it can be a Result failure.

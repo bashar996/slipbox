@@ -34,6 +34,106 @@
         }
       }
     },
+    "Add link" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "إضافة رابط"
+          }
+        }
+      }
+    },
+    "Edit link" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تعديل الرابط"
+          }
+        }
+      }
+    },
+    "Link" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الرابط"
+          }
+        }
+      }
+    },
+    "Link (optional)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الرابط (اختياري)"
+          }
+        }
+      }
+    },
+    "Paste a web address or a DOI. Leave it empty to remove the link." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الصق عنوان ويب أو رقم DOI. اتركه فارغًا لإزالة الرابط."
+          }
+        }
+      }
+    },
+    "That doesn't look like a web address." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا يبدو هذا عنوان ويب."
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "حاول مجددًا"
+          }
+        }
+      }
+    },
+    "Open link, %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "فتح الرابط، %1$@"
+          }
+        }
+      }
+    },
+    "Hide keyboard" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "إخفاء لوحة المفاتيح"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "حفظ"
+          }
+        }
+      }
+    },
     "‹ Library" : {
       "localizations" : {
         "ar" : {

@@ -22,6 +22,7 @@ struct CaptureTab: View {
                 if posture.isRegular {
                     TwoPage {
                         ScrollView { context.padding(.horizontal, 16).padding(.vertical, 18) }
+                            .scrollDismissesKeyboard(.interactively)
                     } pageB: {
                         pad.padding(.horizontal, 24).padding(.vertical, 22)
                     }
