@@ -17,16 +17,27 @@ extension View {
     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
 }
 
+extension EnvironmentValues {
+    /// How tall the Done bar above the keyboard is, or 0 while the keyboard is down. The split pages
+    /// don't take the bar's safe-area inset, so they pad themselves by this much instead.
+    @Entry var keyboardBarHeight: CGFloat = 0
+}
+
 private struct KeyboardDismissControls: ViewModifier {
     @State private var keyboardShown = false
+    @State private var barHeight: CGFloat = 0
 
     func body(content: Content) -> some View {
         content
             // Passed down to every scrolling view inside; a screen's own setting still wins.
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if keyboardShown { KeyboardDoneBar() }
+                if keyboardShown {
+                    KeyboardDoneBar()
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
+                }
             }
+            .environment(\.keyboardBarHeight, keyboardShown ? barHeight : 0)
             .background { TapOutsideToDismiss().frame(width: 0, height: 0).accessibilityHidden(true) }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
                 keyboardShown = true

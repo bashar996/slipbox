@@ -20,6 +20,7 @@ struct BoxTab: View {
     @State private var path: [BoxRoute] = []
     @State private var deleting: String?
     @State private var splitting: SplitTarget?
+    @State private var linkingFrom: SplitTarget?
 
     enum BoxRoute: Hashable { case pageA }
 
@@ -59,10 +60,16 @@ struct BoxTab: View {
         .sheet(item: $splitting) { target in
             SplitSheet(noteId: target.id).keyboardDismissControls()
         }
+        .sheet(item: $linkingFrom) { target in
+            LinkPickerSheet(from: target.id)
+        }
         .onAppear(perform: syncCurrent)
         .onChange(of: current?.id) { syncCurrent() }
         // Any change of note (Continue, Answer, a pick on page A) returns compact width to the note.
-        .onChange(of: app.currentNote) { path = [] }
+        .onChange(of: app.currentNote) {
+            path = []
+            if app.linkDraft?.from != app.currentNote { app.linkDraft = nil }
+        }
         .onChange(of: app.graphOrigin) { if app.graphOrigin == .box { path = [] } }
         .onChange(of: app.tab) { old, new in
             // Leaving the Box tab counts as navigating away from an empty new note.
@@ -174,8 +181,9 @@ struct BoxTab: View {
     private func moreItem(_ note: Note) -> some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
             Menu("More actions", systemImage: "ellipsis") {
-                Button("Split note") { splitting = SplitTarget(id: note.id) }
-                Button("Delete", role: .destructive) { deleting = note.id }
+                Button("Link to…", systemImage: "link") { linkingFrom = SplitTarget(id: note.id) }
+                Button("Split note", systemImage: "square.split.1x2") { splitting = SplitTarget(id: note.id) }
+                Button("Delete", systemImage: "trash", role: .destructive) { deleting = note.id }
             }
         }
     }

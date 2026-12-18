@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import SlipboxCore
+import WidgetKit
 
 /// The one slip-box document in memory (handover section 10). Every change goes through a named
 /// method here or in a feature's `BoxStore` extension, built on `update(_:)`. Views read derived
@@ -27,6 +28,7 @@ final class BoxStore {
     /// Bumped when a synced box arrives, with the notes it renamed (from, to), so the open note can follow.
     private(set) var syncRevision = 0
     @ObservationIgnored private(set) var lastRenamed: [(from: String, to: String)] = []
+    @ObservationIgnored private var lastWidgetSnapshot: WidgetSnapshot?
 
     init(persistence: BoxPersistence = FileBoxPersistence.standard(), clock: @escaping Clock = systemClock) {
         self.persistence = persistence
@@ -93,6 +95,20 @@ final class BoxStore {
         } catch {
             saveState = .failed
         }
+        refreshWidgets()
+    }
+
+    /// Writes what the widgets show and asks them to redraw, only when it changed.
+    private func refreshWidgets() {
+        guard SharedContainer.isAvailable else { return }
+        var snapshot = box.widgetSnapshot(now: now)
+        let changed = snapshot.inbox != lastWidgetSnapshot?.inbox || snapshot.stale != lastWidgetSnapshot?.stale
+            || snapshot.revisit != lastWidgetSnapshot?.revisit
+        guard changed else { return }
+        snapshot.written = now
+        lastWidgetSnapshot = snapshot
+        SharedContainer.writeSnapshot(snapshot)
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     // MARK: Toasts
@@ -174,6 +190,8 @@ extension BoxStore {
     func addLink(from: String, to: String) { update { $0.addLink(from: from, to: to, now: now) } }
 
     func setReason(from: String, to: String, reason: String) { update { $0.setReason(from: from, to: to, reason: reason, now: now) } }
+
+    func setLinkType(from: String, to: String, type: LinkType?) { update { $0.setLinkType(from: from, to: to, type: type, now: now) } }
 
     func removeLink(from: String, to: String) { update { $0.removeLink(from: from, to: to, now: now) } }
 

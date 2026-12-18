@@ -326,8 +326,13 @@ private struct GraphCanvas: View, Animatable {
             case (.sequence, _):
                 context.stroke(path, with: .color(.token(.ink).opacity(hot ? 0.95 : 0.45)),
                                style: StrokeStyle(lineWidth: width, lineCap: .round))
+            case (.link, _) where edge.type != nil:
+                // Typed links (item 4): the type's colour and stroke, whether or not the reason is written.
+                let t = edge.type!
+                context.stroke(path, with: .color(.token(t.color).opacity(hot ? 1 : 0.8)),
+                               style: StrokeStyle(lineWidth: width + 0.4, lineCap: .round, dash: t.dash))
             case (.link, false):
-                context.stroke(path, with: .color(.token(.accent).opacity(hot ? 0.95 : 0.7)),
+                context.stroke(path, with: .color(.token(.ink3).opacity(hot ? 0.95 : 0.7)),
                                style: StrokeStyle(lineWidth: width, lineCap: .butt, dash: [6, 4.5]))
             case (.link, true):
                 context.stroke(path, with: .color(.token(.accent).opacity(hot ? 0.95 : 0.55)),
@@ -490,6 +495,10 @@ private struct SelectedCard: View {
             LegendRow(kind: .sequence) { Text("Sequence (Folgezettel)") }
             LegendRow(kind: .reason) { Text("Link with a reason") }
             LegendRow(kind: .noReason) { Text("Link without a reason") }
+            let present = Set(model.graph.edges.compactMap(\.type))
+            ForEach(LinkType.allCases.filter(present.contains), id: \.self) { t in
+                LegendRow(kind: .typed(t)) { Text(t.label) }
+            }
         }
     }
 
@@ -526,7 +535,7 @@ private struct SelectedCard: View {
 
 /// One line of the legend: a short sample of the edge style and its name.
 private struct LegendRow<Label: View>: View {
-    enum Kind { case sequence, reason, noReason }
+    enum Kind { case sequence, reason, noReason, typed(LinkType) }
     let kind: Kind
     @ViewBuilder var label: Label
 
@@ -540,7 +549,9 @@ private struct LegendRow<Label: View>: View {
                 case .sequence:
                     context.stroke(path, with: .color(.token(.ink).opacity(0.5)), lineWidth: 1.5)
                 case .reason:
-                    context.stroke(path, with: .color(.token(.accent).opacity(0.7)), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                    context.stroke(path, with: .color(.token(.ink3).opacity(0.8)), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                case .typed(let t):
+                    context.stroke(path, with: .color(.token(t.color)), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: t.dash))
                 case .noReason:
                     context.stroke(path, with: .color(.token(.accent).opacity(0.6)),
                                    style: StrokeStyle(lineWidth: 1.9, lineCap: .round, dash: [0.1, 5]))

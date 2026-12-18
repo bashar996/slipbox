@@ -97,6 +97,11 @@ extension Box {
         editNote(from, now: now) { n in if let i = n.links.firstIndex(where: { $0.to == to }) { n.links[i].reason = reason } }
     }
 
+    /// Sets or clears a link's type. Nil makes it untyped again.
+    public mutating func setLinkType(from: String, to: String, type: LinkType?, now: Millis) {
+        editNote(from, now: now) { n in if let i = n.links.firstIndex(where: { $0.to == to }) { n.links[i].type = type } }
+    }
+
     public mutating func removeLink(from: String, to: String, now: Millis) {
         editNote(from, now: now) { n in n.links.removeAll { $0.to == to } }
     }

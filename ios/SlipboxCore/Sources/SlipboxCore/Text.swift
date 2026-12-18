@@ -127,3 +127,56 @@ func jsSlice(_ s: String, _ from: Int, _ to: Int) -> String {
     let a = max(0, min(from, ns.length)), b = max(a, min(to, ns.length))
     return ns.substring(with: NSRange(location: a, length: b - a))
 }
+
+// MARK: Typing [[ (build list item 5)
+
+/// An inline link being typed: "[[" then the query, ending at the caret. Offsets are UTF-16 code units,
+/// like JavaScript, so the Mac can use the same numbers.
+public struct OpenInlineLink: Equatable, Sendable {
+    /// Where "[[" starts.
+    public var start: Int
+    /// The caret: the end of the query.
+    public var end: Int
+    /// What's typed after "[[", trimmed.
+    public var query: String
+}
+
+/// The "[[" the caret is in, if any: "[[" followed by up to 40 characters with no "[", "]" or line break.
+public func openInlineLink(in text: String, caret: Int) -> OpenInlineLink? {
+    let u = Array(text.utf16)
+    guard caret >= 2, caret <= u.count else { return nil }
+    var i = caret
+    while i >= 2 {
+        let c = u[i - 1]
+        if c == 0x5B, u[i - 2] == 0x5B {                                   // "[["
+            let start = i - 2
+            guard caret - i <= 40 else { return nil }
+            let query = String(decoding: u[i..<caret], as: UTF16.self)
+            return OpenInlineLink(start: start, end: caret, query: jsTrim(query))
+        }
+        if c == 0x5B || c == 0x5D || c == 0x0A || c == 0x0D { return nil }    // "[", "]", line break
+        i -= 1
+    }
+    return nil
+}
+
+/// Replaces the open "[[query" (and a "]]" right after the caret, if the editor closed it) with "[[id]]".
+/// Returns the new text and the caret after the link.
+public func completeInlineLink(in text: String, _ open: OpenInlineLink, id: String) -> (text: String, caret: Int) {
+    let u = Array(text.utf16)
+    var end = min(open.end, u.count)
+    if end + 1 < u.count, u[end] == 0x5D, u[end + 1] == 0x5D { end += 2 }
+    let link = Array("[[\(id)]]".utf16)
+    let out = Array(u[..<open.start]) + link + Array(u[end...])
+    return (String(decoding: out, as: UTF16.self), open.start + link.count)
+}
+
+/// The notes to offer for "[[query": search's ranking (exact ID, ID prefix, title, body), or the most
+/// recently opened notes when nothing is typed yet. Never the note being edited.
+public func inlineLinkSuggestions(_ query: String, in box: Box, excluding: String, limit: Int = 6) -> [String] {
+    let r = search(query, in: box)
+    let ids = jsTrim(query).isEmpty
+        ? box.liveNotes.enumerated().sorted { ($0.element.visited, -$0.offset) > ($1.element.visited, -$1.offset) }.map(\.element.id)
+        : r.notes.map(\.id)
+    return Array(ids.filter { $0 != excluding }.prefix(limit))
+}

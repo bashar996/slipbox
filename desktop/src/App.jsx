@@ -306,7 +306,7 @@ export default class App extends React.Component {
         onTitle: e => setP({ title: e.target.value }), onBody: e => setP({ body: e.target.value }), onQ: e => setP({ q: e.target.value }),
         s1bg: dot(ok1)[0], s1fg: dot(ok1)[1], s2bg: dot(ok2)[0], s2fg: dot(ok2)[1], s3bg: dot(ok3 && needLinks)[0], s3fg: dot(ok3 && needLinks)[1],
         cands, needLinks, firstNote: !needLinks,
-        links: pr.links.map((l, i) => ({ id: l.to, title: byId[l.to] ? T(byId[l.to].title, 50) : '', reason: l.reason, border: l.reason.trim() ? 'var(--rule)' : 'rgba(var(--accent-rgb),.45)', setReason: e => { const v = e.target.value; setP(p => ({ links: p.links.map((x, j) => j === i ? { to: x.to, reason: v } : x) })); }, remove: () => setP(p => ({ links: p.links.filter((_, j) => j !== i) })) })),
+        links: pr.links.map((l, i) => ({ id: l.to, title: byId[l.to] ? T(byId[l.to].title, 50) : '', reason: l.reason, border: l.reason.trim() ? 'var(--rule)' : 'rgba(var(--accent-rgb),.45)', setReason: e => { const v = e.target.value; setP(p => ({ links: p.links.map((x, j) => j === i ? { ...x, reason: v } : x) })); }, remove: () => setP(p => ({ links: p.links.filter((_, j) => j !== i) })) })),
         linkOpts: notes.filter(x => !pr.links.some(l => l.to === x.id)).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 44)}` })),
         addLink: e => { const v = e.target.value; if (v) setP(p => ({ links: p.links.concat([{ to: v, reason: '' }]) })); },
         newId, hint, hintColor: can ? 'var(--ink-1)' : 'var(--muted)', disabled: !can, btnOpacity: can ? 1 : .35,
@@ -332,6 +332,7 @@ export default class App extends React.Component {
     const unreachable = lim(rv.unreachable, 5).map(n => ({ id: n.id, title: T(n.title, 70), go: () => this.go(n.id), opts: d.index.map(e => ({ term: e.term })), add: e => { const v = e.target.value; if (v) this.upd(dd => { const en = dd.index.find(x => x.term === v); if (en && !en.ids.includes(n.id)) en.ids.push(n.id); }); } }));
     const unchecked = lim(rv.unchecked, 5).map(n => ({ id: n.id, title: T(n.title, 70), go: () => this.go(n.id), needOwn: !n.ownWords, needOne: !n.oneIdea, markOwn: () => this.updNote(n.id, x => { x.ownWords = true; }), markOne: () => this.updNote(n.id, x => { x.oneIdea = true; }), split: () => { this.go(n.id); setTimeout(() => this.openSplit(this.state.d.notes.find(x => x.id === n.id)), 0); } }));
     const more = (arr, k) => arr.length > k ? `+ ${arr.length - k} more` : '';
+    const contradictions = lim(rv.contradictions, 5).map(c => ({ key: c.from + '|' + c.to, from: c.from, to: c.to, fromTitle: T(byId[c.from].title, 56), toTitle: T(byId[c.to].title, 56), reason: c.reason, go: () => this.go(c.from) }));
     const resurface = rv.resurface.map(n => ({ id: n.id, title: T(n.title, 70), when: 'Last opened ' + SB.ago(n.visited || n.edited), go: () => this.go(n.id) }));
     return { R: {
       total: rv.total, noNotes: !notes.length, hasNotes: notes.length > 0, clean: notes.length > 0 && rv.total === 0, summary: rv.total ? `${rv.total} thing${rv.total > 1 ? 's' : ''} to tend to` : 'Nothing to tend to',
@@ -339,6 +340,7 @@ export default class App extends React.Component {
       islands, hasIslands: islands.length > 0, islandCount: rv.islands.length, islandsMore: more(rv.islands, 5),
       unreachable, hasUnreachable: unreachable.length > 0, unreachCount: rv.unreachable.length, unreachMore: more(rv.unreachable, 5), noIndex: !d.index.length, goIndex: () => this.nav({ view: 'index' }),
       unchecked, hasUnchecked: unchecked.length > 0, uncheckedCount: rv.unchecked.length, uncheckedMore: more(rv.unchecked, 5),
+      contradictions, hasContradictions: contradictions.length > 0, contradictionCount: rv.contradictions.length, contradictionsMore: more(rv.contradictions, 5),
       resurface, hasResurface: resurface.length > 0, random: () => this.random(), goInbox: () => this.nav({ view: 'inbox' })
     } };
   }

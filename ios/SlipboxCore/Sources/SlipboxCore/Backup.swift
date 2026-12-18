@@ -77,7 +77,7 @@ public func migrate(_ d: [String: Any], now: Millis) -> Box {
         guard let id = n["id"] as? String else { return nil }
         let links: [Link] = (n["links"] as? [Any])?.compactMap { l in
             guard let l = l as? [String: Any], let to = l["to"] as? String, !to.isEmpty else { return nil }
-            return Link(to: to, reason: l["reason"] as? String ?? "")
+            return Link(to: to, reason: l["reason"] as? String ?? "", type: (l["type"] as? String).flatMap(LinkType.init(rawValue:)))
         } ?? []
         return Note(id: id, title: str(n, "title"), body: str(n, "body"), source: str(n, "source"), page: str(n, "page"),
                     links: links, ownWords: bool(n, "ownWords"), oneIdea: bool(n, "oneIdea"),

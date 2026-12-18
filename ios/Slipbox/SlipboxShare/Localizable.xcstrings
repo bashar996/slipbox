@@ -1,0 +1,106 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Slipbox can't save from the share sheet with this setup. Copy the text and paste it into Slipbox's Capture tab." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا يستطيع Slipbox الحفظ من ورقة المشاركة بهذا الإعداد. انسخ النص والصقه في تبويب «التقاط» في Slipbox."
+          }
+        }
+      }
+    },
+    "Quote: %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اقتباس: %@"
+          }
+        }
+      }
+    },
+    "Your thought" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "فكرتك"
+          }
+        }
+      }
+    },
+    "Why did this catch your eye?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لماذا لفت هذا انتباهك؟"
+          }
+        }
+      }
+    },
+    "Couldn't save. Copy the text and paste it into Slipbox." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تعذّر الحفظ. انسخ النص والصقه في Slipbox."
+          }
+        }
+      }
+    },
+    "Slipbox" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Slipbox"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "إلغاء"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "حفظ"
+          }
+        }
+      }
+    },
+    "Saves this to the Slipbox inbox" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يحفظ هذا في صندوق وارد Slipbox"
+          }
+        }
+      }
+    },
+    "Source: %@, %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "المصدر: %1$@، %2$@"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

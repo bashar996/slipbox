@@ -83,10 +83,15 @@
   const clone = o => JSON.parse(JSON.stringify(o));
   const reachable = (id, index) => { const lin = lineage(id); return index.some(e => e.ids.some(i => lin.includes(i))); };
 
+  // The optional kinds of a link (build list item 4). Same raw values as SlipboxCore's LinkType.
+  // A link keeps `type` only when it's one of these; untyped links have no `type` key at all.
+  const LINK_TYPES = ['supports', 'contradicts', 'extends', 'example'];
+  const cleanLink = l => { const o = { to: l.to, reason: l.reason || '' }; if (LINK_TYPES.includes(l.type)) o.type = l.type; return o; };
+
   function migrate(d) {
     const e = EMPTY(); d = Object.assign(e, d || {});
     ['notes', 'fleeting', 'sources', 'lit', 'index', 'projects'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
-    d.notes = d.notes.filter(n => n && typeof n.id === 'string').map(n => mk(Object.assign({}, n, { links: Array.isArray(n.links) ? n.links.filter(l => l && l.to).map(l => ({ to: l.to, reason: l.reason || '' })) : [] })));
+    d.notes = d.notes.filter(n => n && typeof n.id === 'string').map(n => mk(Object.assign({}, n, { links: Array.isArray(n.links) ? n.links.filter(l => l && l.to).map(cleanLink) : [] })));
     d.projects = d.projects.map(p => p.items ? p : Object.assign({}, p, { items: (p.ids || []).map(id => ({ t: 'n', id })) }));
     d.index = d.index.map(x => ({ term: x.term, ids: x.ids || [] }));
     return d;
@@ -113,7 +118,7 @@
     const byId = {}; notes.forEach(n => { byId[n.id] = n; });
     const edges = [], seen = {};
     notes.forEach(n => { const p = parentOf(n.id); if (p && byId[p]) edges.push({ a: p, b: n.id, type: 'seq' }); });
-    notes.forEach(n => n.links.forEach(l => { if (!byId[l.to] || l.to === n.id) return; const k = [n.id, l.to].sort().join('|'); if (seen[k]) { if (!l.reason.trim()) seen[k].weak = false; return; } const e = { a: n.id, b: l.to, type: 'link', weak: !l.reason.trim() }; seen[k] = e; edges.push(e); }));
+    notes.forEach(n => n.links.forEach(l => { if (!byId[l.to] || l.to === n.id) return; const k = [n.id, l.to].sort().join('|'); if (seen[k]) { if (l.reason.trim()) seen[k].weak = false; if (!seen[k].linkType && l.type) seen[k].linkType = l.type; return; } const e = { a: n.id, b: l.to, type: 'link', weak: !l.reason.trim(), linkType: l.type || null }; seen[k] = e; edges.push(e); }));
     const adj = {}; edges.forEach(e => { (adj[e.a] = adj[e.a] || new Set()).add(e.b); (adj[e.b] = adj[e.b] || new Set()).add(e.a); });
     const pos = {}; const clamp = v => Math.max(6, Math.min(94, v));
     if (mode === 'local' && byId[center]) {
@@ -154,7 +159,20 @@
     const unreachable = notes.filter(n => !reachable(n.id, index));
     const unchecked = notes.filter(n => !n.ownWords || !n.oneIdea);
     const resurface = [...notes].sort((a, b) => (a.visited || 0) - (b.visited || 0)).slice(0, 3);
-    return { noReason, islands, unreachable, unchecked, resurface, total: noReason.length + islands.length + unreachable.length + unchecked.length };
+    const contradictions = openContradictions(notes);
+    return { noReason, islands, unreachable, unchecked, resurface, contradictions, total: noReason.length + islands.length + unreachable.length + unchecked.length + contradictions.length };
+  }
+  // Contradicts links still open, one per pair. Resolved once some other note links to both sides.
+  function openContradictions(notes) {
+    const byId = {}; notes.forEach(n => { byId[n.id] = n; });
+    const seen = {}, out = [];
+    notes.forEach(n => n.links.forEach(l => {
+      if (l.type !== 'contradicts' || !byId[l.to] || l.to === n.id) return;
+      const k = [n.id, l.to].sort().join('|'); if (seen[k]) return; seen[k] = true;
+      const resolved = notes.some(m => m.id !== n.id && m.id !== l.to && m.links.some(x => x.to === n.id) && m.links.some(x => x.to === l.to));
+      if (!resolved) out.push({ from: n.id, to: l.to, reason: l.reason });
+    }));
+    return out;
   }
 
   // --- export ---
@@ -203,5 +221,5 @@
   };
   const linkLabel = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return url; } };
 
-  export const SB = { normalizeLink, linkLabel, DAY, MIN, SEED, EMPTY, mk, segs, cmpId, parentOf, lineage, nextChild, isValidId, trunc, ago, clone, reachable, migrate, validateImport, connected, buildGraph, buildReview, boxMarkdown, projectMarkdown, download, plain, PROMPTS };
+  export const SB = { LINK_TYPES, openContradictions, normalizeLink, linkLabel, DAY, MIN, SEED, EMPTY, mk, segs, cmpId, parentOf, lineage, nextChild, isValidId, trunc, ago, clone, reachable, migrate, validateImport, connected, buildGraph, buildReview, boxMarkdown, projectMarkdown, download, plain, PROMPTS };
 

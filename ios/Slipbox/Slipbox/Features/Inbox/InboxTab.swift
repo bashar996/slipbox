@@ -204,9 +204,12 @@ private struct SlipRow: View {
             SlipCard(selected: selected) {
                 VStack(alignment: .leading, spacing: 6) {
                     UserText(text: slip.text, style: .slip)
-                    HStack(spacing: 8) {
+                    HStack(spacing: 6) {
+                        OriginIcon(origin: slip.origin, size: 11)
+                            .foregroundStyle(.token(selected ? .ink3 : .ink4))
                         Text(LocalizedStringResource(stringLiteral: slip.origin))
                             .foregroundStyle(.token(selected ? .ink3 : .ink4))
+                            .accessibilityHidden(true)
                         Spacer(minLength: 8)
                         // "going stale" is in the words as well as the accent, so colour is not the only signal.
                         Text(slipAgeText(slip, now: now))

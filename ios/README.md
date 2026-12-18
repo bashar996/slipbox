@@ -90,3 +90,84 @@ The Arabic in the catalog comes from `reference/logic/slipbox-i18n.js`. It was g
 - **Dictation** builds on `SpeechAnalyzer`, but granting or denying permission and live speech were not tested on the simulator. Whether on-device Arabic recognition exists on the Duo is still open (section 12).
 - **M10, the quality pass, has not been done as a separate pass.** That covers the full VoiceOver loop, the largest Dynamic Type size, Reduce Motion, Reduce Transparency and Increase Contrast, plural forms for 1, 2, 5 and 11 on every screen, and side-by-side comparison with the ten designed screens. The support is in the code: accessibility labels, the "Step 1 of 3" announcements, graph nodes as accessibility elements, opaque pages under Reduce Transparency and Increase Contrast, the one-page fallback at accessibility sizes, and fades under Reduce Motion.
 - **English singulars in strings with two or more counts** still read in the plural, for example "1 links out · 0 in" in the graph card. Strings with one count, the delete message and the project meta line have proper plural forms.
+
+## Capture from anywhere (build list item 1)
+
+Every way in saves a slip to the inbox with its origin, shown with an icon on each inbox row (VoiceOver reads "From Siri").
+
+| Way in | What happens | Origin |
+| --- | --- | --- |
+| Siri: "Add a slip to Slipbox" | Siri asks for the thought and saves it without opening the app; the confirmation shows the slip with Undo | Siri |
+| Shortcuts | "Add a slip" (saves) and "Quick slip" (opens the sheet, optionally listening) | Siri / Shortcuts |
+| Action button | Settings › Action Button › Controls › Slipbox › "Dictate a slip", or Shortcut › "Quick slip" | Action button |
+| Control Center | Add the "New slip" or "Dictate a slip" control | Control Center / Action button |
+| Lock Screen | Widgets: New slip, Dictate a slip, Inbox (count and going stale) | Lock Screen |
+
+The quick slip is a sheet over whatever is open (`Features/Capture/QuickSlipSheet.swift`), with a badge for where it was opened from, Cancel and Save in the bar, and Speak/Stop and Save to inbox under the field.
+
+**Pieces.** `SlipboxCore/Capture.swift`: origins, the capture queue and the widgets' snapshot (tested in `CaptureTests`). `Slipbox/AppShared/`: compiled into the app and the extensions: the App Group folder, `slipbox://` links and `QuickSlipIntent`. `Features/Capture/CaptureIntents.swift`: Siri's "Add a slip", Undo, the App Shortcuts. `SlipboxWidgets/`: the widget extension (Lock Screen widgets and the controls).
+
+**App Group.** `group.app.slipbox.Slipbox` lets the widgets read the inbox counts and lets extensions hand slips to the app through a queue folder (one file per slip, moved into the inbox whenever the app becomes active). Set your team on both targets in Xcode (Signing & Capabilities); the App Group entitlement is already in `project.yml`. If your account refuses the App Group, remove the `entitlements` blocks from `project.yml`, run `xcodegen` and build again: the app still works, Siri still saves (it runs in the app), the capture widgets and controls still open the quick slip, and the Inbox widget shows "Open Slipbox to see your inbox".
+
+## Share sheet (item 2)
+
+"Slipbox" in the share sheet (`Slipbox/SlipboxShare/`) shows the quote (the selection in Safari, or the shared text), a card for the page it came from, and a "Your thought" field. Save writes one slip to the App Group queue: the thought, the quote in quotation marks, then "— title · address" (`SharedClip` in `SlipboxCore/Capture.swift`, tested in `ShareSheetTests`). Its origin is "Shared from <site>". The app moves it into the inbox the next time it becomes active. In Safari, `Preprocess.js` hands over the page's title, address and selected text. Without the App Group the sheet says it can't save, and Save stays off.
+
+## Drag across the fold to link (item 3)
+
+With both pages showing (open flat, book), drag a note from the sequence on page A onto the note on
+page B. Page B outlines itself ("Drop to link with 2a1") and the drop opens **Why are they linked?**
+at the bottom of the page: the reason is required, the Link button stays off until there is one.
+Linking a pair that is already linked edits that link's reason instead of adding a second one.
+
+Every way to start it ends in the same card:
+
+| Way in | Where |
+| --- | --- |
+| Drag a row across the fold | Sequence list on page A (`LinkableRow` in `BoxSidePage.swift`) |
+| Long-press a row › **Link with 2a1…** | The same rows' context menu |
+| VoiceOver: actions rotor › **Link with 2a1** | The same rows |
+| More (⋯) › **Link to…** | Picks any note from a searchable list (`LinkPickerSheet`), works in one-page layouts too |
+
+The dragged item is a `NoteRef` with its own type, `app.slipbox.note` (declared in `project.yml`),
+so nothing outside Slipbox accepts it. Link types come in item 4. The pages now pad themselves above
+the keyboard's Done bar (`keyboardBarHeight`), which used to cover controls at the bottom of page B.
+
+Checked in the iPhone Duo simulator: menu and More › Link to… paths, reason required, link saved.
+The simulator lit the drop target but never completed a synthetic drag, so **try the finger drag on
+the Duo** (open flat and book).
+
+## Link types (item 4)
+
+A link can say what kind it is: **Supports**, **Contradicts**, **Extends** or **Example of**. The type is
+optional and the reason stays required. Pick it in "Why are they linked?" (tap a chosen chip again to
+clear it), or later from the small menu under each link on page A's Connections ("Add type").
+
+- **Data.** `Link.type` is optional; the JSON key `type` holds `supports`, `contradicts`, `extends` or
+  `example`. Untyped links (every link made before this) are written exactly as before, with no `type`
+  key. A value an older app doesn't know reads as untyped, so a newer phone can't break an older Mac.
+  Both apps keep the field through import and sync (`migrate` in `Backup.swift` and in
+  `desktop/src/core.js`, which used to rebuild links as `{to, reason}` and would have dropped it).
+- **Graph.** Typed links take their type's colour and stroke (Supports green solid, Contradicts red dashed,
+  Extends gold dotted, Example blue solid); the legend lists the types in view. Untyped links with a
+  reason are now a neutral dash, so red means a contradiction or a missing reason.
+- **Review.** "Open contradictions": Contradicts links that no note has resolved yet. A contradiction
+  counts as resolved once a third note links to both sides. The Mac's Review lists them too, and both
+  apps count them in the "things to tend to" total. The face-off view comes with item 7.
+- The Mac shows types in Review and keeps them in its data; type chips on the Mac are D2.
+
+## `[[` suggestions (item 5)
+
+Typing `[[` in a note's body opens suggestions for the text after it, up to the caret:
+
+- **Two pages (Duo open):** page A turns into the list ("[[ diver · 6 notes"), with the typed text marked in each title and a line on how linked the note is and its source. It goes back to Sequence or Connections when the link is done.
+- **One page (closed, compact width, Focus):** the same list, shorter, sits just above the keyboard.
+- Rows rank like search: exact ID, ID prefix, title, body. With nothing typed yet, recently opened notes. The note being edited is never offered.
+- **New note “…”** files a note after this one (the next free child ID), titles it with what was typed, and links it.
+- Picking writes `[[id]]` in place of `[[query` (and swallows a `]]` already there), puts the caret after it, and keeps the keyboard up. The link itself is made when editing ends, as before.
+- Hardware keyboard: ↑ ↓ move, Return picks, Escape closes. VoiceOver announces the list when it opens; each row reads its ID and title.
+- The list closes on a line break, `]`, a second `[`, or more than 40 characters.
+
+In SlipboxCore: `openInlineLink(in:caret:)`, `completeInlineLink(in:_:id:)` and `inlineLinkSuggestions(_:in:excluding:)` (Text.swift), with offsets in UTF-16 like the Mac app, so D1 can share the rules. Tests: `InlineLinkTests`.
+
+Checked in the Duo simulator: open (page A list, pick 1a) and closed (list above the keyboard, New note “quiet” → `[[2a1a]]`).

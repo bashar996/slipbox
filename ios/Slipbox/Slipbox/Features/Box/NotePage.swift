@@ -15,6 +15,9 @@ struct NotePage: View {
     @AppStorage(Preferences.coachingKey) private var coaching: CoachingLevel = .strong
     @State private var promptIndex = 0
     @FocusState private var titleFocused: Bool
+    @FocusState private var bodyFocused: Bool
+    /// The body's caret, to spot a "[[" being typed (item 5).
+    @State private var bodySelection: TextSelection?
 
     /// A note with no title and no body is always shown for editing, as in the prototype.
     static func isEditing(_ note: Note, app: AppState) -> Bool {
@@ -41,6 +44,21 @@ struct NotePage: View {
         case .portrait, .tabletop: EdgeInsets(top: 20, leading: 28, bottom: 18, trailing: 28)
         case .open: focusing ? EdgeInsets(top: 36, leading: 40, bottom: 36, trailing: 40)
                              : EdgeInsets(top: 24, leading: 38, bottom: 22, trailing: 38)
+        }
+    }
+
+    /// "Why are they linked?" after a note was dropped on this page or picked with Link to….
+    @ViewBuilder
+    private var linkCard: some View {
+        @Bindable var app = app
+        if let draft = app.linkDraft, draft.from == note.id {
+            LinkReasonCard(draft: Binding(get: { app.linkDraft ?? draft }, set: { app.linkDraft = $0 }),
+                           cancel: { app.linkDraft = nil },
+                           confirm: {
+                               if let d = app.linkDraft { store.link(d) }
+                               app.linkDraft = nil
+                           })
+            .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }
 
@@ -75,8 +93,88 @@ struct NotePage: View {
             .padding(padding)
         }
         .scrollDismissesKeyboard(.interactively)
+        .linkDropTarget(for: note.id)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                // With one page, the "[[" suggestions ride just above the keyboard.
+                if !pageAShows, let state = app.inlineLink, state.noteId == note.id {
+                    InlineLinkSuggestionList(state: state, compact: true)
+                        .background {
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(.token(.paper))
+                                .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
+                        }
+                        .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.token(.ink3), lineWidth: 1) }
+                        .padding(.horizontal, 12)
+                        .padding(.bottom, 8)
+                }
+                linkCard
+            }
+        }
         .onAppear(perform: focusNewNote)
-        .onChange(of: note.id) { focusNewNote() }
+        .onChange(of: note.id) { focusNewNote(); app.inlineLink = nil }
+        .onChange(of: bodySelection) { trackInlineLink() }
+        .onChange(of: note.body) { trackInlineLink() }
+        .onChange(of: bodyFocused) { trackInlineLink() }
+        .onChange(of: editing) { if !editing { app.inlineLink = nil } }
+        .onChange(of: app.inlineLinkPick) { if let pick = app.inlineLinkPick { insert(pick) } }
+    }
+
+    // MARK: Typing [[ (item 5)
+
+    /// Page A shows the suggestions when it's on screen; otherwise they go under the editor.
+    private var pageAShows: Bool { posture.isRegular && !focusing }
+
+    /// Opens, updates or closes the suggestions from the caret.
+    private func trackInlineLink() {
+        let text = note.body
+        guard editing, bodyFocused, case .selection(let r)? = bodySelection?.indices, r.isEmpty,
+              r.lowerBound <= text.endIndex,
+              let open = openInlineLink(in: text, caret: text.utf16.distance(from: text.startIndex, to: r.lowerBound))
+        else {
+            if app.inlineLink?.noteId == note.id { app.inlineLink = nil }
+            return
+        }
+        guard app.inlineLink?.open != open else { return }
+        let opening = app.inlineLink == nil
+        app.inlineLink = InlineLinkState(noteId: note.id, open: open)
+        if opening {
+            AccessibilityNotification.Announcement(String(localized: "Link suggestions. Pick a note to link.")).post()
+        }
+    }
+
+    /// Writes the picked note's "[[id]]" where "[[" was typed. "New note" files a note after this one first.
+    private func insert(_ pick: InlineLinkPick) {
+        app.inlineLinkPick = nil
+        guard let state = app.inlineLink, state.noteId == note.id else { return }
+        let id: String
+        switch pick {
+        case .note(let target): id = target
+        case .newNote(let title):
+            id = store.createNote(nextChild(note.id, store.box.notes))
+            store.setTitle(id, title)
+            store.showToast("Created \(isolatedID(id)). It's in the sequence for later.")
+        }
+        let done = completeInlineLink(in: note.body, state.open, id: id)
+        store.setBody(note.id, done.text)
+        app.inlineLink = nil
+        bodySelection = TextSelection(insertionPoint: String.Index(utf16Offset: done.caret, in: done.text))
+        bodyFocused = true
+    }
+
+    /// ↑ ↓ Return and Escape from a hardware keyboard while suggestions are open.
+    private func inlineLinkKey(_ press: KeyPress) -> KeyPress.Result {
+        guard let state = app.inlineLink, state.noteId == note.id else { return .ignored }
+        let rows = state.rows(in: store.box)
+        switch press.key {
+        case .downArrow: app.moveInlineLinkHighlight(1, count: rows.count); return .handled
+        case .upArrow: app.moveInlineLinkHighlight(-1, count: rows.count); return .handled
+        case .return:
+            guard rows.indices.contains(state.highlight) else { return .ignored }
+            app.inlineLinkPick = rows[state.highlight]; return .handled
+        case .escape: app.inlineLink = nil; return .handled
+        default: return .ignored
+        }
     }
 
     private func focusNewNote() {
@@ -241,8 +339,10 @@ struct NotePage: View {
             .focused($titleFocused)
             .accessibilityLabel(Text("State the idea as a claim"))
         TextField("Explain it in your own words, as if to someone who hasn't read the source. Type [[2a]] to link inline.",
-                  text: binding(\.body, store.setBody), axis: .vertical)
+                  text: binding(\.body, store.setBody), selection: $bodySelection, axis: .vertical)
             .lineLimit(8...)
+            .focused($bodyFocused)
+            .onKeyPress(keys: [.downArrow, .upArrow, .return, .escape], action: inlineLinkKey)
             .typeStyle(bodyStyle)
             .foregroundStyle(.token(.ink))
             .padding(14)

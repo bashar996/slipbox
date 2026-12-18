@@ -32,7 +32,10 @@ targets:
     platform: iOS
     sources:
       - path: Slipbox
+      - path: AppShared
     dependencies:
+      - target: SlipboxWidgets
+      - target: SlipboxShare
       - package: SlipboxCore
       - package: Firebase
         product: FirebaseAuth
@@ -51,6 +54,13 @@ targets:
         SWIFT_EMIT_LOC_STRINGS: YES
         ENABLE_PREVIEWS: YES
         GENERATE_INFOPLIST_FILE: NO
+    # The App Group lets the widgets and the share extension read the box's counts and hand slips to the app.
+    # If your signing team can't use App Groups, remove this block and the extensions' ones; the app still runs
+    # and the extensions fall back (see README, "Capture from anywhere").
+    entitlements:
+      path: Slipbox/Slipbox.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.slipbox.Slipbox]
     info:
       path: Slipbox/Info.plist
       properties:
@@ -61,8 +71,16 @@ targets:
         # Google sign-in returns to the app through the iOS client's reversed ID (REVERSED_CLIENT_ID in GoogleService-Info.plist).
         CFBundleURLTypes:
           - CFBundleURLSchemes: [com.googleusercontent.apps.811423350813-db0oefanohf51qb1jq9aq1iip66fn0o0]
+          # slipbox:// links from the widgets and controls.
+          - CFBundleURLSchemes: [slipbox]
         NSMicrophoneUsageDescription: Slipbox listens only while you dictate a slip, so you can catch a thought by speaking.
         NSSpeechRecognitionUsageDescription: Slipbox turns what you dictate into the text of a slip. It recognises speech on the device where your language allows it.
+        # A note dragged inside the app (drag across the fold to link).
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: app.slipbox.note
+            UTTypeDescription: Slipbox note
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification: {}
         UILaunchScreen:
           UIColorName: bg
         UIApplicationSceneManifest:
@@ -80,6 +98,77 @@ targets:
           - IBMPlexSansArabic-Regular.ttf
           - IBMPlexSansArabic-Medium.ttf
           - IBMPlexSansArabic-SemiBold.ttf
+
+  # Lock Screen and Home Screen widgets and the Control Center controls (items 1 and 9).
+  SlipboxWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SlipboxWidgets
+      - path: AppShared
+    dependencies:
+      - package: SlipboxCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.slipbox.Slipbox.Widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+    entitlements:
+      path: SlipboxWidgets/SlipboxWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.slipbox.Slipbox]
+    info:
+      path: SlipboxWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Slipbox
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, ar]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+  # "Save to Slipbox" in the share sheet (item 2).
+  SlipboxShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SlipboxShare
+      - path: AppShared
+      - path: Slipbox/Resources/Assets.xcassets
+    dependencies:
+      - package: SlipboxCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.slipbox.Slipbox.Share
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+    entitlements:
+      path: SlipboxShare/SlipboxShare.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.slipbox.Slipbox]
+    info:
+      path: SlipboxShare/Info.plist
+      properties:
+        CFBundleDisplayName: Slipbox
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, ar]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionJavaScriptPreprocessingFile: Preprocess
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsWebPageWithMaxCount: 1
 
   SlipboxTests:
     type: bundle.unit-test

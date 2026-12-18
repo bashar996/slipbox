@@ -29,6 +29,8 @@ public struct GraphEdge: Equatable, Sendable {
     public var kind: Kind
     /// A link edge is weak (drawn dotted) only when every link between the pair lacks a reason.
     public var weak: Bool
+    /// The pair's link type: the first typed link between them, either way. Nil when none is typed.
+    public var type: LinkType? = nil
 }
 
 public struct GraphNode: Equatable, Sendable {
@@ -60,9 +62,13 @@ public func buildGraph(_ notes: [Note], mode: GraphMode, center: String?, depth:
             guard byId[l.to] != nil, l.to != n.id else { continue }
             let key = [n.id, l.to].sorted().joined(separator: "|")
             let noReason = jsTrim(l.reason).isEmpty
-            if let i = seen[key] { if !noReason { edges[i].weak = false }; continue }
+            if let i = seen[key] {
+                if !noReason { edges[i].weak = false }
+                if edges[i].type == nil { edges[i].type = l.type }
+                continue
+            }
             seen[key] = edges.count
-            edges.append(GraphEdge(a: n.id, b: l.to, kind: .link, weak: noReason))
+            edges.append(GraphEdge(a: n.id, b: l.to, kind: .link, weak: noReason, type: l.type))
         }
     }
     var adj: [String: Set<String>] = [:]
@@ -136,8 +142,31 @@ public struct Review: Equatable, Sendable {
     public var unchecked: [Note]
     /// The three notes opened longest ago ("Worth another look").
     public var resurface: [Note]
-    /// The sum of the first four queues at full length (the header and the tab badge).
-    public var total: Int { noReason.count + islands.count + unreachable.count + unchecked.count }
+    /// Contradicts links no note has resolved yet (see `openContradictions`).
+    public var contradictions: [Contradiction] = []
+    /// The sum of the queues at full length (the header and the tab badge).
+    public var total: Int { noReason.count + islands.count + unreachable.count + unchecked.count + contradictions.count }
+
+    public struct Contradiction: Equatable, Hashable, Sendable { public var from: String; public var to: String; public var reason: String }
+}
+
+/// Contradicts links between live notes that are still open, one per pair, in ID order. A contradiction is
+/// resolved once some other note links to both sides: that note is where the tension is worked out.
+public func openContradictions(_ notes: [Note]) -> [Review.Contradiction] {
+    let byId = Dictionary(notes.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+    var seen: Set<String> = []
+    var out: [Review.Contradiction] = []
+    for n in notes {
+        for l in n.links where l.type == .contradicts && byId[l.to] != nil && l.to != n.id {
+            let key = [n.id, l.to].sorted().joined(separator: "|")
+            guard seen.insert(key).inserted else { continue }
+            let resolved = notes.contains { m in
+                m.id != n.id && m.id != l.to && m.links.contains { $0.to == n.id } && m.links.contains { $0.to == l.to }
+            }
+            if !resolved { out.append(.init(from: n.id, to: l.to, reason: l.reason)) }
+        }
+    }
+    return out
 }
 
 /// The review queues over live notes (in ID order).
@@ -152,5 +181,6 @@ public func buildReview(_ notes: [Note], index: [IndexEntry]) -> Review {
     let unchecked = notes.filter { !$0.ownWords || !$0.oneIdea }
     // Stable sort by last visit, oldest first, like Array.prototype.sort.
     let resurface = notes.enumerated().sorted { ($0.element.visited, $0.offset) < ($1.element.visited, $1.offset) }.prefix(3).map(\.element)
-    return Review(noReason: noReason, islands: islands, unreachable: unreachableNotes, unchecked: unchecked, resurface: Array(resurface))
+    return Review(noReason: noReason, islands: islands, unreachable: unreachableNotes, unchecked: unchecked, resurface: Array(resurface),
+                  contradictions: openContradictions(notes))
 }
