@@ -38,6 +38,10 @@ Each save writes a temp file and renames it into place, and the previous version
 | `electron/preload.cjs` | The narrow `window.slipbox` bridge (load, save, saveFile, reveal, menu events) |
 | `src/core.js` | The design's `slipbox-core.js`: Luhmann IDs, graph layout, review, Markdown export, sample data |
 | `src/format.js` | Live Markdown and `[[` rules, shared with the iPhone (`ios/SlipboxCore` Formatting.swift) |
+| `src/suggest.js` | Suggested links (port of `Suggest.swift`) |
+| `src/highlights.js`, `src/pdfRead.js` | Kindle, Readwise and PDF highlight import (port of `Highlights.swift`; pdf.js reads PDFs) |
+| `src/graphFilter.js` | Graph filters (port of `applyGraphFilter` in `Graph.swift`) |
+| `electron/capture.cjs` | Capture from anywhere: global shortcut, floating panel, menu bar extra, Dock drops |
 | `src/ui/Editor.jsx` | The note text editor: live Markdown, `[[` popover, its own undo |
 | `src/App.jsx` | The design's `Component` logic (state and view models), adapted for local storage |
 | `src/ui/*.jsx` | The design's template as JSX, with style values unchanged (`sx()` turns the CSS strings into style objects) |
@@ -46,6 +50,27 @@ Each save writes a temp file and renames it into place, and the previous version
 
 - **Live Markdown.** A note's text shows its formatting as you type: `**bold**`, `_italic_`, `==highlight==`, `~~strike~~`, `` `code` ``, `# heading`, `- list`, `- [ ] task`, `> quote`. The markers show only on the line you're typing on. ⌘B, ⌘I and ⌘⇧H work, and the **Format** menu has the rest. The rules are `src/format.js`, a port of the iPhone's `Formatting.swift`, so both apps read a note the same way.
 - **`[[` links.** Typing `[[` opens a list of notes (↑↓ to move, ↩ to pick, esc to close). “New note” files a note right after this one and links it.
+
+- **Link types.** A link can say how it relates: Supports, Contradicts, Extends or Example. The type is optional; the written reason is still required, and old links stay untyped. Colour *and* line style carry the type everywhere (side panel, map, graph), so it never rests on colour alone. Sync carries the type (`src/sync/model.js` matches `Sync.swift`).
+- **Drag to link.** Drag a note from the sidebar, a link card or the map onto the open note, or onto the editor to write `[[id]]`. The keyboard and menu twin: right-click a note (or press the context-menu key) → **Link 2a1 to …**.
+
+## Reading, sorting, capturing
+
+| Feature | Mouse | Keyboard / menu twin |
+| --- | --- | --- |
+| **Side panel** — Links, Map, Suggested | the switch above the panel | the switch is a radio group (arrow keys) |
+| **Split view** — two notes side by side | ⌘-click a link, or the ⇆ on a link card; drag the divider | Layout: Single / Split; right-click → Open Beside; ←/→ on the focused divider |
+| **Face-off** — two contradicting notes | “Resolve” on the pill | the pill is a button; Esc closes |
+| **Inbox Sort** — file slips before writing | drag slips onto a branch in the tree | select slips (⇧/⌘ for several), right-click → Sort under… |
+| **Capture from anywhere** | menu bar extra; drop a .txt/.md/.webloc/.pdf on the Dock icon | ⌥Space (⌃⇧Space on Windows/Linux) opens a floating panel; on a Mac it notes the frontmost Safari/Chrome page |
+| **Highlights import** | drop a file on the sheet | File → Import Highlights… (⌘⇧I): My Clippings.txt, a Kindle notebook export, a PDF with highlights, or Readwise |
+| **Graph filters** | chips beside the graph | the chips are buttons; nodes take Tab, Enter opens, Space selects |
+
+Notes on capture and import:
+- The Readwise token is checked against Readwise, then stored encrypted with the OS keychain (`safeStorage`); only the main process reads it.
+- Reading the browser's page needs the Automation permission the first time (System Settings → Privacy & Security → Automation).
+- Dropping text or a link straight on the Dock icon needs native code; files work.
+- Nothing becomes a permanent note without your own words: sorting only presets where a slip will be filed when you process it.
 
 ## Differences from the design prototype
 
