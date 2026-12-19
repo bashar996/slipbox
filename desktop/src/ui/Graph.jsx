@@ -24,7 +24,7 @@ export function GraphView({ v }) {
               {G.nodes.map(n => (
                 <div key={n.id} onClick={n.pick} onDoubleClick={n.open} title={n.fullTitle} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') n.open(e); else if (e.key === ' ') { e.preventDefault(); n.pick(e); } }} aria-label={n.fullTitle + (n.dim ? ', filtered out' : '')} data-dim={n.dim ? '1' : '0'} style={sx(`opacity:${n.op};position:absolute;left:${n.left};top:${n.top};transform:${n.tf};z-index:${n.z};display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;pointer-events:auto;transition:left .4s ease,top .4s ease,opacity .2s ease`)}>
                   <span style={sx(`width:${n.size};height:${n.size};border-radius:50%;background:${n.bg};border:1.5px ${n.bstyle} ${n.border};box-sizing:border-box;box-shadow:0 0 0 3px rgba(var(--paper-rgb),.9),0 2px 6px rgba(var(--shadow-rgb),.15)`)} />
-                  <span style={sx(`font:600 10.5px 'JetBrains Mono';color:${n.idColor};background:rgba(var(--paper-rgb),.9);padding:0 4px;border-radius:3px`)}>{n.id}</span>
+                  <span style={sx(`font:600 10.5px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:${n.idColor};background:rgba(var(--paper-rgb),.9);padding:0 4px;border-radius:3px`)}>{n.id}</span>
                 </div>
               ))}
             </div>
@@ -35,7 +35,7 @@ export function GraphView({ v }) {
       <aside style={sx(`min-height:0;overflow:${L.panelOverflow};padding:20px 18px;display:flex;flex-direction:column;gap:20px;font-size:13px;${GLASS}`)}>
         <section style={sx('display:flex;flex-direction:column;gap:8px')}>
           <span style={sx(LABEL)}>Selected</span>
-          <div style={sx('display:flex;gap:8px;align-items:baseline')}><span style={sx("font:600 12px 'JetBrains Mono';color:var(--accent)")}>{G.selId}</span><span style={sx("font:500 17px/1.25 'Newsreader'")}>{G.selTitle}</span></div>
+          <div style={sx('display:flex;gap:8px;align-items:baseline')}><span style={sx("font:600 12px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--accent)")}>{G.selId}</span><span style={sx("font:500 17px/1.25 'Newsreader'")}>{G.selTitle}</span></div>
           <p style={sx("margin:0;font:400 14px/1.5 'Newsreader';color:var(--ink-3)")}>{G.selExcerpt}</p>
           <span style={sx('font-size:12px;color:var(--muted)')}>{G.selStats}</span>
           <div style={sx('display:flex;gap:8px;flex-wrap:wrap;margin-top:4px')}><button onClick={G.open} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:7px 12px;min-height:34px;font:600 12.5px 'Hanken Grotesk';cursor:pointer")}>Open note</button>{G.canCenter && <button onClick={G.recenter} style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.18);border-radius:8px;padding:7px 12px;min-height:34px;font:500 12.5px 'Hanken Grotesk';color:var(--ink-3);cursor:pointer")}>Center here</button>}</div>
@@ -52,7 +52,7 @@ export function GraphView({ v }) {
         {G.hasIslands && (
           <section style={sx('display:flex;flex-direction:column;gap:6px')}>
             <span style={sx(LABEL)}>Islands · {G.islandCount}</span>
-            {G.islands.map(x => <div key={x.id} onClick={x.pick} className="hv-w55" style={sx('display:flex;gap:8px;padding:4px 6px;margin:0 -6px;border-radius:6px;cursor:pointer')}><span style={sx("font:500 11.5px 'JetBrains Mono';color:var(--muted)")}>{x.id}</span><span>{x.title}</span></div>)}
+            {G.islands.map(x => <div key={x.id} onClick={x.pick} className="hv-w55" style={sx('display:flex;gap:8px;padding:4px 6px;margin:0 -6px;border-radius:6px;cursor:pointer')}><span style={sx("font:600 11.5px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--muted)")}>{x.id}</span><span>{x.title}</span></div>)}
           </section>
         )}
       </aside>
