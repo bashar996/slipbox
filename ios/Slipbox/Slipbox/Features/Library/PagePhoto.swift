@@ -355,7 +355,7 @@ struct PageLinesView: View {
                     .typeStyle(.listID)
                     .foregroundStyle(.token(.muted))
                     .accessibilityHidden(true)
-                TextField("Page", text: $page)
+                TextField("Page", text: $page, prompt: Placeholder("Page"))
                     .keyboardType(.numbersAndPunctuation)
                     .frame(width: 64)
                     .slipboxField()

@@ -169,7 +169,7 @@ private struct SourceCard: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 if !title.isEmpty { Text(verbatim: title).font(.subheadline.weight(.semibold)).lineLimit(1) }
-                if let host { Text(verbatim: host).font(.caption.monospaced()).opacity(0.8) }
+                if let host { Text(verbatim: host).font(.caption).opacity(0.8) }
             }
             Spacer(minLength: 0)
         }

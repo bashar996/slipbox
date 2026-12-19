@@ -342,7 +342,7 @@ struct MarkdownStyler: Equatable {
 
     private func font(_ s: InlineStyle, heading: Int? = nil) -> UIFont {
         if s.contains(.code) || s.contains(.link) {
-            return TypeStyle(family: .mono, weight: s.contains(.bold) ? 700 : 500, size: size * 0.82, textStyle: typeStyle.textStyle)
+            return TypeStyle(family: .code, weight: s.contains(.bold) ? 700 : 500, size: size * 0.82, textStyle: typeStyle.textStyle)
                 .uiFont(for: category)
         }
         let grow: CGFloat = switch heading { case 1: 1.3; case 2: 1.18; case 3: 1.08; default: 1 }
@@ -357,7 +357,7 @@ struct MarkdownStyler: Equatable {
         let full = NSRange(location: 0, length: ns.length)
         if !inEdit { storage.beginEditing() }
         storage.setAttributes(baseAttributes, range: full)
-        let markerFont = TypeStyle(family: .mono, weight: 400, size: size * 0.8, textStyle: typeStyle.textStyle).uiFont(for: category)
+        let markerFont = TypeStyle(family: .ids, weight: 400, size: size * 0.8, textStyle: typeStyle.textStyle).uiFont(for: category)
         let hidden: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 0.01), .foregroundColor: UIColor.clear]
         let shown: [NSAttributedString.Key: Any] = [.font: markerFont, .foregroundColor: color(.faint)]
         ns.enumerateSubstrings(in: full, options: [.byLines, .substringNotRequired]) { _, lineRange, _, _ in

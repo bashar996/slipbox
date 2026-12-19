@@ -246,7 +246,7 @@ struct ReviewTab: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) { reasonEnds(row) }
                 VStack(alignment: .leading, spacing: 0) { reasonEnds(row) }
             }
-            TextField("Why is this connection interesting?", text: reason, axis: .vertical)
+            TextField("Why is this connection interesting?", text: reason, prompt: Placeholder("Why is this connection interesting?"), axis: .vertical)
                 .slipboxField(.reason)
                 .focused($focusedReason, equals: row.key)
                 .submitLabel(.done)

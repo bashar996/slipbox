@@ -42,7 +42,7 @@ struct IndexView: View {
     private var addField: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                TextField("New keyword…", text: $term)
+                TextField("New keyword…", text: $term, prompt: Placeholder("New keyword…"))
                     .slipboxField(invalid: refused != nil)
                     .submitLabel(.done)
                     .onSubmit(add)

@@ -147,7 +147,7 @@ private struct LitComposer: View {
             }
             .fullScreenCover(isPresented: $photographing) { PagePhotoFlow() }
 
-            TextField("What does the author say, in your words? Two or three sentences.", text: $app.litText, axis: .vertical)
+            TextField("What does the author say, in your words? Two or three sentences.", text: $app.litText, prompt: Placeholder("What does the author say, in your words? Two or three sentences."), axis: .vertical)
                 .lineLimit(3...12)
                 .slipboxField(.libraryText)
 
@@ -168,7 +168,7 @@ private struct LitComposer: View {
     private func pageAndCounter(_ eval: LitDraftEvaluation) -> some View {
         @Bindable var app = app
         return HStack(spacing: 10) {
-            TextField("Page", text: $app.litPage)
+            TextField("Page", text: $app.litPage, prompt: Placeholder("Page"))
                 .frame(width: 64)
                 .slipboxField()
             Text("\(eval.length) / 280")

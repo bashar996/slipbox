@@ -165,7 +165,7 @@ struct FaceOffView: View {
     private var resolveCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionLabel("What resolves it?")
-            TextField("State it as a claim", text: $resolution, axis: .vertical)
+            TextField("State it as a claim", text: $resolution, prompt: Placeholder("State it as a claim"), axis: .vertical)
                 .typeStyle(.slip)
                 .focused($resolutionFocused)
                 .padding(12)

@@ -58,17 +58,17 @@ struct BoxWelcome: View {
                     Text(detail)
                         .typeStyle(.supporting)
                         .opacity(primary ? 0.8 : 1)
-                        .foregroundStyle(.token(primary ? .paper : .ink4))
+                        .foregroundStyle(.token(primary ? .onAccent : .ink4))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(.token(primary ? .paper : .ink))
+            .foregroundStyle(.token(primary ? .onAccent : .ink))
             .padding(14)
             .background {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(primary ? .token(.ink) : .token(.surface).opacity(0.5))
-                    .strokeBorder(primary ? .token(.ink) : .token(.ink).opacity(0.1), lineWidth: 1)
+                    .fill(primary ? .token(.accent) : .token(.surface).opacity(0.5))
+                    .strokeBorder(primary ? .token(.accent) : .token(.edge), lineWidth: 1)
             }
             .contentShape(.rect)
         }

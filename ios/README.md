@@ -267,3 +267,12 @@ Checked on the Duo open flat, with files loaded through the debug-only `-Slipbox
 - **Overflow**: a note's Link to…, Split note and Delete, and a project's Copy Markdown, Add a bridge and Delete project are `secondaryAction` toolbar items, so they live in the system's own overflow menu instead of a custom "…" menu.
 - **Field borders**: text fields are drawn with `fieldBorder` (the `faint` token), 3.5:1 on white and 3.4:1 on the dark surface, where `rule` was 1.45:1 and 1.22:1 (WCAG 1.4.11). Cards and dividers keep `rule`.
 - **Plurals**: "1 links out" and every other string where a number counts a noun now has String Catalog plural forms (substitutions when a string has several numbers), in English and Arabic (zero, one, two, few, many, other). "Label · N" strings need none.
+
+## Lamplight dark theme (Dec 19)
+
+From the canvas section "Dark theme · two directions", A boards. A style pass only: layout and flow are unchanged.
+
+- **Colours** (`Tools/make-colors.swift`, run `swift ios/Slipbox/Tools/make-colors.swift` from the repository root): window #141210, panels #1C1A17, raised cards #24201C with a #3A352E hairline, text #EEE8DC / #B9B1A3, placeholders #9A9284, one accent #E8795C with #1A1310 on it. No glow blobs, yellow, olive, gold or blue in dark. New tokens: `edge` (field and control edges, 3:1), `on-accent`, `off-fill` / `off-label`, `graph-seq`, `sel-fill` / `sel-label`. Light keeps today's paper and #B23A22.
+- **Type**: Newsreader for headings, quotes and notes; Hanken Grotesk for everything else. IDs and metadata are Hanken Grotesk semibold with tabular figures (`TypeFamily.ids`). Only `code` typed in a note's Markdown stays monospaced.
+- **Components**: `SourceQuote` (quote card with a coral opening mark, the source under a hairline with a book symbol); primary buttons in the accent, disabled as a dashed outline with a readable label; Discard outlined in the accent; step numbers as 28 pt rings; placeholders in `faint`; graph lines by kind with the selected note's lines in the accent; selected chips on `sel-fill`.
+- **Not matched**: the tab rail's pill, active item and badges are the system's (the badges stay system red, since this tab bar ignores a badge colour); link types keep their own colours (Supports green, Contradicts accent); the system segmented controls keep their look.

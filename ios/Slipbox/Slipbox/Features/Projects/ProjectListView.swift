@@ -29,7 +29,7 @@ struct ProjectListView: View {
                 }
 
                 HStack(spacing: 8) {
-                    TextField("New project title…", text: $draft)
+                    TextField("New project title…", text: $draft, prompt: Placeholder("New project title…"))
                         .slipboxField()
                         .submitLabel(.done)
                         .onSubmit(add)

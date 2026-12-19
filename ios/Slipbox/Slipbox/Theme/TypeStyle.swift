@@ -1,25 +1,28 @@
 import SwiftUI
 import UIKit
 
-/// The three families, one job each (handover section 8), with their Arabic companions.
+/// The families, one job each (handover section 8, Lamplight on Dec 19), with their Arabic companions.
 /// Newsreader, Hanken Grotesk, JetBrains Mono and Noto Naskh Arabic are variable fonts, so a weight
 /// is applied through the `wght` axis. IBM Plex Sans Arabic ships as static files.
-enum TypeFamily: Sendable {
+enum TypeFamily: Sendable, Equatable {
     /// Anything you read or write.
     case serif
     /// Voice only: reasons, prompts, empty states and book titles.
     case serifItalic
     /// Anything you operate.
     case sans
-    /// Anything you identify. IDs stay Latin; Arabic metadata falls back to IBM Plex Sans Arabic.
-    case mono
+    /// Anything you identify: IDs, counts and metadata. Hanken Grotesk with tabular figures, so IDs
+    /// line up in lists (Lamplight: no monospace in the interface). Arabic falls back to IBM Plex Sans Arabic.
+    case ids
+    /// `code` a person types in a note's Markdown. The only monospace, because there the font is meaning.
+    case code
 
     fileprivate var latinName: String {
         switch self {
         case .serif: "Newsreader16pt-Regular"
         case .serifItalic: "Newsreader16pt-Italic"
-        case .sans: "HankenGrotesk-Regular"
-        case .mono: "JetBrainsMono-Regular"
+        case .sans, .ids: "HankenGrotesk-Regular"
+        case .code: "JetBrainsMono-Regular"
         }
     }
 
@@ -27,8 +30,8 @@ enum TypeFamily: Sendable {
         switch self {
         case .serif, .serifItalic:
             variableDescriptor(name: "NotoNaskhArabic-Regular", weight: weight, size: size)
-        // IDs stay Latin, but metadata set in mono ("3 days", origins) still needs joined Arabic letters.
-        case .sans, .mono:
+        // IDs stay Latin, but metadata ("3 days", origins) still needs joined Arabic letters.
+        case .sans, .ids, .code:
             UIFontDescriptor(name: weight < 450 ? "IBMPlexSansArabic-Regular"
                              : weight < 550 ? "IBMPlexSansArabic-Medium" : "IBMPlexSansArabic-SemiBold",
                              size: size)
@@ -56,6 +59,13 @@ struct TypeStyle: Sendable {
     func uiFont(for category: UIContentSizeCategory) -> UIFont {
         let scaled = scaledValue(size, for: category)
         var descriptor = variableDescriptor(name: family.latinName, weight: weight, size: scaled)
+        if family == .ids {
+            // Tabular figures: 2a1 and 12b3 keep their columns.
+            descriptor = descriptor.addingAttributes([.featureSettings: [[
+                UIFontDescriptor.FeatureKey.type: kNumberSpacingType,
+                UIFontDescriptor.FeatureKey.selector: kMonospacedNumbersSelector
+            ]]])
+        }
         if let arabic = family.arabicDescriptor(weight: weight, size: scaled) {
             descriptor = descriptor.addingAttributes([.cascadeList: [arabic]])
         }
@@ -102,10 +112,10 @@ extension TypeStyle {
     static let supporting = TypeStyle(family: .sans, weight: 400, size: 13, lineHeight: 18, textStyle: .footnote)
     static let sectionLabel = TypeStyle(family: .sans, weight: 600, size: 11, textStyle: .caption2, tracking: 0.08, uppercase: true)
 
-    // Identifiers, in JetBrains Mono
-    static let openNoteID = TypeStyle(family: .mono, weight: 600, size: 14, textStyle: .footnote)
-    static let listID = TypeStyle(family: .mono, weight: 500, size: 12, textStyle: .caption1)
-    static let badge = TypeStyle(family: .mono, weight: 600, size: 12, textStyle: .caption1)
+    // Identifiers, in Hanken Grotesk semibold with tabular figures
+    static let openNoteID = TypeStyle(family: .ids, weight: 600, size: 14, textStyle: .footnote)
+    static let listID = TypeStyle(family: .ids, weight: 600, size: 12, textStyle: .caption1)
+    static let badge = TypeStyle(family: .ids, weight: 600, size: 12, textStyle: .caption1)
 }
 
 private struct TypeStyleModifier: ViewModifier {

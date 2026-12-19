@@ -68,7 +68,7 @@ struct SourcesView: View {
             Text(removeMessage(source))
         }
         .alert(editingLink?.url == nil ? "Add link" : "Edit link", isPresented: editingLinkBinding, presenting: editingLink) { source in
-            TextField("Link", text: $linkDraft)
+            TextField("Link", text: $linkDraft, prompt: Placeholder("Link"))
                 .keyboardType(.URL)
                 .textContentType(.URL)
                 .textInputAutocapitalization(.never)
@@ -91,7 +91,7 @@ struct SourcesView: View {
                 VStack(spacing: 8) { titleField; authorField }
             }
             HStack(spacing: 8) {
-                TextField("Year", text: $year)
+                TextField("Year", text: $year, prompt: Placeholder("Year"))
                     .keyboardType(.numberPad)
                     .frame(width: 76)
                     .slipboxField(invalid: error == .badYear)
@@ -116,13 +116,13 @@ struct SourcesView: View {
     }
 
     private var titleField: some View {
-        TextField("Title", text: $title)
+        TextField("Title", text: $title, prompt: Placeholder("Title"))
             .slipboxField(invalid: error == .needsTitle || error == .duplicate)
             .submitLabel(.next)
     }
 
     private var linkField: some View {
-        TextField("Link (optional)", text: $link)
+        TextField("Link (optional)", text: $link, prompt: Placeholder("Link (optional)"))
             .keyboardType(.URL)
             .textContentType(.URL)
             .textInputAutocapitalization(.never)
@@ -133,7 +133,7 @@ struct SourcesView: View {
     }
 
     private var authorField: some View {
-        TextField("Author", text: $author)
+        TextField("Author", text: $author, prompt: Placeholder("Author"))
             .slipboxField(invalid: error == .duplicate)
     }
 

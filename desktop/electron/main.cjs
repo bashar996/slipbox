@@ -124,7 +124,7 @@ ipcMain.handle('file:save', async (e, { name, text, filters }) => {
 // The page owns the setting ('system' | 'light' | 'dark'); main mirrors it into nativeTheme so menus,
 // dialogs and form controls match, and remembers it so the next window opens on the right background.
 const themeFile = () => path.join(dataDir(), 'theme.json');
-const BG = { light: '#EDE8DE', dark: '#151412' };
+const BG = { light: '#EDE8DE', dark: '#141210' };
 function loadThemeSource() {
   try { const t = JSON.parse(fs.readFileSync(themeFile(), 'utf8')).source; if (['system', 'light', 'dark'].includes(t)) nativeTheme.themeSource = t; } catch (e) {}
 }

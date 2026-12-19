@@ -320,9 +320,9 @@ export class LiveEditor extends React.Component {
               );
               return (
                 <div key={it.id} id={`sbx-linkopt-${i}`} role="option" aria-selected={on} onClick={() => this.pick(it)} onMouseEnter={() => this.setState({ pop: Object.assign({}, p, { sel: i }) })} style={{ display: 'flex', gap: 10, alignItems: 'baseline', padding: '9px 10px', borderRadius: 8, cursor: 'pointer', background: on ? 'rgba(var(--accent-rgb),.10)' : 'transparent' }}>
-                  <span style={{ font: "600 11px 'JetBrains Mono'", color: 'var(--accent)', minWidth: 30 }}>{it.id}</span>
+                  <span style={{ font: "600 11px 'Hanken Grotesk'", fontVariantNumeric: 'tabular-nums', color: 'var(--accent)', minWidth: 30 }}>{it.id}</span>
                   <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--ink)' }}>{it.title}</span>
-                  {on && <span aria-hidden="true" style={{ font: "500 11px 'JetBrains Mono'", border: '1px solid rgba(var(--ink-rgb),.18)', borderRadius: 4, padding: '0 5px', color: 'var(--ink-4)' }}>↩</span>}
+                  {on && <span aria-hidden="true" style={{ font: "600 11px 'Hanken Grotesk'", fontVariantNumeric: 'tabular-nums', border: '1px solid rgba(var(--ink-rgb),.18)', borderRadius: 4, padding: '0 5px', color: 'var(--ink-4)' }}>↩</span>}
                 </div>
               );
             })}

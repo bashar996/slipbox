@@ -84,14 +84,7 @@ struct ProcessPage: View {
                 .foregroundStyle(.token(.ink4))
                 .lineLimit(1)
         }
-        UserText(text: slip.text, style: .processQuote)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .background(.token(.hl), in: .rect(cornerRadius: 6, style: .continuous))
-            .shadow(color: .black.opacity(0.08), radius: 6, y: 3)
-        if let source = store.source(draft.wrappedValue.source) {
-            SourceLine(source: source)
-        }
+        SourceQuote(text: slip.text, source: store.source(draft.wrappedValue.source))
     }
 
     @ViewBuilder private func linksStep(_ ev: ProcessEvaluation) -> some View {
@@ -168,11 +161,11 @@ private struct StepOne: View {
             StepHeader(number: 1, done: done, title: "What's the idea, in your own words?",
                        hint: "Write it for someone who hasn't read the source. One idea per note.")
             StepBody {
-                TextField("State it as a claim", text: $draft.title, axis: .vertical)
+                TextField("State it as a claim", text: $draft.title, prompt: Placeholder("State it as a claim"), axis: .vertical)
                     .slipboxField(.processClaim)
                     .environment(\.layoutDirection, FieldDirection.of(draft.title))
                 TextField("Explain it. Why is it true? What does it change about what you already know?",
-                          text: $draft.body, axis: .vertical)
+                          text: $draft.body, prompt: Placeholder("Explain it. Why is it true? What does it change about what you already know?"), axis: .vertical)
                     .lineLimit(4...)
                     .slipboxField(.readingBody, invalid: copied)
                     .environment(\.layoutDirection, FieldDirection.of(draft.body))
@@ -202,7 +195,7 @@ private struct StepTwo: View {
                        hint: "File it behind the note it builds on. It takes the next ID in that sequence, permanently.",
                        small: compactTitle)
             StepBody {
-                TextField("Search by ID or words…", text: $draft.q)
+                TextField("Search by ID or words…", text: $draft.q, prompt: Placeholder("Search by ID or words…"))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .slipboxField()
@@ -346,7 +339,7 @@ private struct LinkCard: View {
                     .foregroundStyle(.token(.ink3))
                     .frame(minWidth: 44, minHeight: 44)
             }
-            TextField("Why is this link interesting?", text: $reason, axis: .vertical)
+            TextField("Why is this link interesting?", text: $reason, prompt: Placeholder("Why is this link interesting?"), axis: .vertical)
                 .typeStyle(.reason)
                 .foregroundStyle(.token(.ink3))
                 .environment(\.layoutDirection, FieldDirection.of(reason))
@@ -359,26 +352,6 @@ private struct LinkCard: View {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(.token(.surface).opacity(0.58))
                 .strokeBorder(missing ? .token(.accent) : .fieldBorder, lineWidth: 1)
-        }
-    }
-}
-
-/// "SRC  Author, Title (2017)": the source a literature note's slip was developed from.
-private struct SourceLine: View {
-    let source: Source
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(verbatim: "SRC")
-                .typeStyle(.listID)
-                .foregroundStyle(.token(.blue))
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(.token(.blueBg), in: .rect(cornerRadius: 4, style: .continuous))
-                .accessibilityHidden(true)
-            Text(verbatim: source.year.isEmpty ? "\(source.author), \(source.title)" : "\(source.author), \(source.title) (\(source.year))")
-                .typeStyle(.supporting)
-                .foregroundStyle(.token(.ink4))
         }
     }
 }
@@ -438,7 +411,7 @@ private struct ProcessFooter: View {
     }
 }
 
-/// "Discard: not useful", in the destructive style.
+/// "Discard: not useful": outlined in the accent, clear fill.
 private struct DiscardButton: View {
     var fills = true
     let action: () -> Void
@@ -452,7 +425,7 @@ private struct DiscardButton: View {
                 .frame(maxWidth: fills ? .infinity : nil, minHeight: 44)
                 .background {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(.token(.accent).opacity(0.4), lineWidth: 1)
+                        .strokeBorder(.token(.accent), lineWidth: 1)
                 }
                 .contentShape(.rect(cornerRadius: 12))
         }
@@ -463,8 +436,6 @@ private struct DiscardButton: View {
 private extension TypeStyle {
     /// The claim field: Newsreader Medium 18.
     static let processClaim = TypeStyle(family: .serif, weight: 500, size: 18, lineHeight: 23, textStyle: .body)
-    /// The slip being processed: Newsreader 17.
-    static let processQuote = TypeStyle(family: .serif, weight: 400, size: 17, lineHeight: 24, textStyle: .body)
     /// Step titles on the narrower page A.
     static let processStepTitleSmall = TypeStyle(family: .serif, weight: 500, size: 19, lineHeight: 24, textStyle: .title3)
     /// A linked note's title.

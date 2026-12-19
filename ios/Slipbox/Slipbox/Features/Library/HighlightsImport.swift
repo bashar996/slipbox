@@ -388,7 +388,7 @@ private struct ReadwiseRow: View {
                         .buttonStyle(.slipboxGhost)
                 }
             } else {
-                SecureField("Access token", text: $token)
+                SecureField("Access token", text: $token, prompt: Placeholder("Access token"))
                     .textContentType(.password)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
