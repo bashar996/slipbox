@@ -1,9 +1,10 @@
 // Slipbox desktop: main process. Owns the window, the menu and the slip-box file on disk.
-const { app, BrowserWindow, ipcMain, dialog, Menu, shell, nativeTheme } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, Menu, shell, nativeTheme, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const auth = require('./auth.cjs');
+const setupCapture = require('./capture.cjs');
 
 const DEV_URL = process.env.VITE_DEV_SERVER_URL;
 // SLIPBOX_DATA_DIR lets tests (or a second profile) point at another folder.
@@ -37,6 +38,7 @@ function readBox() {
 }
 
 let lastWritten = null;
+let capture = null;
 function writeBox(json) {
   if (typeof json !== 'string' || json === lastWritten) return { ok: true };
   const file = dataFile(), tmp = file + '.tmp';
@@ -46,6 +48,7 @@ function writeBox(json) {
     if (fs.existsSync(file)) { try { fs.copyFileSync(file, file + '.bak'); } catch (e) {} }
     fs.renameSync(tmp, file);
     lastWritten = json;
+    if (capture) capture.noteSaved(json);
     return { ok: true };
   } catch (e) {
     return { ok: false, error: e.message };
@@ -60,6 +63,54 @@ ipcMain.handle('box:reveal', () => { shell.showItemInFolder(dataFile()); return 
 ipcMain.handle('box:snapshot', (_e, json) => {
   try { const f = path.join(dataDir(), `slipbox.before-sync-${new Date().toISOString().slice(0, 10)}.json`); if (!fs.existsSync(f)) fs.writeFileSync(f, json, 'utf8'); return { ok: true }; }
   catch (e) { return { ok: false, error: e.message }; }
+});
+
+// The Format menu works only while a note's text has focus (HIG: unavailable commands are dimmed).
+ipcMain.on('menu:format', (_e, on) => {
+  const m = Menu.getApplicationMenu(); if (!m) return;
+  for (const id of ['bold', 'italic', 'highlight', 'strike', 'code', 'heading', 'bullet', 'task', 'quote', 'link']) { const it = m.getMenuItemById('fmt:' + id); if (it) it.enabled = !!on; }
+});
+
+// A native context menu for the page (right-click on a note, a slip, a link). The page sends plain
+// items and gets back the id of the one picked, or null. Native menus read out in VoiceOver and
+// open from the keyboard with Shift-F10 or the context-menu key.
+ipcMain.handle('menu:popup', (e, items) => new Promise(resolve => {
+  let picked = null;
+  const build = list => (list || []).map(it => it.separator ? { type: 'separator' } : {
+    label: String(it.label || ''), enabled: it.enabled !== false, type: it.checked != null ? 'checkbox' : 'normal', checked: !!it.checked,
+    submenu: it.submenu ? build(it.submenu) : undefined,
+    click: it.submenu ? undefined : () => { picked = it.id; }
+  });
+  const menu = Menu.buildFromTemplate(build(items));
+  menu.popup({ window: BrowserWindow.fromWebContents(e.sender), callback: () => setImmediate(() => resolve(picked)) });
+}));
+
+// Readwise (D7): the token is kept encrypted with the system keychain (safeStorage) and used only here,
+// so the page never holds it. The page gets the export's JSON pages back.
+const rwFile = () => path.join(dataDir(), 'readwise.token');
+ipcMain.handle('readwise:has', () => fs.existsSync(rwFile()));
+ipcMain.handle('readwise:forget', () => { try { fs.unlinkSync(rwFile()); } catch (e) {} return true; });
+ipcMain.handle('readwise:save', async (_e, token) => {
+  const t = String(token || '').trim(); if (!t) return { ok: false, error: 'Paste your Readwise access token.' };
+  if (!safeStorage.isEncryptionAvailable()) return { ok: false, error: "This computer can't store the token safely." };
+  try { const r = await fetch('https://readwise.io/api/v2/auth/', { headers: { Authorization: `Token ${t}` } }); if (r.status !== 204) return { ok: false, error: "Readwise didn't accept that token." }; }
+  catch (e) { return { ok: false, error: "Couldn't reach Readwise. Check your connection." }; }
+  fs.mkdirSync(dataDir(), { recursive: true }); fs.writeFileSync(rwFile(), safeStorage.encryptString(t), { mode: 0o600 });
+  return { ok: true };
+});
+ipcMain.handle('readwise:fetch', async () => {
+  let token; try { token = safeStorage.decryptString(fs.readFileSync(rwFile())); } catch (e) { return { ok: false, error: 'Connect Readwise first.' }; }
+  const pages = []; let cursor = null;
+  try {
+    for (let i = 0; i < 50; i++) {
+      const url = 'https://readwise.io/api/v2/export/' + (cursor ? `?pageCursor=${encodeURIComponent(cursor)}` : '');
+      const r = await fetch(url, { headers: { Authorization: `Token ${token}` } });
+      if (r.status === 429) { await new Promise(res => setTimeout(res, 1000 * (+r.headers.get('retry-after') || 3))); i--; continue; }
+      if (!r.ok) return { ok: false, error: `Readwise answered ${r.status}.` };
+      const page = await r.json(); pages.push(page); cursor = page.nextPageCursor; if (!cursor) break;
+    }
+  } catch (e) { return { ok: false, error: "Couldn't reach Readwise. Check your connection." }; }
+  return { ok: true, pages };
 });
 
 ipcMain.handle('file:save', async (e, { name, text, filters }) => {
@@ -93,6 +144,8 @@ function defaultName() {
 }
 
 // --- window --------------------------------------------------------------
+const pageUrl = hash => (DEV_URL || require('url').pathToFileURL(path.join(__dirname, '..', 'dist', 'index.html')).href) + hash;
+function showWin() { if (!win) createWindow(); else { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } }
 let win = null;
 function createWindow() {
   win = new BrowserWindow({
@@ -109,8 +162,9 @@ function createWindow() {
   // Never open other pages inside the app; send real links to the browser.
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (ev, url) => { if (url !== win.webContents.getURL()) ev.preventDefault(); });
-  if (DEV_URL) win.loadURL(DEV_URL); else win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
-  win.on('closed', () => { win = null; });
+  win.loadURL(pageUrl(''));
+  // The hidden ⌥Space panel is a window too; outside macOS closing the main window still quits.
+  win.on('closed', () => { win = null; if (process.platform !== 'darwin') app.quit(); });
 }
 
 function buildMenu() {
@@ -120,8 +174,10 @@ function buildMenu() {
     ...(mac ? [{ role: 'appMenu' }] : []),
     { label: 'File', submenu: [
       { label: 'New Fleeting Note', accelerator: 'CmdOrCtrl+N', click: send('capture') },
+      { label: 'Quick Capture Anywhere', accelerator: process.platform === 'darwin' ? 'Alt+Space' : 'CmdOrCtrl+Shift+Space', registerAccelerator: false, click: () => capture && capture.openCapture() },
       { label: 'Search or Jump to ID…', accelerator: 'CmdOrCtrl+K', registerAccelerator: false, click: send('search') }, // the page handles ⌘K itself, everywhere
       { type: 'separator' },
+      { label: 'Import Highlights…', accelerator: 'CmdOrCtrl+Shift+I', click: send('importHighlights') },
       { label: 'Download a Backup…', accelerator: 'CmdOrCtrl+Shift+S', click: send('backup') },
       { label: 'Export as Markdown…', click: send('exportMd') },
       { label: 'Show Data File', click: () => shell.showItemInFolder(dataFile()) },
@@ -130,6 +186,21 @@ function buildMenu() {
       ...(mac ? [] : [{ type: 'separator' }, { role: 'quit' }])
     ] },
     { role: 'editMenu' },
+    // Formatting in a note's text (D1). Same Markdown as the iPhone; the page applies it to the open editor.
+    { label: 'Format', submenu: [
+      { label: 'Bold', accelerator: 'CmdOrCtrl+B', click: send('fmt:bold'), id: 'fmt:bold', enabled: false },
+      { label: 'Italic', accelerator: 'CmdOrCtrl+I', click: send('fmt:italic'), id: 'fmt:italic', enabled: false },
+      { label: 'Highlight', accelerator: 'CmdOrCtrl+Shift+H', click: send('fmt:highlight'), id: 'fmt:highlight', enabled: false },
+      { label: 'Strikethrough', accelerator: 'CmdOrCtrl+Shift+X', click: send('fmt:strike'), id: 'fmt:strike', enabled: false },
+      { label: 'Code', accelerator: 'CmdOrCtrl+E', click: send('fmt:code'), id: 'fmt:code', enabled: false },
+      { type: 'separator' },
+      { label: 'Heading', accelerator: 'CmdOrCtrl+Alt+1', click: send('fmt:heading'), id: 'fmt:heading', enabled: false },
+      { label: 'Bulleted List', accelerator: 'CmdOrCtrl+Shift+7', click: send('fmt:bullet'), id: 'fmt:bullet', enabled: false },
+      { label: 'Checklist', accelerator: 'CmdOrCtrl+Shift+L', click: send('fmt:task'), id: 'fmt:task', enabled: false },
+      { label: 'Quote', accelerator: "CmdOrCtrl+'", click: send('fmt:quote'), id: 'fmt:quote', enabled: false },
+      { type: 'separator' },
+      { label: 'Link to a Note…', accelerator: 'CmdOrCtrl+L', click: send('fmt:link'), id: 'fmt:link', enabled: false }
+    ] },
     { label: 'View', submenu: [
       { label: 'Toggle Sidebar', accelerator: 'CmdOrCtrl+\\', click: send('sidebar') },
       { label: 'Toggle Focus Mode', accelerator: 'CmdOrCtrl+Shift+F', click: send('focus') },
@@ -155,7 +226,9 @@ if (!app.requestSingleInstanceLock()) {
     auth.setup(() => win);
     buildMenu();
     createWindow();
-    app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
+    capture = setupCapture({ getWin: () => win, showWin, readBox, writeBox, pageUrl, preload: path.join(__dirname, 'preload.cjs'), bg: () => (nativeTheme.shouldUseDarkColors ? BG.dark : BG.light) });
+    capture.start();
+    app.on('activate', () => { if (!win) createWindow(); });
   });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 }

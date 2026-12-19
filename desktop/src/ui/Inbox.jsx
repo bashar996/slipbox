@@ -55,20 +55,43 @@ function Process({ v }) {
   );
 }
 
+// Sort (D5): the slip-box outline as drop targets. On a note: file under it; with ⌥: link to it.
+function SortTree({ v }) {
+  const S = v.SORT, row = r => (
+    <div key={r.id || 'top'} data-sort-row={r.id || 'top'} onDragOver={r.over} onDragLeave={r.leave} onDrop={r.drop} style={sx(`display:flex;align-items:baseline;gap:10px;padding:7px 12px 7px ${12 + r.pad}px;border-radius:10px;border:1.5px solid ${r.target ? 'var(--accent)' : 'transparent'};background:${r.target ? 'rgba(var(--accent-rgb),.08)' : 'transparent'};transition:background .12s`)}>
+      <span style={sx("flex:none;min-width:28px;font:600 11.5px 'JetBrains Mono';color:var(--accent)")}>{r.id || '+'}</span>
+      <span style={sx(`flex:1;min-width:0;font:400 17px/1.3 'Newsreader';color:${r.id ? 'var(--ink)' : 'var(--ink-4)'};font-style:${r.id ? 'normal' : 'italic'}`)}>{r.title}</span>
+      {r.target && <span style={sx("flex:none;font:600 12px 'Hanken Grotesk';color:var(--accent)")}>{r.label}</span>}
+    </div>
+  );
+  return (
+    <section aria-label="Slip-box: drop slips here" style={sx('padding:22px 22px 30px;display:flex;flex-direction:column;gap:2px')}>
+      <div style={sx('display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 12px 10px')}><span style={sx("font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:var(--muted)")}>Slip-box</span><span style={sx('font-size:12.5px;color:var(--ink-4)')}>Drop on a note to file under it · hold ⌥ to link</span></div>
+      {S.rows.map(row)}
+      {row(S.top)}
+    </section>
+  );
+}
+
 export function InboxView({ v }) {
   const { P, L } = v;
   return (
     <div style={sx(`flex:1;min-height:0;display:grid;grid-template-columns:${L.twoCols};gap:14px;overflow:${L.scrollOuter};align-content:start;grid-auto-rows:${L.rows}`)}>
       <aside style={sx(`display:${P.listDisplay};min-height:0;overflow:${L.panelOverflow};padding:20px 16px;flex-direction:column;gap:10px;${GLASS}`)}>
-        <div style={sx('display:flex;flex-direction:column;gap:4px;padding:0 4px 8px')}><span style={sx("font:600 15px 'Hanken Grotesk'")}>Inbox</span><span style={sx('font-size:12.5px;line-height:1.45;color:var(--ink-4)')}>Fleeting notes are reminders, not knowledge. Process each within a day or two, or let it go.</span></div>
+        <div style={sx('display:flex;flex-direction:column;gap:8px;padding:0 4px 8px')}><div style={sx('display:flex;justify-content:space-between;align-items:center;gap:8px')}><span style={sx("font:600 15px 'Hanken Grotesk'")}>Inbox · {v.inboxCount}</span>
+          <div role="radiogroup" aria-label="Inbox mode" style={sx('display:flex;gap:2px;padding:3px;border-radius:9px;background:rgba(var(--ink-rgb),.06)')}>{v.modes.map(m => <button key={m.key} role="radio" aria-checked={m.on} onClick={m.pick} style={sx(`border:0;border-radius:7px;padding:4px 11px;min-height:26px;font:${m.on ? 600 : 500} 12.5px 'Hanken Grotesk';cursor:pointer;background:${m.on ? 'rgba(var(--paper-rgb),.95)' : 'transparent'};color:${m.on ? 'var(--ink)' : 'var(--ink-4)'};box-shadow:${m.on ? '0 1px 3px rgba(var(--shadow-rgb),.12)' : 'none'}`)}>{m.label}</button>)}</div></div><span style={sx('font-size:12.5px;line-height:1.45;color:var(--ink-4)')}>Fleeting notes are reminders, not knowledge. Process each within a day or two, or let it go.</span></div>
+        <div role="listbox" aria-label="Slips" aria-multiselectable={v.sortMode || undefined} style={sx('display:flex;flex-direction:column;gap:10px')}>
         {v.fleet.map(f => (
-          <div key={f.key} onClick={f.pick} className="hv-lift" style={sx(`background:${f.bg};border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;cursor:pointer;box-shadow:${f.ring};transition:box-shadow .2s ease,background-color .2s ease,transform .2s ease;animation:rise .4s cubic-bezier(.2,.75,.2,1) both;animation-delay:${f.delay}`)}><div style={sx("font:400 15px/1.35 'Newsreader';overflow-wrap:anywhere")}>{f.text}</div><div style={sx("display:flex;justify-content:space-between;gap:8px;font:500 11px 'JetBrains Mono';color:var(--ink-4)")}><span>{f.origin}</span><span style={sx(`color:${f.agoColor}`)}>{f.agoText}</span></div></div>
+          <div key={f.key} data-slip={f.key} role="option" aria-selected={v.sortMode ? f.selected : undefined} tabIndex={0} onClick={f.click} onKeyDown={f.keyDown} onContextMenu={f.menu} draggable={f.draggable} onDragStart={f.drag} className="hv-lift" style={sx(`background:${f.bg};border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;cursor:${f.draggable ? 'grab' : 'pointer'};box-shadow:${f.ring};transition:box-shadow .2s ease,background-color .2s ease,transform .2s ease;animation:rise .4s cubic-bezier(.2,.75,.2,1) both;animation-delay:${f.delay}`)}><div style={sx('display:flex;gap:9px;align-items:baseline')}><span aria-hidden="true" style={sx('flex:none;width:12px;text-align:center;font-size:12px;color:var(--ink-4)')}>{f.glyph}</span><div style={sx("font:400 15px/1.35 'Newsreader';overflow-wrap:anywhere;flex:1")}>{f.text}</div></div><div style={sx("display:flex;justify-content:space-between;gap:8px;font:500 11px 'JetBrains Mono';color:var(--ink-4);padding-left:21px")}><span>{f.origin}{f.hasDraft && <span style={sx('color:var(--accent)')}> · {f.draftText}</span>}</span><span style={sx(`color:${f.agoColor}`)}>{f.agoText}</span></div></div>
         ))}
+        </div>
+        {v.sortMode && !v.inboxEmpty && <span style={sx('margin-top:auto;padding:8px 4px 0;font-size:12px;line-height:1.45;color:var(--muted)')}>{v.SORT.selCount > 1 ? `${v.SORT.selCount} selected. Drag them together.` : 'Select several with ⌘-click, then drag them together.'} Hold ⌥ to link instead of file. Right-click for File Under… without dragging.</span>}
         {v.inboxEmpty && <div style={sx('display:flex;flex-direction:column;gap:6px;padding:8px 4px')}><span style={sx("font:italic 400 17px/1.4 'Newsreader';color:var(--ink-3)")}>Inbox zero.</span><span style={sx('font-size:12.5px;color:var(--ink-4)')}>Go read something. Press N when a thought arrives.</span></div>}
       </aside>
       <main style={sx(`min-height:0;overflow:${L.panelOverflow};${PAPER}`)}>
-        {P.none && <div style={sx("min-height:280px;display:grid;place-items:center;padding:40px;text-align:center;font:italic 400 18px/1.5 'Newsreader';color:var(--ink-4)")}>Pick a slip to process it.</div>}
-        {P.active && <Process v={v} />}
+        {v.sortMode && <SortTree v={v} />}
+        {!v.sortMode && P.none && <div style={sx("min-height:280px;display:grid;place-items:center;padding:40px;text-align:center;font:italic 400 18px/1.5 'Newsreader';color:var(--ink-4)")}>Pick a slip to process it.</div>}
+        {!v.sortMode && P.active && <Process v={v} />}
       </main>
     </div>
   );
