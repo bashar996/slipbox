@@ -8,10 +8,10 @@
     "build": "vite build",
     "start": "vite build && electron .",
     "dist": "vite build && electron-builder",
-    "test": "vite build && node scripts/smoke.mjs",
+    "test": "vite build && node scripts/smoke.mjs && node scripts/features.mjs",
     "icon": "node scripts/icon.mjs",
     "test:sync": "vite build && npx --yes firebase-tools@15 emulators:exec --only auth,firestore --project demo-slipbox --config firebase/firebase.json \"node scripts/sync-e2e.mjs\"",
-    "test:unit": "node --test src/sync/model.test.mjs src/core.test.mjs"
+    "test:unit": "node --test src/sync/model.test.mjs src/core.test.mjs src/format.test.mjs src/suggest.test.mjs src/highlights.test.mjs src/graphFilter.test.mjs"
   },
   "author": "Slipbox",
   "license": "UNLICENSED",
@@ -50,7 +50,10 @@
         "dmg",
         "zip"
       ],
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "extendInfo": {
+        "NSAppleEventsUsageDescription": "When you press ⌥Space, Slipbox reads the title and address of the page in front (Safari or Chrome), so a quick note remembers where it came from."
+      }
     },
     "win": {
       "target": [
@@ -65,6 +68,22 @@
       ],
       "category": "Office",
       "icon": "build/icon.png"
-    }
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "txt",
+          "md",
+          "webloc",
+          "pdf"
+        ],
+        "name": "Text, link or PDF",
+        "role": "Viewer",
+        "rank": "Alternate"
+      }
+    ]
+  },
+  "dependencies": {
+    "pdfjs-dist": "^5.7.284"
   }
 }

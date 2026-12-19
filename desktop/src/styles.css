@@ -79,3 +79,68 @@ button:active:not(:disabled){transform:scale(.97)}
 
 /* macOS: the 38px strip under the traffic lights moves the window */
 .drag{-webkit-app-region:drag}
+
+/* --- Live Markdown (D1). Shared by the editor (.sbx-ed) and the reading view (.sbx-fmt). ------------- */
+.sbx-ed{outline:0;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:var(--accent);min-height:220px;cursor:text}
+.sbx-ed[data-empty="1"]::before{content:attr(data-placeholder);color:var(--faint);position:absolute;pointer-events:none}
+.sbx-ed .ln{border-radius:6px;padding:0 6px;margin:0 -6px;transition:background-color .15s ease}
+.sbx-ed .ln.cur{background:rgba(var(--ink-rgb),.045)}
+.sbx-ed .mk{display:none}
+.sbx-ed .ln.cur .mk{display:inline;color:var(--faint);font-weight:400;font-style:normal;text-decoration:none;background:transparent}
+.sbx-fmt .b,.sbx-ed .b{font-weight:650}
+.sbx-fmt .i,.sbx-ed .i{font-style:italic}
+.sbx-fmt .s,.sbx-ed .s{text-decoration:line-through;text-decoration-color:rgba(var(--ink-rgb),.55)}
+.sbx-fmt .m,.sbx-ed .m{background:var(--hl);border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sbx-fmt .c,.sbx-ed .c{font-family:'JetBrains Mono';font-size:.8em;background:rgba(var(--ink-rgb),.06);border-radius:4px;padding:0 3px}
+.sbx-ed .l{font-family:'JetBrains Mono';font-size:.78em;font-weight:600;color:var(--accent)}
+.sbx-ed .ln:not(.cur) .l:not(.mk){background:rgba(var(--accent-rgb),.07);padding:1px 5px;border-radius:4px}
+.sbx-ed .ln.cur .l.mk{color:var(--accent)}
+/* line kinds: headings grow, quotes get a rule, list and task markers draw as a bullet or a box */
+.sbx-ed .k-h{font-weight:600;line-height:1.25}
+.sbx-ed .h1,.sbx-fmt .h1{font-size:1.3em}.sbx-ed .h2,.sbx-fmt .h2{font-size:1.16em}.sbx-ed .h3,.sbx-fmt .h3{font-size:1.05em}
+.sbx-ed .ln:not(.cur) .pfx-h{display:none}
+.sbx-ed .k-q,.sbx-fmt .k-q{border-left:2px solid var(--accent);border-radius:0;padding-left:12px;margin-left:0;color:var(--ink-3);font-style:italic}
+.sbx-ed .ln:not(.cur) .pfx-q{display:none}
+.sbx-ed .pfx{color:var(--faint)}
+.sbx-ed .ln:not(.cur) .pfx-li,.sbx-ed .ln:not(.cur) .pfx-task{position:relative;color:transparent;display:inline-block;white-space:pre}
+.sbx-ed .ln:not(.cur) .pfx-li::before{content:'•';position:absolute;left:.15em;color:var(--ink-4)}
+.sbx-ed .ln:not(.cur) .pfx-task::before{content:'';position:absolute;left:.05em;top:50%;width:.8em;height:.8em;transform:translateY(-50%);border:1.5px solid var(--ink-4);border-radius:4px;box-sizing:border-box;cursor:pointer}
+.sbx-ed .ln.k-done:not(.cur) .pfx-task::before{background:var(--ink);border-color:var(--ink)}
+.sbx-ed .ln.k-done:not(.cur) .pfx-task::after{content:'✓';position:absolute;left:.2em;top:50%;transform:translateY(-52%);font-size:.6em;color:var(--paper)}
+.sbx-ed .ln.k-done:not(.cur){color:var(--muted)}
+/* reading view */
+.sbx-fmt .l{font-family:'JetBrains Mono';font-size:.78em;font-weight:600;background:rgba(var(--accent-rgb),.07);padding:1px 5px;border-radius:4px}
+.sbx-fmt .rl{display:block}
+.sbx-fmt .k-li,.sbx-fmt .k-task{display:flex;gap:.5em}
+.sbx-fmt .k-li::before{content:'•';color:var(--ink-4)}
+.sbx-fmt .box{flex:none;width:.8em;height:.8em;margin-top:.38em;border:1.5px solid var(--ink-4);border-radius:4px;box-sizing:border-box;display:grid;place-items:center;font-size:.6em;color:var(--paper)}
+.sbx-fmt .k-done .box{background:var(--ink);border-color:var(--ink)}
+.sbx-fmt .k-done{color:var(--muted)}
+.sbx-fmt .k-h{font-weight:600}
+
+/* Link type chip (D2): a native pop-up button dressed as a quiet chip. */
+.lt-chip { flex: none; appearance: none; -webkit-appearance: none; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 1px 4px; font: 500 11.5px 'Hanken Grotesk'; cursor: pointer; max-width: 96px; }
+.lt-chip:hover, .lt-chip:focus-visible { border-color: rgba(var(--ink-rgb), .18); background: rgba(var(--glass), .6); }
+
+/* Side panel map (D3): each dot is a real button with its ID. */
+.map-dot { position: absolute; transform: translate(-50%, -9px); display: flex; flex-direction: column; align-items: center; gap: 3px; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.map-dot .dot { width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; background: var(--paper); border: 1.5px solid rgba(var(--ink-rgb), .55); box-shadow: 0 0 0 3px rgba(var(--paper-rgb), .9); transition: transform .15s; }
+.map-dot .dot[data-center] { width: 18px; height: 18px; background: var(--accent); border-color: var(--accent); }
+.map-dot .id { font: 600 10px 'JetBrains Mono'; color: var(--ink-3); background: rgba(var(--paper-rgb), .9); padding: 0 3px; border-radius: 3px; }
+.map-dot:hover .dot, .map-dot:focus-visible .dot { transform: scale(1.25); }
+.map-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* Split view (D4): the divider and the face-off pill. */
+.split-div { position: relative; cursor: col-resize; display: flex; justify-content: center; outline: none; touch-action: none; }
+.split-div::before { content: ''; width: 2px; margin: 18px 0; border-radius: 2px; background: rgba(var(--ink-rgb), .08); transition: background .15s; }
+.split-div:hover::before, .split-div:focus-visible::before { background: rgba(var(--accent-rgb), .55); }
+.faceoff-pill { position: absolute; top: 25px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap; background: var(--accent); color: var(--on-accent); font: 600 12.5px 'Hanken Grotesk'; padding: 6px 12px; border-radius: 16px; box-shadow: 0 6px 16px rgba(var(--accent-rgb), .3); pointer-events: none; }
+.faceoff-pill.done { background: var(--green); box-shadow: 0 6px 16px rgba(var(--green-rgb), .3); }
+
+/* Quick capture panel (D6): the whole window is the card. */
+html.qc-page, html.qc-page body { background: transparent !important; overflow: hidden; }
+.qc { box-sizing: border-box; height: 100vh; padding: 18px 20px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; border-radius: 16px; background: rgba(var(--paper-rgb), .9); border: 1px solid rgba(var(--glass), .8); -webkit-app-region: drag; font-family: 'Hanken Grotesk', system-ui; }
+.qc textarea, .qc button { -webkit-app-region: no-drag; }
+.qc-key { display: flex; align-items: center; gap: 5px; background: transparent; border: 0; padding: 2px 4px; font: 500 12.5px 'Hanken Grotesk'; color: var(--ink-4); cursor: pointer; }
+.qc-key kbd { font: 500 11px 'JetBrains Mono'; border: 1px solid rgba(var(--ink-rgb), .2); border-radius: 4px; padding: 0 5px; background: rgba(var(--glass), .6); }
+@keyframes sheet{from{opacity:.4;transform:translate3d(0,-24px,0)}to{opacity:1;transform:none}}

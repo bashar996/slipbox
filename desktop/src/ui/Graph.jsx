@@ -18,11 +18,11 @@ export function GraphView({ v }) {
           <div style={sx('position:absolute;inset:6% 7% 10%')}>
             {G.edgesEl}
             <div style={sx('position:absolute;inset:0;z-index:1;pointer-events:none')}>
-              {G.nodes.map(n => n.hasLabel && <span key={n.id} style={sx(`position:absolute;left:${n.left};top:${n.top};transform:${n.labelTf};z-index:${n.labelZ};width:max-content;max-width:${n.labelMax};text-align:${n.labelAlign};font:500 12px/1.25 'Newsreader';color:var(--ink-1);background:${n.labelBg};padding:2px 6px;border-radius:5px;box-shadow:0 1px 3px rgba(var(--shadow-rgb),.08);transition:left .4s ease,top .4s ease`)}>{n.label}</span>)}
+              {G.nodes.map(n => n.hasLabel && <span key={n.id} style={sx(`opacity:${n.op};position:absolute;left:${n.left};top:${n.top};transform:${n.labelTf};z-index:${n.labelZ};width:max-content;max-width:${n.labelMax};text-align:${n.labelAlign};font:500 12px/1.25 'Newsreader';color:var(--ink-1);background:${n.labelBg};padding:2px 6px;border-radius:5px;box-shadow:0 1px 3px rgba(var(--shadow-rgb),.08);transition:left .4s ease,top .4s ease`)}>{n.label}</span>)}
             </div>
             <div style={sx('position:absolute;inset:0;z-index:2;pointer-events:none')}>
               {G.nodes.map(n => (
-                <div key={n.id} onClick={n.pick} onDoubleClick={n.open} title={n.fullTitle} role="button" aria-label={n.fullTitle} style={sx(`position:absolute;left:${n.left};top:${n.top};transform:${n.tf};z-index:${n.z};display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;pointer-events:auto;transition:left .4s ease,top .4s ease`)}>
+                <div key={n.id} onClick={n.pick} onDoubleClick={n.open} title={n.fullTitle} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') n.open(e); else if (e.key === ' ') { e.preventDefault(); n.pick(e); } }} aria-label={n.fullTitle + (n.dim ? ', filtered out' : '')} data-dim={n.dim ? '1' : '0'} style={sx(`opacity:${n.op};position:absolute;left:${n.left};top:${n.top};transform:${n.tf};z-index:${n.z};display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;pointer-events:auto;transition:left .4s ease,top .4s ease,opacity .2s ease`)}>
                   <span style={sx(`width:${n.size};height:${n.size};border-radius:50%;background:${n.bg};border:1.5px ${n.bstyle} ${n.border};box-sizing:border-box;box-shadow:0 0 0 3px rgba(var(--paper-rgb),.9),0 2px 6px rgba(var(--shadow-rgb),.15)`)} />
                   <span style={sx(`font:600 10.5px 'JetBrains Mono';color:${n.idColor};background:rgba(var(--paper-rgb),.9);padding:0 4px;border-radius:3px`)}>{n.id}</span>
                 </div>
@@ -41,12 +41,13 @@ export function GraphView({ v }) {
           <div style={sx('display:flex;gap:8px;flex-wrap:wrap;margin-top:4px')}><button onClick={G.open} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:7px 12px;min-height:34px;font:600 12.5px 'Hanken Grotesk';cursor:pointer")}>Open note</button>{G.canCenter && <button onClick={G.recenter} style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.18);border-radius:8px;padding:7px 12px;min-height:34px;font:500 12.5px 'Hanken Grotesk';color:var(--ink-3);cursor:pointer")}>Center here</button>}</div>
           <span style={sx('font-size:11.5px;color:var(--muted)')}>Tip: double-click a node to open it.</span>
         </section>
+        <Filters F={G.filter} />
         <section style={sx('display:flex;flex-direction:column;gap:8px')}>
           <span style={sx(LABEL)}>Legend</span>
-          <span style={sx('display:flex;gap:10px;align-items:center')}><span style={sx('width:26px;height:1.5px;background:rgba(var(--ink-rgb),.5)')} />Sequence (Folgezettel)</span>
-          <span style={sx('display:flex;gap:10px;align-items:center')}><span style={sx('width:26px;border-top:1.5px dashed var(--accent)')} />Link with a reason</span>
+          <span style={sx('display:flex;gap:10px;align-items:center')}><span style={sx('width:26px;border-top:1.5px dashed var(--ink-3)')} />Link with a reason, no type</span>
           <span style={sx('display:flex;gap:10px;align-items:center')}><span style={sx('width:26px;border-top:1.5px dotted rgba(var(--accent-rgb),.5)')} />Link without a reason</span>
           <span style={sx('display:flex;gap:10px;align-items:center')}><span style={sx('width:10px;height:10px;border-radius:50%;border:1.5px dashed var(--faint);margin:0 8px')} />Island</span>
+          <span style={sx('display:flex;gap:10px;align-items:center')}><span style={sx('width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);opacity:.22;margin:0 8px')} />Filtered out (dimmed)</span>
         </section>
         {G.hasIslands && (
           <section style={sx('display:flex;flex-direction:column;gap:6px')}>
@@ -56,5 +57,39 @@ export function GraphView({ v }) {
         )}
       </aside>
     </div>
+  );
+}
+
+// D8 Graph filters. Toggle buttons (aria-pressed) for Show and Links; a radio group for Around.
+// Every chip is a real button, so the whole bar works from the keyboard and VoiceOver.
+const CHIP = 'display:inline-flex;align-items:center;gap:7px;border-radius:8px;padding:5px 9px;min-height:28px;font:500 12px \'Hanken Grotesk\';cursor:pointer';
+const chip = on => sx(`${CHIP};border:1px solid ${on ? 'rgba(var(--ink-rgb),.28)' : 'rgba(var(--ink-rgb),.1)'};background:${on ? 'var(--card)' : 'transparent'};color:${on ? 'var(--ink)' : 'var(--muted)'}`);
+function Filters({ F }) {
+  const group = (label, kids) => (
+    <div style={sx('display:flex;flex-direction:column;gap:6px')}>
+      <span style={sx('font:600 11px \'Hanken Grotesk\';color:var(--ink-3)')}>{label}</span>
+      <div style={sx('display:flex;flex-wrap:wrap;gap:5px')}>{kids}</div>
+    </div>
+  );
+  return (
+    <section aria-label="Graph filters" style={sx('display:flex;flex-direction:column;gap:10px')}>
+      <div style={sx('display:flex;justify-content:space-between;align-items:baseline;gap:8px')}>
+        <span style={sx(LABEL)}>Filters</span>
+        {F.active && <span role="status" style={sx('font-size:12px;color:var(--ink-3)')}>{F.count}</span>}
+      </div>
+      {group('Show', F.show.map(c => <button key={c.key} aria-pressed={c.on} onClick={c.toggle} style={chip(c.on)}>{c.on && <span aria-hidden="true">✓</span>}{c.label}</button>))}
+      {group('Links', F.edges.map(c => (
+        <button key={c.key} aria-pressed={c.on} aria-label={`${c.label} links`} data-kind={c.key} onClick={c.toggle} style={chip(c.on)}>
+          <span aria-hidden="true" style={sx(`width:18px;border-top:2px ${c.line} ${c.color};opacity:${c.on ? 1 : .35}`)} />{c.label}
+        </button>
+      )))}
+      <div role="radiogroup" aria-label="Around" style={sx('display:flex;flex-direction:column;gap:6px')}>
+        <span style={sx('font:600 11px \'Hanken Grotesk\';color:var(--ink-3)')}>Around</span>
+        <div style={sx('display:flex;flex-wrap:wrap;gap:5px')}>
+          {F.around.map(c => <button key={c.key} role="radio" aria-checked={c.on} onClick={c.pick} style={chip(c.on)}>{c.label}</button>)}
+        </div>
+      </div>
+      {F.active && <button onClick={F.clear} style={sx("align-self:flex-start;background:transparent;border:0;padding:2px 0;font:600 12.5px 'Hanken Grotesk';color:var(--accent);cursor:pointer")}>Clear filters</button>}
+    </section>
   );
 }
