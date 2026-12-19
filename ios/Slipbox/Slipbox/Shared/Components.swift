@@ -113,30 +113,40 @@ extension String {
 
 // MARK: Buttons
 
-/// The primary button: ink fill, paper label. "File as 2a3", "Save to inbox".
+/// The primary button: the accent fill with `on-accent` text. "File as 2a3", "Save to inbox".
+/// Disabled, it is a dashed outline on a quiet fill with a readable label (Lamplight), not a faded
+/// accent: 5.7:1 in dark, 5.9:1 in light.
 struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         configuration.label
             .typeStyle(.controlStrong)
-            .foregroundStyle(.token(.paper))
+            .foregroundStyle(.token(isEnabled ? .onAccent : .offLabel))
             .padding(.horizontal, 18)
             .frame(minHeight: 44)
-            .background(.token(.ink), in: .rect(cornerRadius: 10, style: .continuous))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.4)
+            .background {
+                if isEnabled {
+                    shape.fill(.token(.accent))
+                } else {
+                    shape.fill(.token(.offFill))
+                        .strokeBorder(.token(.edge), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                }
+            }
+            .opacity(configuration.isPressed ? 0.85 : 1)
     }
 }
 
-/// The accent button, for the thing that needs you and for destructive actions. Text on a rust fill
-/// is `surface`, which is near-black in dark (section 8).
+/// The accent button, for the thing that needs you and for destructive actions. Text on the accent
+/// is `on-accent`: white in light, near-black in dark.
 struct AccentButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .typeStyle(.controlStrong)
-            .foregroundStyle(.token(.surface))
+            .foregroundStyle(.token(.onAccent))
             .padding(.horizontal, 18)
             .frame(minHeight: 44)
             .background(.token(.accent), in: .rect(cornerRadius: 10, style: .continuous))
@@ -203,6 +213,12 @@ struct Card<Content: View>: View {
                     .strokeBorder(.token(border), lineWidth: 1)
             }
     }
+}
+
+/// A text field's placeholder in `faint` (5.2:1 on the panel in dark) instead of the system's dimmer
+/// placeholder grey (Lamplight).
+func Placeholder(_ key: LocalizedStringKey) -> Text {
+    Text(key).foregroundStyle(.token(.faint))
 }
 
 /// A text field on the page, in the house style.

@@ -71,7 +71,7 @@ struct SettingsView: View {
                 Text("This replaces everything with \(notes) notes, \(slips) slips and \(sources) sources from \(pending.fileName). Download a backup first if you're unsure.")
             }
             .alert("Delete every note?", isPresented: $confirmingDelete) {
-                TextField("Type delete to confirm", text: $typedConfirmation)
+                TextField("Type delete to confirm", text: $typedConfirmation, prompt: Placeholder("Type delete to confirm"))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                 Button("Delete everything", role: .destructive) { deleteAll() }

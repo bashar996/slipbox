@@ -88,7 +88,7 @@ struct ProjectDraftView: View {
                     .typeStyle(.supporting)
                     .foregroundStyle(.token(.ink4))
             }
-            TextField("Working title", text: Binding { p.title } set: { store.setProjectTitle(p.id, $0) }, axis: .vertical)
+            TextField("Working title", text: Binding { p.title } set: { store.setProjectTitle(p.id, $0) }, prompt: Placeholder("Working title"), axis: .vertical)
                 .typeStyle(posture.isRegular ? .noteTitleOpen : .noteTitle)
                 .foregroundStyle(.token(.ink))
                 .accessibilityLabel(Text("Working title"))
@@ -204,7 +204,7 @@ private struct DraftBridgeRow: View {
                     .typeStyle(.sectionLabel)
                     .foregroundStyle(.token(.ink3))
                 TextField("Write the sentence that gets the reader from one note to the next.",
-                          text: Binding { text } set: { store.setBridgeText(in: projectId, at: item, $0) }, axis: .vertical)
+                          text: Binding { text } set: { store.setBridgeText(in: projectId, at: item, $0) }, prompt: Placeholder("Write the sentence that gets the reader from one note to the next."), axis: .vertical)
                     .typeStyle(.readingBody)
                     .foregroundStyle(.token(.ink1))
                     .environment(\.layoutDirection, text.isRightToLeft ? .rightToLeft : .leftToRight)
