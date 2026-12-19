@@ -101,7 +101,7 @@ struct RevisitView: View {
                 Spacer(minLength: 8)
                 if let days = entry.days, days > 0 {
                     Text("untouched \(days) days")
-                        .font(.caption2.monospaced().weight(.semibold))
+                        .font(.caption2.monospacedDigit().weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -130,7 +130,7 @@ struct RevisitView: View {
     private func small(_ card: WidgetSnapshot.NoteCard) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Revisit").kicker()
-            Text(verbatim: card.id).font(.caption.monospaced().weight(.semibold))
+            Text(verbatim: card.id).font(.caption.monospacedDigit().weight(.semibold))
             CardTitle(card: card, size: 17, lines: 4)
             Spacer(minLength: 0)
         }
@@ -259,7 +259,7 @@ private struct IDChip: View {
     let id: String
     var body: some View {
         Text(verbatim: id)
-            .font(.caption.monospaced().weight(.semibold))
+            .font(.caption.monospacedDigit().weight(.semibold))
             .padding(.horizontal, 6).padding(.vertical, 2)
             .overlay { RoundedRectangle(cornerRadius: 5).strokeBorder(.primary.opacity(0.25)) }
     }

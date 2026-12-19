@@ -58,7 +58,7 @@ struct MarkdownParagraph: View {
 
     private func font(_ s: InlineStyle, heading: Int?) -> Font {
         if s.contains(.code) || s.contains(.link) {
-            return Font(TypeStyle(family: .mono, weight: 600, size: style.size * 0.8, textStyle: style.textStyle).uiFont(for: category) as CTFont)
+            return Font(TypeStyle(family: .code, weight: 600, size: style.size * 0.8, textStyle: style.textStyle).uiFont(for: category) as CTFont)
         }
         let grow: CGFloat = switch heading { case 1: 1.3; case 2: 1.18; case 3: 1.08; default: 1 }
         let bold = s.contains(.bold) || heading != nil

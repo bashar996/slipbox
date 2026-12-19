@@ -367,7 +367,7 @@ struct NotePage: View {
 private struct SourceBadge: View {
     var body: some View {
         Text("SRC")
-            .typeStyle(TypeStyle(family: .mono, weight: 500, size: 11, textStyle: .caption2))
+            .typeStyle(TypeStyle(family: .ids, weight: 600, size: 11, textStyle: .caption2))
             .foregroundStyle(.token(.blue))
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
