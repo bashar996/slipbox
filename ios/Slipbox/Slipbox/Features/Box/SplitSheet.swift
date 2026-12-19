@@ -80,7 +80,7 @@ struct SplitSheet: View {
             Text("\(isolatedID(newId)) new")
                 .typeStyle(.sectionLabel)
                 .foregroundStyle(.token(.muted))
-            TextField("State the second idea as a claim", text: $title, axis: .vertical)
+            TextField("State the second idea as a claim", text: $title, prompt: Placeholder("State the second idea as a claim"), axis: .vertical)
                 .slipboxField(.stepTitle)
                 .accessibilityLabel(Text("State the second idea as a claim"))
             prose($moves, placeholder: "Move the second idea here.", label: "Move the second idea here.")
@@ -98,7 +98,7 @@ struct SplitSheet: View {
             .background {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(.token(.surface))
-                    .strokeBorder(.token(.rule), lineWidth: 1)
+                    .strokeBorder(.fieldBorder, lineWidth: 1)
             }
             .accessibilityLabel(Text(label))
     }

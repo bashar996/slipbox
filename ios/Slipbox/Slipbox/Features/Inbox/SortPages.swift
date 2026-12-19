@@ -82,7 +82,7 @@ struct SortOutline: View {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(.token(.ink3))
                         .accessibilityHidden(true)
-                    TextField("Search the slip-box", text: $query)
+                    TextField("Search the slip-box", text: $query, prompt: Placeholder("Search the slip-box"))
                         .typeStyle(.control)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -92,7 +92,7 @@ struct SortOutline: View {
                 .background(.token(.card), in: .rect(cornerRadius: 10, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(.token(.hairlineB), lineWidth: 1)
+                        .strokeBorder(.fieldBorder, lineWidth: 1)
                 }
             }
             .padding(.horizontal, 20)

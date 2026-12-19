@@ -49,7 +49,7 @@ struct GraphFilterPanel: View {
                 if let center {
                     ForEach([1, 2], id: \.self) { steps in
                         let here = GraphFilter.Around.note(center, steps: steps)
-                        chip(steps == 1 ? Text("\(isolatedID(center)) · 1 step") : Text("\(isolatedID(center)) · \(steps) steps"),
+                        chip(Text("\(isolatedID(center)) · \(steps) steps"),
                              on: app.graphFilter.around == here) { app.graphFilter.around = here }
                     }
                 }
@@ -92,10 +92,10 @@ struct GraphFilterPanel: View {
             .typeStyle(.controlStrong)
             .padding(.horizontal, 12)
             .frame(minHeight: 40)
-            .foregroundStyle(on ? Color.token(.paper) : Color.token(.ink2))
+            .foregroundStyle(on ? Color.token(.selLabel) : Color.token(.ink2))
             .background {
-                Capsule().fill(on ? Color.token(.ink) : Color.token(.paper).opacity(0.7))
-                Capsule().strokeBorder(Color.token(.ink).opacity(on ? 0 : 0.35), lineWidth: 1)
+                Capsule().fill(on ? Color.token(.selFill) : Color.clear)
+                Capsule().strokeBorder(Color.token(.edge), lineWidth: 1)
             }
         }
         .buttonStyle(.plain)
@@ -131,9 +131,11 @@ private struct LineSample: View {
             path.addLine(to: CGPoint(x: size.width - 1, y: size.height / 2))
             switch kind {
             case .sequence:
-                context.stroke(path, with: .color(on ? .token(.paper).opacity(0.7) : .token(.ink).opacity(0.5)), lineWidth: 2)
-            case .reason, .noReason:
-                context.stroke(path, with: .color(on ? .token(.paper).opacity(0.8) : .token(.ink3)), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
+                context.stroke(path, with: .color(on ? .token(.selLabel).opacity(0.8) : .token(.graphSeq)), lineWidth: 2)
+            case .reason:
+                context.stroke(path, with: .color(on ? .token(.selLabel).opacity(0.8) : .token(.edge)), lineWidth: 2)
+            case .noReason:
+                context.stroke(path, with: .color(on ? .token(.selLabel).opacity(0.8) : .token(.edge)), style: StrokeStyle(lineWidth: 2, dash: [4, 5]))
             case .typed(let t):
                 context.stroke(path, with: .color(.token(t.color)), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: t.dash))
             }

@@ -165,14 +165,14 @@ struct FaceOffView: View {
     private var resolveCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionLabel("What resolves it?")
-            TextField("State it as a claim", text: $resolution, axis: .vertical)
+            TextField("State it as a claim", text: $resolution, prompt: Placeholder("State it as a claim"), axis: .vertical)
                 .typeStyle(.slip)
                 .focused($resolutionFocused)
                 .padding(12)
                 .background(.token(.card), in: .rect(cornerRadius: 10, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(.token(.hairlineB), lineWidth: 1)
+                        .strokeBorder(.fieldBorder, lineWidth: 1)
                 }
             HStack {
                 SupportingText("It becomes \(isolatedID(newId)), after \(isolatedID(pair.a)), linked to both.")

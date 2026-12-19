@@ -394,21 +394,23 @@ struct GraphCanvas: View, Animatable {
             }
             let hot = edge.a == model.selected || edge.b == model.selected
             let width: CGFloat = hot ? 2.4 : 1.5
+            // Lamplight: sequence lines `graph-seq`, links `edge` (both 3:1 or more on the page), links
+            // without a reason dashed, and every line to the selected note in the accent.
             switch (edge.kind, edge.weak) {
             case (.sequence, _):
-                context.stroke(path, with: .color(.token(.ink).opacity(hot ? 0.95 : 0.45)),
-                               style: StrokeStyle(lineWidth: width, lineCap: .round))
+                context.stroke(path, with: .color(hot ? .token(.accent) : .token(.graphSeq)),
+                               style: StrokeStyle(lineWidth: width + 0.1, lineCap: .round))
             case (.link, _) where edge.type != nil:
                 // Typed links (item 4): the type's colour and stroke, whether or not the reason is written.
                 let t = edge.type!
-                context.stroke(path, with: .color(.token(t.color).opacity(hot ? 1 : 0.8)),
+                context.stroke(path, with: .color(hot ? .token(.accent) : .token(t.color)),
                                style: StrokeStyle(lineWidth: width + 0.4, lineCap: .round, dash: t.dash))
             case (.link, false):
-                context.stroke(path, with: .color(.token(.ink3).opacity(hot ? 0.95 : 0.7)),
-                               style: StrokeStyle(lineWidth: width, lineCap: .butt, dash: [6, 4.5]))
+                context.stroke(path, with: .color(hot ? .token(.accent) : .token(.edge)),
+                               style: StrokeStyle(lineWidth: width, lineCap: .round))
             case (.link, true):
-                context.stroke(path, with: .color(.token(.accent).opacity(hot ? 0.95 : 0.55)),
-                               style: StrokeStyle(lineWidth: width + 0.4, lineCap: .round, dash: [0.1, 5.5]))
+                context.stroke(path, with: .color(hot ? .token(.accent) : .token(.edge)),
+                               style: StrokeStyle(lineWidth: width, lineCap: .butt, dash: [4, 5]))
             }
         }
     }
@@ -619,14 +621,13 @@ struct LegendRow<Label: View>: View {
                 path.addLine(to: CGPoint(x: size.width - 1, y: size.height / 2))
                 switch kind {
                 case .sequence:
-                    context.stroke(path, with: .color(.token(.ink).opacity(0.5)), lineWidth: 1.5)
+                    context.stroke(path, with: .color(.token(.graphSeq)), lineWidth: 1.6)
                 case .reason:
-                    context.stroke(path, with: .color(.token(.ink3).opacity(0.8)), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                    context.stroke(path, with: .color(.token(.edge)), lineWidth: 1.5)
                 case .typed(let t):
                     context.stroke(path, with: .color(.token(t.color)), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: t.dash))
                 case .noReason:
-                    context.stroke(path, with: .color(.token(.accent).opacity(0.6)),
-                                   style: StrokeStyle(lineWidth: 1.9, lineCap: .round, dash: [0.1, 5]))
+                    context.stroke(path, with: .color(.token(.edge)), style: StrokeStyle(lineWidth: 1.5, dash: [4, 5]))
                 }
             }
             .frame(width: 24, height: 6)

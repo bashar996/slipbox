@@ -83,3 +83,13 @@ Notes on capture and import:
 - **Lighter motion.** The design's View Transitions snapshot the frosted-glass panels and stutter. Instead, views fade in (opacity only) while their content settles 6px, the sidebar collapses by animating the grid column, and only the visible screen is recomputed on each change.
 - **macOS title bar.** The title bar is hidden: the window buttons sit on the app's own background in a 38px strip that drags the window. Windows and Linux keep the native bar.
 - **Bundled fonts.** Newsreader, Hanken Grotesk and JetBrains Mono ship with the app, so it looks the same offline.
+
+## Lamplight dark theme (Dec 19)
+
+The same Lamplight pass as the iPhone app, a style change only.
+
+- **Palette.** The dark block in `src/styles.css` (used for Dark and for System when macOS is dark): window #141210, panels #1C1A17, cards #24201C with a #3A352E hairline, field edges #6E675B, text #EEE8DC / #B9B1A3, placeholders #9A9284, one accent #E8795C with #1A1310 on it. No glow, yellow, olive, gold or blue in dark. New tokens in both modes: `--edge`, `--off-fill` / `--off-label`, `--sel-fill` / `--sel-label`, `--nav-on`, `--graph-seq`.
+- **Type.** IDs and metadata are Hanken Grotesk semibold with tabular figures. Only `code` typed in a note stays in JetBrains Mono.
+- **Components.** Primary buttons are the accent (`.sb-primary`); disabled ones are a dashed outline with a readable label. Discard is outlined in the accent. The slip being processed is a quote card (coral “, Newsreader, the source under a hairline with a book symbol), and the blue SRC tag is that same book symbol. Step numbers are 28px rings. Inbox and Review counts are accent badges.
+- **Graph.** Sequence lines #8C8477, untyped links #6E675B, lines to the selected note in the accent; typed links keep their colours. Filter chips use the selected fill.
+- **Light mode** follows the same rules on the warm paper with accent #B23A22; the quote card has no yellow fill.

@@ -460,7 +460,7 @@ private struct LinkCard: View {
             } else {
                 TextField("Why is this link interesting?", text: Binding(
                     get: { store.note(from)?.links.first { $0.to == link.to }?.reason ?? "" },
-                    set: { store.setReason(from: from, to: link.to, reason: $0) }), axis: .vertical)
+                    set: { store.setReason(from: from, to: link.to, reason: $0) }), prompt: Placeholder("Why is this link interesting?"), axis: .vertical)
                     .typeStyle(.reason)
                     .foregroundStyle(.token(.ink))
                     .frame(minHeight: 32)

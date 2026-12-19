@@ -123,7 +123,7 @@ struct AccountSection: View {
 
     @ViewBuilder
     private var form: some View {
-        TextField("you@example.com", text: $email)
+        TextField("you@example.com", text: $email, prompt: Placeholder("you@example.com"))
             .textContentType(.emailAddress)
             .keyboardType(.emailAddress)
             .textInputAutocapitalization(.never)
@@ -131,7 +131,7 @@ struct AccountSection: View {
             .accessibilityLabel(Text("Email"))
             .typeStyle(.control)
         if mode == .password {
-            SecureField("Password", text: $password)
+            SecureField("Password", text: $password, prompt: Placeholder("Password"))
                 .textContentType(.password)
                 .typeStyle(.control)
                 .onSubmit { signIn() }
@@ -176,7 +176,7 @@ struct AccountSection: View {
         Text("We sent a sign-in link to \(email). Open it on this iPhone, or copy the link and paste it here:")
             .typeStyle(.supporting)
             .foregroundStyle(.token(.ink3))
-        TextField("Paste the link from the email", text: $pasted)
+        TextField("Paste the link from the email", text: $pasted, prompt: Placeholder("Paste the link from the email"))
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .keyboardType(.URL)

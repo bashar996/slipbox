@@ -322,7 +322,7 @@ struct NotePage: View {
 
     @ViewBuilder
     private var editor: some View {
-        TextField("State the idea as a claim", text: binding(\.title, store.setTitle), axis: .vertical)
+        TextField("State the idea as a claim", text: binding(\.title, store.setTitle), prompt: Placeholder("State the idea as a claim"), axis: .vertical)
             .typeStyle(titleStyle)
             .foregroundStyle(.token(.ink))
             .focused($titleFocused)
@@ -336,7 +336,7 @@ struct NotePage: View {
             .background {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(.token(.surface).opacity(0.5))
-                    .strokeBorder(.token(.rule), lineWidth: 1)
+                    .strokeBorder(.fieldBorder, lineWidth: 1)
             }
             .accessibilityLabel(Text("Explain it in your own words"))
         HStack(spacing: 8) {
@@ -350,7 +350,7 @@ struct NotePage: View {
             .pickerStyle(.menu)
             .frame(maxWidth: .infinity, alignment: .leading)
             .slipboxField()
-            TextField("p.", text: binding(\.page, store.setPage))
+            TextField("p.", text: binding(\.page, store.setPage), prompt: Placeholder("p."))
                 .frame(width: 64)
                 .slipboxField()
                 .accessibilityLabel(Text("Page"))
@@ -363,15 +363,12 @@ struct NotePage: View {
     }
 }
 
-/// The blue "SRC" mark before a citation.
+/// A book symbol before a citation (Lamplight: no blue SRC tag).
 private struct SourceBadge: View {
     var body: some View {
-        Text("SRC")
-            .typeStyle(TypeStyle(family: .mono, weight: 500, size: 11, textStyle: .caption2))
-            .foregroundStyle(.token(.blue))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(.token(.blueBg), in: .rect(cornerRadius: 4))
+        Image(systemName: "book")
+            .font(.footnote)
+            .foregroundStyle(.token(.muted))
             .accessibilityLabel(Text("Source"))
     }
 }

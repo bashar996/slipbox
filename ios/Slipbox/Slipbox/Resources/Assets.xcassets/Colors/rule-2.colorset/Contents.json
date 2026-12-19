@@ -23,9 +23,9 @@
         "color-space" : "srgb",
         "components" : {
           "alpha" : "1.000",
-          "blue" : "0.251",
-          "green" : "0.282",
-          "red" : "0.302"
+          "blue" : "0.357",
+          "green" : "0.404",
+          "red" : "0.431"
         }
       },
       "idiom" : "universal"

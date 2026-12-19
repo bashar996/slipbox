@@ -155,10 +155,12 @@ struct BoxTab: View {
         editItem(note)
         if posture == .open {
             ToolbarItem(placement: .primaryAction) {
-                // The design labels Focus with its word, not a symbol.
-                Button(app.focus ? "Exit focus" : "Focus") {
+                // Audit: a symbol and its title, as the HIG asks for a rail with room for both.
+                Button(app.focus ? "Exit focus" : "Focus",
+                       systemImage: app.focus ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right") {
                     app.focus.toggle()
                 }
+                .labelStyle(.titleAndIcon)
             }
         }
         ToolbarItem(placement: .primaryAction) {
@@ -171,8 +173,8 @@ struct BoxTab: View {
     private func editItem(_ note: Note) -> some ToolbarContent {
         let editing = NotePage.isEditing(note, app: app)
         return ToolbarItem(placement: .primaryAction) {
-            // The design labels Edit with its word, not a symbol.
-            Button(editing ? "Done" : "Edit") {
+            // Audit: a symbol and its title (Done keeps the system's prominent check).
+            Button(editing ? "Done" : "Edit", systemImage: editing ? "checkmark" : "pencil") {
                 if editing {
                     store.finishEditing(note.id)
                     app.editing = false
@@ -181,17 +183,17 @@ struct BoxTab: View {
                 }
             }
             .keyboardShortcut(editing ? KeyboardShortcut(.return, modifiers: .command) : nil)
+            .labelStyle(.titleAndIcon)
         }
         .visibilityPriority(.high)
     }
 
+    /// Audit: secondary actions go in the system's overflow menu, not a custom "…" button.
     private func moreItem(_ note: Note) -> some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) {
-            Menu("More actions", systemImage: "ellipsis") {
-                Button("Link to…", systemImage: "link") { linkingFrom = SplitTarget(id: note.id) }
-                Button("Split note", systemImage: "square.split.1x2") { splitting = SplitTarget(id: note.id) }
-                Button("Delete", systemImage: "trash", role: .destructive) { deleting = note.id }
-            }
+        ToolbarItemGroup(placement: .secondaryAction) {
+            Button("Link to…", systemImage: "link") { linkingFrom = SplitTarget(id: note.id) }
+            Button("Split note", systemImage: "square.split.1x2") { splitting = SplitTarget(id: note.id) }
+            Button("Delete", systemImage: "trash", role: .destructive) { deleting = note.id }
         }
     }
 
