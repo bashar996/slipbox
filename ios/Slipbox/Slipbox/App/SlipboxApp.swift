@@ -17,6 +17,8 @@ struct SlipboxApp: App {
         // screen through these.
         IntentStore.store = s
         QuickSlipRouter.handler = { request in a.quickSlip = request }
+        // Segments as wide as their words, so "Sequence · Connections · Map" fits page A without truncating.
+        UISegmentedControl.appearance().apportionsSegmentWidthsByContent = true
     }
 
     var body: some Scene {

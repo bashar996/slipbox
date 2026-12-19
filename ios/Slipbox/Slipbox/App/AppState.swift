@@ -13,7 +13,11 @@ enum LibrarySection: String, Codable, Hashable {
 }
 
 /// What page A of the Box tab shows.
-enum BoxSide: String, Codable, Hashable { case sequence, connections }
+enum BoxSide: String, Codable, Hashable { case sequence, connections, map, suggested }
+
+/// The Inbox's two jobs on two pages (item 7): Sort files slips fast by dropping them on the slip-box;
+/// Process writes one slip properly. One page always processes.
+enum InboxMode: String, Codable, Hashable { case sort, process }
 
 /// Where the graph was opened from, so Back returns there and the right tab stays selected.
 enum GraphOrigin: String, Codable, Hashable { case box, library }
@@ -71,6 +75,20 @@ final class AppState {
     /// A "[[" being typed in the note's body, and a suggestion picked for it (item 5).
     var inlineLink: InlineLinkState?
     var inlineLinkPick: InlineLinkPick?
+    /// The note editor whose formatting goes in the bar above the keyboard (item 6); nil when the page
+    /// shows its own rail.
+    var barEditor: MarkdownEditorController?
+    var inboxMode: InboxMode = .process
+    var faceOffPair: FaceOffPair?
+    /// The draft item (a bridge) being written, and one to focus next (item 8).
+    var draftFocus: Int?
+    var draftFocusRequest: Int?
+    /// A note to open "Link to…" for, from the Revisit widget's Link it (item 9).
+    var linkPickerRequest: String?
+    /// Review scrolls to "Haven't seen these in a while" (the Revisit widget with nothing to show).
+    var showRevisitRequest = false
+    /// The graph's filters (item 11). Not saved: the graph opens showing everything.
+    var graphFilter = GraphFilter()
 
     var snapshot: Snapshot {
         Snapshot(tab: tab, currentNote: currentNote, editing: editing, boxSide: boxSide, librarySection: librarySection,
@@ -149,9 +167,13 @@ extension AppState {
             tab = .inbox
         case "note":
             let id = url.lastPathComponent
-            if store.note(id) != nil { open(id, in: store) }
+            if store.note(id) != nil {
+                open(id, in: store)
+                if value("link") == "1" { linkPickerRequest = id }
+            }
         case "revisit":
             tab = .review
+            showRevisitRequest = true
         default:
             break
         }

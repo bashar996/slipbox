@@ -171,3 +171,92 @@ Typing `[[` in a note's body opens suggestions for the text after it, up to the 
 In SlipboxCore: `openInlineLink(in:caret:)`, `completeInlineLink(in:_:id:)` and `inlineLinkSuggestions(_:in:excluding:)` (Text.swift), with offsets in UTF-16 like the Mac app, so D1 can share the rules. Tests: `InlineLinkTests`.
 
 Checked in the Duo simulator: open (page A list, pick 1a) and closed (list above the keyboard, New note “quiet” → `[[2a1a]]`).
+
+## Formatting (item 6)
+
+The body is still plain Markdown text (sync, export and the Mac see the same characters). What changed is how it's written and read:
+
+- **As you type:** `**bold**`, `_italic_` or `*italic*`, `~~strike~~`, `==highlight==`, `` `code` ``, `[[id]]`; lines starting `# `, `> `, `- ` and `- [ ] `. Styles nest and combine on one line (`**bold _italic_ inside**`, `***both***`).
+- **Markers only on the current line:** elsewhere `**`, `_`, `[[` and the rest are hidden and only the styling shows; on the line with the caret they show small and faint. List and checklist markers stay visible, muted.
+- **Select, then style:** selected text gets Bold, Italic, Highlight, Strikethrough and Code at the top of the edit menu. ⌘B and ⌘I work from a keyboard. Styling a styled selection removes the markers.
+- **Symbol rail on the Duo:** with two pages, a column on the note's page while the body has the keyboard: Bold, Italic, Highlight, Heading, List, Quote, Link to note, Code (it scrolls when the keyboard leaves little room). With one page the same controls sit in the bar above the keyboard, before Done. Buttons show which styles are on at the caret (and say so to VoiceOver), and never put the keyboard away.
+- **Reading:** markers are gone; lists get bullets, checklists boxes, quotes a rule, headings weight; `[[id]]` stays a chip that opens the note.
+- No `/` menu: a note is one idea, not a page of blocks.
+
+The editor is a `UITextView` (`Shared/MarkdownEditor.swift`), since SwiftUI's text field can't style text as it's typed. It never changes characters on its own: smart quotes, dashes and smart insert are off, and the store's copy is only pushed back into the view when it changed elsewhere (sync, a picked `[[link]]`). Rules in SlipboxCore (`Formatting.swift`: `formatLine`, `applyFormat`, `inlineStyle(at:in:)`), UTF-16 offsets like the Mac. Tests: `FormattingTests`.
+
+Not yet: previews (search snippets, the Mac) still show the raw markers; `plain()` should drop them in both apps together, with D1. In the editor VoiceOver reads the raw markers; the reading view reads clean text.
+
+A fold rebuilds the pages: the editor gives up the keyboard as it leaves the window, and the keyboard bar now also follows the keyboard's frame, so no empty Done bar is left behind.
+
+Checked in the Duo simulator: open (rail, nested bold and italic, highlight, code, list, quote, markers hidden off the current line, `[[` pick with Return, reading view) and closed (formatting bar, Bold with no selection inserts a pair and shows as on), the selection menu (Select › Highlight), and folding closed and open with the keyboard up.
+
+## Spreads and the switcher (item 7)
+
+On two pages a segmented switcher sits on top of the left page and changes what that page shows; the note or the job on the right stays put.
+
+- **Box: Sequence, Connections or Map.** Map is the note's neighbourhood as a small graph (1 or 2 steps), drawn with the graph's own canvas and coloured by link type, with a legend of the kinds present. Tapping a dot reads that note on the right. Each dot is a button with its ID, title and link counts. With three segments, Connections drops its count from the label (VoiceOver still hears it); segments are sized to their words (`apportionsSegmentWidthsByContent`, set once in `SlipboxApp`).
+- **Inbox: Sort or Process.** Process is the existing one-slip-at-a-time page. Sort lists the slips on the left and the slip-box outline on the right (ID order, indented by depth, with a search). Hold a slip, drag it across the fold and drop it on a note: a popover on that note offers **File under 2a** or **Link to 2a**. Either way the slip opens in Process with that step done (the place chosen, or the link added with its reason still to write), so a slip never becomes a note without its own words. The twin without dragging: **File under…** and **Link to…** on every slip's context menu and as VoiceOver actions, in any posture, which pick the note from a searchable list. Slips travel as `app.slipbox.slip`, declared next to `app.slipbox.note` in `project.yml`.
+- **Face-off** is not a mode. It opens from the **Face-off** button on any Contradicts link in Connections, and from Review's open contradictions. The two notes face each other across the fold on equal pages (`TwoPage(balanced:)`), stacked on one page, with "Why you linked them". **Close** returns you; **Still open** leaves them; **Resolve** asks what resolves it and files that sentence as a new note after the first one (2a1 → 2a1a), linked to both with "Resolves the contradiction between 2a1 and 1a2.", then opens it to explain. That note is what Review already counts as resolving a contradiction, so the pair leaves the queue.
+
+Fixed on the way (item 6's editor): after a fold the body editor kept its open-flat width and ran past its box. A non-scrolling `UITextView` reports its text's width as its natural width; its horizontal compression resistance is now low so SwiftUI's width wins.
+
+Checked in the Duo simulator: Map open flat; Sort by dragging a slip from the left page onto 2a and choosing File under 2a (Process opened with "File as 2a3"), and by the slip's menu › Link to… › 1b; face-off open flat from a Contradicts link, Resolve filed 2a1a linked to both and opened it in edit; face-off closed from Connections, Still open. App tests cover `AppState.sort`.
+
+## Tabletop writing (item 8)
+
+Half fold the Duo on a table with a project open in Library › Projects: the draft is on the top half and the bottom half is yours to work with.
+
+- **Keyboard up (writing a bridge):** the draft keeps the top, and a strip just above the keyboard shows the **outline shelf**: where you are ("3 of 7") and the notes that could come next, the first marked **Next**. Tap one and it goes in after the bridge you are writing, with a new empty bridge after it, which takes the cursor. The shelf's suggestions (`nextNotesForDraft` in SlipboxCore) follow the slip-box from the note before the cursor: its children, then the rest of its line, the notes it links to, notes linking to it, then what comes after it in the box; notes already in the draft are left out. **Hide keyboard** brings the board back.
+- **Keyboard down: the Outline board.** Every item of the draft as a numbered card, in a grid. Hold a card and drag it onto another to move it there; the same as **Move earlier**, **Move later** and **Remove from draft** on each card's menu and as VoiceOver actions. Tapping a note card opens it; tapping a bridge card (or a dashed "Bridge 2a2 → 3c" gap) puts the cursor in it on the draft above, scrolling it into view. **Keyboard** picks up where you were writing.
+- Layout: `TwoPage(stripWhileTyping:)` holds the draft above the fold and the board below it, measured from the fold the system reports. When the keyboard comes up the window shrinks to the top half; normally that would set the pages side by side, so here the draft keeps that space and the shelf sits under it as a strip. The fold's frame is now in global coordinates (`foldFrame`), the space its readers measure themselves in. Draft items travel as `app.slipbox.draft-item`, declared in `project.yml`.
+
+Checked in the Duo simulator, half open at 100° and turned so the fold runs across: the board below the draft; tapping bridge 3 on the board scrolled the draft to it and put the cursor in it; the shelf above the on-screen keyboard; tapping 1b on the shelf inserted it after the bridge with a new bridge focused ("5 of 9"); Hide keyboard showed the board with the new order; dragging 1b onto card 1 moved it to the front. Core tests cover the shelf's order.
+
+## Revisit widget (item 9)
+
+- **Home Screen, Revisit** (small and medium): one note you haven't touched in a while, a different one each day (it changes at midnight). The medium one says how long ("untouched 41 days") and has **Link it**, which opens the note on "Link 1 to…", and **Another**, which shows the next note without opening the app (an interactive widget button; `AnotherRevisitIntent`). Tapping the note opens it. The small one is the gold card from the design.
+- **Lock Screen, Oldest untouched note** (circular: the days; rectangular: the days and the title). Tapping opens the note.
+- The notes come from the snapshot the app already writes to the App Group (`WidgetSnapshot.revisit`, item 1): now up to a week of the longest untouched notes, where opening *or* editing a note counts as touching it, so a note you just wrote doesn't come up. `revisitCard(day:skip:)` picks the day's note (tested in `CaptureTests`). Opening a note from the widget counts as a visit, so it leaves the list.
+- **Free account fallback.** Without the App Group there is no snapshot: the widget says **Pick a note to revisit · Opens Slipbox**, and tapping it opens Review scrolled to "Haven't seen these in a while" (`slipbox://revisit`). The Lock Screen widget shows the revisit symbol and opens the same place.
+- New links: `slipbox://note/1?link=1` (open on Link to…).
+- On the Mac this becomes a menu bar extra (D6).
+
+Checked in the iPhone 18 Pro simulator: added the medium Revisit widget from the gallery (the small one previews as the gold card); Another moved from 2b to 1 without opening the app; Link it opened note 1 on "Link 1 to…"; with the snapshot file moved away (as when the App Group is refused) Another reloaded it to "Pick a note to revisit", and tapping that opened Review on "Haven't seen these in a while". Not checked in the simulator: the Lock Screen widget.
+
+## Photo of a page (item 10)
+
+In Library › Literature notes, the page button beside the source (**Photo of a page**) opens the camera, or **Choose a photo** from the library. The text is read on the iPhone (Vision's text recognition, any language it knows, nothing leaves the device). The photo shows each line it found; **drag over the lines you want**, or tap them one by one (the twin of the drag; dragging from a picked line unpicks). VoiceOver reads each line as a button that adds or leaves it out.
+
+The note on the other page (below the photo on one screen) shows the source (the one you were writing about, changeable), the page number found in the running head or foot ("162 · THE DIFFERENCE", a lone "163"; chapter headings are skipped), and the quote: lines joined, words broken across lines put back together, "…" where it starts or stops mid-sentence and between lines left out. **Save quote** saves it as a literature note with the page, like the composer does (the same 600-character limit; the composer's "in your own words" nudge applies when you develop it). Core: `guessPageNumber`, `quoteFromLines`, `quoteFromRuns` (`PageTextTests`). The camera's permission text is in `project.yml` and `InfoPlist.xcstrings`. Not on the Mac.
+
+Checked in the Duo simulator (no camera there, so from a photo of a rendered page): open flat, the page on one side and the note on the other; page 162 found; a drag picked two lines, a tap a third further down (" … " between); Save quote added it to The Difference with "p. 162".
+
+## Graph filters (item 11)
+
+The graph's filters decide what shows at full strength; the rest is dimmed to a quarter, never removed, so the shape of the box stays readable. **Show** notes with a source, without one, or both. **Links**: each link type (with its colour and stroke on the chip), links with no type, and the sequence. **Around**: everything, the current note at 1 or 2 steps (counted over the whole box, whatever the link filters), the islands, or one project's notes. "6 of 16 notes" shows on the graph and the panel while a filter is on; **Clear filters** puts everything back. Filters last while the app is open and are not saved.
+
+Where it sits: in Library on two pages, the filters take page A, beside the graph on page B (the board's side panel); from the Box tab on two pages they are on page A above the selected note; on one page, the Filters button beside the graph's mode opens them in a sheet. Every chip is a button with its Selected state; a dimmed node says "dimmed by the filters" to VoiceOver. Core: `GraphFilter`, `applyGraphFilter` (`GraphFilterTests`). `FlowLayout` moved to Shared for the chips.
+
+Checked: Duo open flat in Library (whole box, 2a1 · 1 step and Sequence off: 6 of 16 notes, the rest dimmed, only 2a1's links strong); iPhone 18 Pro, the Filters sheet, 2a1 · 2 steps.
+
+## Suggested links (item 12)
+
+Page A of the Box tab has a fourth view, **Might connect · 3**: notes that share ideas with the open one, found on the device by matching words (`suggestLinks` in SlipboxCore). Words are lower-cased and lightly stemmed ("framings" meets "framing"; Arabic drops its article), common words in English and Arabic are left out, rarer words count more (weighted by how few notes use them), and a shared two-word phrase ("shared frame") counts more again. It skips notes already linked either way, the note's parent and children, and pairs you have marked Not related. At most three, each with three match-strength marks and "Both mention *shared frame*, *judge*, *team*".
+
+It never links by itself. **Link…** opens "Why are they linked?" on page B, as dragging across the fold does, and the link is made only once you write why; the row can also be dragged across the fold or linked from its menu. **Not related** hides that pair (with Undo); those answers stay on this device (UserDefaults), not in the synced box, so the Mac would offer the pair again once it gets suggestions. Below: **Linked · 5**, the notes it already connects with. With four views, page A shows the switcher as a pop-up menu when the segments don't fit at full length.
+
+Checked on the Duo open flat on 2a1: 1, 2a2 and 1a1 offered; Link… on 2a2 opened the reason card with Link disabled until a reason was written, then linked it (2a2 moved to Linked); Not related on 1 hid it, with Undo. Not done from the board: highlighting the shared words in the note's text on page B.
+
+## Highlights import (item 13)
+
+Library › Literature notes › **Bring in highlights…** opens the import:
+
+- **Kindle**: the Kindle app's Export notebook (the HTML file it emails) or My Clippings.txt from a Kindle. Repeated highlights (Kindle keeps every edit) count once; a note on a highlight comes along as "Your note: …".
+- **Readwise**: paste the access token once. It is kept in the Keychain on this iPhone (`ReadwiseToken`, this device only), never in note data or sync; **Forget token** removes it. Sync reads every page of Readwise's export API.
+- **PDF**: its highlight annotations, read by PDFKit with each page's label, and any note on them.
+- **Paper book**: opens Photo of a page (item 10).
+
+Then one page lists the books ("12 new" or "Up to date") and the other one book's highlights, each a toggle, all new ones kept to start with; **New · All** shows what is already in the box too, greyed. **Send 11 to inbox** puts each kept highlight in the inbox as a slip ("“quote” (p. 112)", origin "Kindle · Range"), adds the source if the box doesn't have it, and keeps **one literature note per book** listing the highlights with their pages (a later import adds to the same note). Nothing becomes a permanent note until it is written. A highlight already in the box (as a slip, in a literature note or in a note's text) is skipped and never sent twice. Core: `parseMyClippings`, `parseKindleNotebook`, `parseReadwiseExport`, `Box.importHighlights`, `Box.hasHighlight` (`HighlightsTests`). The box's data model is unchanged, so sync carries it as it is.
+
+Checked on the Duo open flat, with files loaded through the debug-only `-SlipboxHighlights <path>` launch argument (the Files picker can't be driven in the simulator; it does open from the Kindle and PDF rows): a My Clippings file gave 2 books, Range 3 new and The Difference 1 new (its other highlight is already a literature note); with one left out, Send 3 to inbox made 3 slips, the Range source and its literature note with "(p. 112)" and "(p. 77)". A PDF with highlight annotations gave its title, author, page labels and note. Not checked: Readwise with a real token (Bashar's step).

@@ -24,16 +24,22 @@ struct ReviewTab: View {
                     TwoPage {
                         ScrollView { intro(showFilters: true).padding(16) }
                     } pageB: {
-                        ScrollView { queues.padding(20) }
+                        ScrollViewReader { proxy in
+                            ScrollView { queues.padding(20) }
+                                .onChange(of: app.showRevisitRequest, initial: true) { showRevisit(proxy) }
+                        }
                     }
                 } else {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 26) {
-                            intro(showFilters: false)
-                            queues
+                    ScrollViewReader { proxy in
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 26) {
+                                intro(showFilters: false)
+                                queues
+                            }
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 12)
                         }
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 12)
+                        .onChange(of: app.showRevisitRequest, initial: true) { showRevisit(proxy) }
                     }
                 }
             }
@@ -50,6 +56,16 @@ struct ReviewTab: View {
             if !posture.isRegular { filter = nil }
         }
     }
+
+    /// The Revisit widget's fallback ("Pick a note to revisit") lands on "Haven't seen these in a while".
+    private func showRevisit(_ proxy: ScrollViewProxy) {
+        guard app.showRevisitRequest else { return }
+        app.showRevisitRequest = false
+        filter = nil
+        withAnimation { proxy.scrollTo(Self.revisitAnchor, anchor: .top) }
+    }
+
+    private static let revisitAnchor = "review.revisit"
 
     // MARK: Page A
 
@@ -298,11 +314,11 @@ struct ReviewTab: View {
         .buttonStyle(.plain)
     }
 
-    /// Two notes that contradict each other, and why. Opens the first; the face-off view comes with item 7.
+    /// Two notes that contradict each other, and why. Opens the face-off.
     private func contradictionRow(_ c: Review.Contradiction) -> some View {
         let byId = store.liveById
         return Button {
-            app.open(c.from, in: store)
+            app.faceOff(c.from, c.to)
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -394,6 +410,7 @@ struct ReviewTab: View {
 
     private func resurface(_ notes: [Note]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
+            Color.clear.frame(height: 0).id(Self.revisitAnchor)
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline) { resurfaceHeader }
                 VStack(alignment: .leading, spacing: 0) { resurfaceHeader }

@@ -75,6 +75,7 @@ private struct CompactLibrary: View {
 private struct RegularLibrary: View {
     @Environment(BoxStore.self) private var store
     @Environment(AppState.self) private var app
+    @Environment(\.posture) private var posture
 
     private var section: LibrarySection { app.librarySection ?? .lit }
 
@@ -83,12 +84,19 @@ private struct RegularLibrary: View {
 
     var body: some View {
         NavigationStack {
-            TwoPage {
+            TwoPage(stripWhileTyping: section == .projects) {
                 if section == .projects {
-                    if let id = app.openProject, store.project(id) != nil {
+                    if posture == .tabletop, let project {
+                        // Half folded on a table: the shelf or the outline board at your hands (item 8).
+                        TabletopTools(projectId: project.id)
+                    } else if let id = app.openProject, store.project(id) != nil {
                         ProjectOutlineView(projectId: id)
                     } else {
                         ProjectListView()
+                    }
+                } else if section == .graph {
+                    ScrollView {
+                        GraphFilterPanel().padding(16)
                     }
                 } else {
                     LibraryList()

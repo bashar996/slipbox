@@ -9,6 +9,11 @@ struct BoxSidePage: View {
 
     @Environment(BoxStore.self) private var store
     @Environment(AppState.self) private var app
+    @AppStorage(NotRelated.key) private var notRelated = ""
+
+    private var suggestions: [LinkSuggestion] {
+        suggestLinks(for: note.id, in: store.liveNotes, notRelated: NotRelated.pairs(notRelated))
+    }
 
     var body: some View {
         @Bindable var app = app
@@ -19,19 +24,36 @@ struct BoxSidePage: View {
                 .transition(.opacity)
         } else {
         VStack(spacing: 12) {
-            Picker("This page shows", selection: $app.boxSide) {
-                Text("Sequence").tag(BoxSide.sequence)
-                Text("Connections · \(note.links.count + backs.count)").tag(BoxSide.connections)
+            // Four segments fit open flat at full length; narrower, a pop-up menu names the page instead.
+            ViewThatFits(in: .horizontal) {
+                sidePicker.pickerStyle(.segmented).fixedSize()
+                HStack {
+                    sidePicker.pickerStyle(.menu).labelsHidden().fixedSize()
+                    Spacer(minLength: 0)
+                }
             }
-            .pickerStyle(.segmented)
             .padding(.horizontal, 12)
             .padding(.top, 12)
 
             switch app.boxSide {
             case .sequence: SequenceList(note: note, actions: actions)
             case .connections: ConnectionsList(note: note, backs: backs, actions: actions)
+            case .map: MapSide(note: note, actions: actions)
+            case .suggested: MightConnectList(note: note, suggestions: suggestions, backs: backs, actions: actions)
             }
         }
+        }
+    }
+
+    private var sidePicker: some View {
+        @Bindable var app = app
+        let backs = store.liveNotes.filter { $0.links.contains { $0.to == note.id } }
+        return Picker("This page shows", selection: $app.boxSide) {
+            Text("Sequence").tag(BoxSide.sequence)
+            Text("Connections · \(note.links.count + backs.count)").tag(BoxSide.connections)
+            Text("Map").tag(BoxSide.map)
+            // Suggested links (item 12): notes that share words with this one.
+            Text("Might connect · \(suggestions.count)").tag(BoxSide.suggested)
         }
     }
 }
@@ -401,6 +423,7 @@ private struct LinkCard: View {
     let actions: BoxActions
 
     @Environment(BoxStore.self) private var store
+    @Environment(AppState.self) private var app
 
     var body: some View {
         let gone = target == nil
@@ -441,7 +464,17 @@ private struct LinkCard: View {
                     .typeStyle(.reason)
                     .foregroundStyle(.token(.ink))
                     .frame(minHeight: 32)
-                LinkTypeMenu(type: link.type) { store.setLinkType(from: from, to: link.to, type: $0) }
+                HStack(spacing: 12) {
+                    LinkTypeMenu(type: link.type) { store.setLinkType(from: from, to: link.to, type: $0) }
+                    if link.type == .contradicts {
+                        Button("Face-off", systemImage: "arrow.left.arrow.right") { app.faceOff(from, link.to) }
+                            .buttonStyle(.plain)
+                            .typeStyle(.control)
+                            .foregroundStyle(.token(.accent))
+                            .frame(minHeight: 44)
+                            .accessibilityHint(Text("Shows both notes side by side."))
+                    }
+                }
             }
         }
         .padding(.horizontal, 12)
@@ -478,43 +511,230 @@ private struct AddMenuLabel: View {
     }
 }
 
-/// Wraps chips onto as many lines as they need.
-private struct FlowLayout: Layout {
-    var spacing: CGFloat = 6
+// MARK: Might connect (item 12)
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let rows = arrange(width: proposal.width ?? .infinity, subviews: subviews)
-        return CGSize(width: proposal.width ?? rows.map(\.width).max() ?? 0, height: rows.last.map { $0.y + $0.height } ?? 0)
-    }
+/// "Not related" answers, kept on this device (UserDefaults): pairs, one per line.
+enum NotRelated {
+    static let key = "notRelatedPairs"
+    static func pairs(_ stored: String) -> Set<String> { Set(stored.split(separator: "\n").map(String.init)) }
+}
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for row in arrange(width: bounds.width, subviews: subviews) {
-            var x = bounds.minX
-            for i in row.items {
-                let size = subviews[i].sizeThatFits(.unspecified)
-                subviews[i].place(at: CGPoint(x: x, y: bounds.minY + row.y + (row.height - size.height) / 2),
-                                  proposal: ProposedViewSize(size))
-                x += size.width + spacing
+/// Notes that share words with this one, each with what both mention, "Link…" and "Not related".
+/// Only offered: a link is made only when you write why, on page B as for any other link.
+private struct MightConnectList: View {
+    let note: Note
+    let suggestions: [LinkSuggestion]
+    let backs: [Note]
+    let actions: BoxActions
+
+    @Environment(BoxStore.self) private var store
+    @Environment(AppState.self) private var app
+    @Environment(\.posture) private var posture
+    @AppStorage(NotRelated.key) private var notRelated = ""
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Only you link. These notes share words with \(isolatedID(note.id)); nothing is linked until you say why.")
+                    .typeStyle(.supporting)
+                    .foregroundStyle(.token(.ink4))
+                if suggestions.isEmpty {
+                    EmptyStateText("Nothing else shares enough words with this note yet.")
+                        .padding(.vertical, 12)
+                }
+                ForEach(suggestions) { s in
+                    if let target = store.note(s.id) {
+                        SuggestionCard(suggestion: s, target: target, from: note.id,
+                                       link: { link(to: s.id) }, dismiss: { dismiss(s.id) }, open: { actions.open(s.id) })
+                            .modifier(LinkableRow(note: target, linkTo: posture.isRegular ? note.id : nil))
+                    }
+                }
+                linked
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
         }
     }
 
-    private struct Row { var items: [Int] = []; var y: CGFloat = 0; var width: CGFloat = 0; var height: CGFloat = 0 }
-
-    private func arrange(width: CGFloat, subviews: Subviews) -> [Row] {
-        var rows: [Row] = []
-        var row = Row()
-        for i in subviews.indices {
-            let size = subviews[i].sizeThatFits(.unspecified)
-            if !row.items.isEmpty && row.width + spacing + size.width > width {
-                rows.append(row)
-                row = Row(y: row.y + row.height + spacing)
+    /// "Linked · 5": what this note is already linked with, either way.
+    @ViewBuilder private var linked: some View {
+        let ids = sortedIds(Set(note.links.map(\.to)).union(backs.map(\.id)).filter { store.note($0) != nil })
+        if !ids.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                SectionLabel("Linked · \(ids.count)")
+                FlowLayout(spacing: 6) {
+                    ForEach(ids, id: \.self) { id in
+                        Button { actions.open(id) } label: {
+                            Chip { IDText(id) }
+                        }
+                        .buttonStyle(.plain)
+                        .frame(minHeight: 44)
+                        .accessibilityLabel(Text(verbatim: "\(id), \(store.note(id)?.title ?? "")"))
+                    }
+                }
             }
-            row.width += (row.items.isEmpty ? 0 : spacing) + size.width
-            row.height = max(row.height, size.height)
-            row.items.append(i)
+            .padding(.top, 10)
         }
-        if !row.items.isEmpty { rows.append(row) }
-        return rows
+    }
+
+    private func link(to id: String) {
+        app.proposeLink(from: note.id, to: id, in: store)
+    }
+
+    private func dismiss(_ id: String) {
+        let key = notRelatedKey(note.id, id)
+        notRelated = (NotRelated.pairs(notRelated).union([key])).sorted().joined(separator: "\n")
+        store.showToast("Won't suggest \(isolatedID(id)) for \(isolatedID(note.id)) again.", action: "Undo") {
+            notRelated = NotRelated.pairs(notRelated).subtracting([key]).sorted().joined(separator: "\n")
+        }
+    }
+}
+
+private struct SuggestionCard: View {
+    let suggestion: LinkSuggestion
+    let target: Note
+    let from: String
+    let link: () -> Void
+    let dismiss: () -> Void
+    let open: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button(action: open) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    IDText(target.id, style: .badge, color: .accent)
+                    Group {
+                        if jsTrim(target.title).isEmpty { Text("Untitled") } else { Text(verbatim: target.title) }
+                    }
+                    .typeStyle(.controlStrong)
+                    .foregroundStyle(.token(.ink))
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    StrengthMarks(strength: suggestion.strength)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Opens the note."))
+            mentions
+            HStack(spacing: 8) {
+                Button("Link…", action: link)
+                    .buttonStyle(.slipboxPrimary)
+                    .accessibilityLabel(Text("Link \(isolatedID(from)) to \(isolatedID(target.id))…"))
+                Button("Not related", action: dismiss)
+                    .buttonStyle(.slipboxGhost)
+            }
+        }
+        .padding(12)
+        .background {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(.token(.surface).opacity(0.58))
+                .strokeBorder(.token(.ink).opacity(0.14), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    /// "Both mention framing, shared frame".
+    private var mentions: some View {
+        let words = suggestion.shared.map { Text(verbatim: $0).italic().foregroundStyle(Color.token(.accent)) }
+        let list = words.dropFirst().reduce(words.first ?? Text(verbatim: "")) { $0 + Text(verbatim: ", ") + $1 }
+        return Text("Both mention \(list)")
+            .typeStyle(.supporting)
+            .foregroundStyle(.token(.ink4))
+    }
+}
+
+/// Three short bars, as many filled as the match is strong.
+private struct StrengthMarks: View {
+    let strength: Int
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 2) {
+            ForEach(1...3, id: \.self) { i in
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(i <= strength ? Color.token(.accent) : Color.token(.ink).opacity(0.18))
+                    .frame(width: 4, height: CGFloat(5 + i * 3))
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel(Text("Match strength \(strength) of 3"))
+    }
+}
+
+// MARK: Map (item 7)
+
+/// The note's neighbourhood as a small graph, coloured by link type. The note stays on page B;
+/// tapping a dot reads that note there. Every dot is also a button with its ID, title and links.
+private struct MapSide: View {
+    let note: Note
+    let actions: BoxActions
+
+    @Environment(BoxStore.self) private var store
+    @Environment(AppState.self) private var app
+
+    var body: some View {
+        @Bindable var app = app
+        let model = GraphModel(notes: store.liveNotes, byId: store.liveById, mode: .local,
+                               center: note.id, depth: app.graphDepth, picked: nil)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center) {
+                Text("Around \(isolatedID(note.id))")
+                    .typeStyle(.sectionLabel)
+                    .foregroundStyle(.token(.muted))
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                Picker("Map depth", selection: $app.graphDepth) {
+                    Text("1 step").tag(1)
+                    Text("2 steps").tag(2)
+                }
+                .pickerStyle(.segmented)
+                .fixedSize()
+            }
+            GeometryReader { proxy in
+                GraphCanvas(model: model, glideFrom: [:], phase: 1, generation: 1, fades: false,
+                            region: CGRect(origin: .zero, size: proxy.size).insetBy(dx: 28, dy: 28),
+                            zoom: 1, pan: .zero, showTitles: false,
+                            select: actions.open, open: actions.open, recenter: actions.open)
+                    .overlay {
+                        if model.graph.count == 1 {
+                            EmptyStateText("No connections yet. Link it to something, or continue the thought.")
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 24)
+                        }
+                    }
+            }
+            .frame(minHeight: 220)
+            .background {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(.token(.paper).opacity(0.5))
+                    .strokeBorder(.token(.rule), lineWidth: 1)
+            }
+            legend(model)
+            Text("Tap a dot to read it here.")
+                .typeStyle(.supporting)
+                .foregroundStyle(.token(.ink4))
+        }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 12)
+    }
+
+    private func legend(_ model: GraphModel) -> some View {
+        let present = Set(model.graph.edges.compactMap(\.type))
+        let hasSequence = model.graph.edges.contains { $0.kind == .sequence }
+        let hasPlain = model.graph.edges.contains { $0.kind == .link && $0.type == nil }
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) { legendItems(present, hasSequence, hasPlain) }
+            VStack(alignment: .leading, spacing: 2) { legendItems(present, hasSequence, hasPlain) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func legendItems(_ present: Set<LinkType>, _ sequence: Bool, _ plain: Bool) -> some View {
+        ForEach(LinkType.allCases.filter(present.contains), id: \.self) { t in
+            LegendRow(kind: .typed(t)) { Text(t.label) }
+        }
+        if plain { LegendRow(kind: .reason) { Text("Link") } }
+        if sequence { LegendRow(kind: .sequence) { Text("Sequence") } }
     }
 }

@@ -15,9 +15,8 @@ struct NotePage: View {
     @AppStorage(Preferences.coachingKey) private var coaching: CoachingLevel = .strong
     @State private var promptIndex = 0
     @FocusState private var titleFocused: Bool
-    @FocusState private var bodyFocused: Bool
-    /// The body's caret, to spot a "[[" being typed (item 5).
-    @State private var bodySelection: TextSelection?
+    /// The body's editor: its caret (for [[ suggestions, item 5) and formatting (item 6).
+    @State private var bodyEditor = MarkdownEditorController()
 
     /// A note with no title and no body is always shown for editing, as in the prototype.
     static func isEditing(_ note: Note, app: AppState) -> Bool {
@@ -113,11 +112,38 @@ struct NotePage: View {
         }
         .onAppear(perform: focusNewNote)
         .onChange(of: note.id) { focusNewNote(); app.inlineLink = nil }
-        .onChange(of: bodySelection) { trackInlineLink() }
+        .overlay(alignment: .trailing) {
+            // The symbol rail (item 6), on two pages while the body has the keyboard.
+            if railOnPage, editing, bodyEditor.isFocused {
+                FormattingRail(controller: bodyEditor)
+                    .padding(.top, 64)      // below the page's breadcrumb and "Edited" line
+                    .padding(.bottom, 12)
+                    .padding(.trailing, 8)
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy, value: bodyEditor.isFocused)
+        .onChange(of: bodyEditor.selection) { trackInlineLink() }
         .onChange(of: note.body) { trackInlineLink() }
-        .onChange(of: bodyFocused) { trackInlineLink() }
+        .onChange(of: bodyEditor.isFocused) { trackInlineLink(); updateBar() }
+        .onChange(of: railOnPage) { updateBar() }
         .onChange(of: editing) { if !editing { app.inlineLink = nil } }
         .onChange(of: app.inlineLinkPick) { if let pick = app.inlineLinkPick { insert(pick) } }
+        .onChange(of: note.id, initial: true) { bodyEditor.interceptKey = inlineLinkKey }
+        .onDisappear { if app.barEditor === bodyEditor { app.barEditor = nil } }
+    }
+
+    // MARK: Formatting (item 6)
+
+    /// Two pages side by side show the rail on the note's page; one page uses the bar above the keyboard.
+    private var railOnPage: Bool { posture.isRegular }
+
+    private func updateBar() {
+        if bodyEditor.isFocused && !railOnPage {
+            app.barEditor = bodyEditor
+        } else if app.barEditor === bodyEditor {
+            app.barEditor = nil
+        }
     }
 
     // MARK: Typing [[ (item 5)
@@ -128,10 +154,8 @@ struct NotePage: View {
     /// Opens, updates or closes the suggestions from the caret.
     private func trackInlineLink() {
         let text = note.body
-        guard editing, bodyFocused, case .selection(let r)? = bodySelection?.indices, r.isEmpty,
-              r.lowerBound <= text.endIndex,
-              let open = openInlineLink(in: text, caret: text.utf16.distance(from: text.startIndex, to: r.lowerBound))
-        else {
+        let r = bodyEditor.selection
+        guard editing, bodyEditor.isFocused, r.isEmpty, let open = openInlineLink(in: text, caret: r.lowerBound) else {
             if app.inlineLink?.noteId == note.id { app.inlineLink = nil }
             return
         }
@@ -156,25 +180,24 @@ struct NotePage: View {
             store.showToast("Created \(isolatedID(id)). It's in the sequence for later.")
         }
         let done = completeInlineLink(in: note.body, state.open, id: id)
-        store.setBody(note.id, done.text)
         app.inlineLink = nil
-        bodySelection = TextSelection(insertionPoint: String.Index(utf16Offset: done.caret, in: done.text))
-        bodyFocused = true
+        bodyEditor.replace(with: done.text, caret: done.caret)
+        bodyEditor.focus()
     }
 
-    /// ↑ ↓ Return and Escape from a hardware keyboard while suggestions are open.
-    private func inlineLinkKey(_ press: KeyPress) -> KeyPress.Result {
-        guard let state = app.inlineLink, state.noteId == note.id else { return .ignored }
+    /// ↑ ↓ Return and Escape while suggestions are open (Return from any keyboard).
+    private func inlineLinkKey(_ key: MarkdownEditorController.EditorKey) -> Bool {
+        guard let state = app.inlineLink, state.noteId == note.id else { return false }
         let rows = state.rows(in: store.box)
-        switch press.key {
-        case .downArrow: app.moveInlineLinkHighlight(1, count: rows.count); return .handled
-        case .upArrow: app.moveInlineLinkHighlight(-1, count: rows.count); return .handled
-        case .return:
-            guard rows.indices.contains(state.highlight) else { return .ignored }
-            app.inlineLinkPick = rows[state.highlight]; return .handled
-        case .escape: app.inlineLink = nil; return .handled
-        default: return .ignored
+        switch key {
+        case .down: app.moveInlineLinkHighlight(1, count: rows.count)
+        case .up: app.moveInlineLinkHighlight(-1, count: rows.count)
+        case .enter:
+            guard rows.indices.contains(state.highlight) else { return false }
+            app.inlineLinkPick = rows[state.highlight]
+        case .escape: app.inlineLink = nil
         }
+        return true
     }
 
     private func focusNewNote() {
@@ -254,13 +277,7 @@ struct NotePage: View {
         } else {
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(Array(paras.enumerated()), id: \.offset) { _, p in
-                    Text(paragraphText(p, liveById: liveById))
-                        .typeStyle(bodyStyle)
-                        .foregroundStyle(.token(.ink))
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .environment(\.layoutDirection, p.isRightToLeft ? .rightToLeft : .leftToRight)
+                    MarkdownParagraph(text: p, style: bodyStyle, liveById: liveById, linkScheme: Self.linkScheme)
                 }
             }
             .environment(\.openURL, OpenURLAction { url in
@@ -283,34 +300,6 @@ struct NotePage: View {
     private static let linkScheme = "slipbox-note"
 
     private var category: UIContentSizeCategory { UIContentSizeCategory(dynamicTypeSize) }
-
-    /// A paragraph with its inline `[[id]]` links as ID chips. A live target is a tappable link;
-    /// a deleted or missing one is struck through and muted.
-    private func paragraphText(_ p: String, liveById: [String: Note]) -> AttributedString {
-        let mono = TypeStyle(family: .mono, weight: 600, size: bodyStyle.size * 0.8, textStyle: bodyStyle.textStyle)
-        let monoFont = Font(mono.uiFont(for: category) as CTFont)
-        var out = AttributedString()
-        for seg in inlineSegments(p) {
-            switch seg {
-            case .text(let t):
-                out += AttributedString(t)
-            case .link(let id):
-                var chip = AttributedString("\u{00A0}→\u{00A0}\u{2066}\(id)\u{2069}\u{00A0}")
-                chip.font = monoFont
-                if liveById[id] != nil {
-                    chip.link = URL(string: "\(Self.linkScheme):\(id)")
-                    chip.foregroundColor = .token(.accent)
-                    chip.backgroundColor = .token(.accent).opacity(0.08)
-                } else {
-                    chip.foregroundColor = .token(.muted)
-                    chip.strikethroughStyle = .single
-                    chip.backgroundColor = .token(.ink).opacity(0.05)
-                }
-                out += chip
-            }
-        }
-        return out
-    }
 
     /// "Author, *Title* (year), p. n"
     private func sourceLine(_ src: Source) -> AttributedString {
@@ -338,14 +327,12 @@ struct NotePage: View {
             .foregroundStyle(.token(.ink))
             .focused($titleFocused)
             .accessibilityLabel(Text("State the idea as a claim"))
-        TextField("Explain it in your own words, as if to someone who hasn't read the source. Type [[2a]] to link inline.",
-                  text: binding(\.body, store.setBody), selection: $bodySelection, axis: .vertical)
-            .lineLimit(8...)
-            .focused($bodyFocused)
-            .onKeyPress(keys: [.downArrow, .upArrow, .return, .escape], action: inlineLinkKey)
-            .typeStyle(bodyStyle)
-            .foregroundStyle(.token(.ink))
+        MarkdownEditor(text: binding(\.body, store.setBody), style: bodyStyle,
+                       placeholder: String(localized: "Explain it in your own words, as if to someone who hasn't read the source. Type [[2a]] to link inline."),
+                       controller: bodyEditor,
+                       minHeight: bodyStyle.scaledValue(bodyStyle.lineHeight ?? 27, for: category) * 8)
             .padding(14)
+            .padding(.trailing, railOnPage && bodyEditor.isFocused ? 60 : 0)
             .background {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(.token(.surface).opacity(0.5))

@@ -63,6 +63,11 @@ struct BoxTab: View {
         .sheet(item: $linkingFrom) { target in
             LinkPickerSheet(from: target.id)
         }
+        .onChange(of: app.linkPickerRequest, initial: true) { _, id in
+            guard let id else { return }
+            app.linkPickerRequest = nil
+            linkingFrom = SplitTarget(id: id)
+        }
         .onAppear(perform: syncCurrent)
         .onChange(of: current?.id) { syncCurrent() }
         // Any change of note (Continue, Answer, a pick on page A) returns compact width to the note.
@@ -70,6 +75,8 @@ struct BoxTab: View {
             path = []
             if app.linkDraft?.from != app.currentNote { app.linkDraft = nil }
         }
+        // A link started on the pushed page A (Might connect's "Link…") is finished on the note.
+        .onChange(of: app.linkDraft?.id) { _, id in if id != nil && !posture.isRegular { path = [] } }
         .onChange(of: app.graphOrigin) { if app.graphOrigin == .box { path = [] } }
         .onChange(of: app.tab) { old, new in
             // Leaving the Box tab counts as navigating away from an empty new note.

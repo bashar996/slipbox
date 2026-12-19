@@ -1,9 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {
-
-    },
+    "" : {},
     " and " : {
       "localizations" : {
         "ar" : {
@@ -6102,6 +6100,1618 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "أُنشئت %@. إنها في التسلسل لوقت لاحق."
+          }
+        }
+      }
+    },
+    "Bold" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "غامق"
+          }
+        }
+      }
+    },
+    "Italic" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مائل"
+          }
+        }
+      }
+    },
+    "Highlight" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تظليل"
+          }
+        }
+      }
+    },
+    "Strikethrough" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يتوسطه خط"
+          }
+        }
+      }
+    },
+    "Code" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "رمز"
+          }
+        }
+      }
+    },
+    "Heading" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "عنوان"
+          }
+        }
+      }
+    },
+    "List" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "قائمة"
+          }
+        }
+      }
+    },
+    "Checklist" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "قائمة تحقق"
+          }
+        }
+      }
+    },
+    "Quote" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اقتباس"
+          }
+        }
+      }
+    },
+    "Link to note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اربط بملاحظة"
+          }
+        }
+      }
+    },
+    "Formatting" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "التنسيق"
+          }
+        }
+      }
+    },
+    "Map" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الخريطة"
+          }
+        }
+      }
+    },
+    "Around %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "حول %@"
+          }
+        }
+      }
+    },
+    "Map depth" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "عمق الخريطة"
+          }
+        }
+      }
+    },
+    "Tap a dot to read it here." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "انقر على نقطة لتقرأها هنا."
+          }
+        }
+      }
+    },
+    "Inbox mode" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "وضع الوارد"
+          }
+        }
+      }
+    },
+    "Sort" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "فرز"
+          }
+        }
+      }
+    },
+    "Process" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "معالجة"
+          }
+        }
+      }
+    },
+    "Search the slip-box" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ابحث في صندوق البطاقات"
+          }
+        }
+      }
+    },
+    "No notes yet. Process a slip to file the first one." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا ملاحظات بعد. عالج قصاصة لتحفظ أول ملاحظة."
+          }
+        }
+      }
+    },
+    "No notes match." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا ملاحظات مطابقة."
+          }
+        }
+      }
+    },
+    "Drop a slip on a note to file it under that note or link to it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أفلت قصاصة على ملاحظة لتحفظها بعدها أو تربطها بها."
+          }
+        }
+      }
+    },
+    "File under %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "احفظ بعد %@"
+          }
+        }
+      }
+    },
+    "Link to %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اربط بـ %@"
+          }
+        }
+      }
+    },
+    "%@ %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Drop" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أفلت"
+          }
+        }
+      }
+    },
+    "File under…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "احفظ بعد…"
+          }
+        }
+      }
+    },
+    "Hold a slip and drag it across to the note it belongs with." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اضغط مطولًا على قصاصة واسحبها إلى الملاحظة التي تنتمي إليها."
+          }
+        }
+      }
+    },
+    "Still open" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ما زال مفتوحًا"
+          }
+        }
+      }
+    },
+    "Left open. It stays in Review under Open contradictions." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تُرك مفتوحًا. يبقى في المراجعة تحت التناقضات المفتوحة."
+          }
+        }
+      }
+    },
+    "Resolve" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "احسم"
+          }
+        }
+      }
+    },
+    "One of these notes is gone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "إحدى هاتين الملاحظتين لم تعد موجودة."
+          }
+        }
+      }
+    },
+    "Contradicts %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يناقض %@"
+          }
+        }
+      }
+    },
+    "Why you linked them" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لماذا ربطتهما"
+          }
+        }
+      }
+    },
+    "No reason written yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لم يُكتب سبب بعد."
+          }
+        }
+      }
+    },
+    "Read both" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اقرأ الاثنتين"
+          }
+        }
+      }
+    },
+    "Write what resolves it" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اكتب ما يحسم الأمر"
+          }
+        }
+      }
+    },
+    "What resolves it?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ما الذي يحسم الأمر؟"
+          }
+        }
+      }
+    },
+    "It becomes %@, after %@, linked to both." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تصبح %1$@ بعد %2$@، مرتبطة بالاثنتين."
+          }
+        }
+      }
+    },
+    "Resolves the contradiction between %@ and %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تحسم التناقض بين %1$@ و%2$@."
+          }
+        }
+      }
+    },
+    "Filed as %@. Explain it in your own words." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "حُفظت باسم %@. اشرحها بكلماتك."
+          }
+        }
+      }
+    },
+    "Face-off" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مواجهة"
+          }
+        }
+      }
+    },
+    "Shows both notes side by side." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يعرض الملاحظتين جنبًا إلى جنب."
+          }
+        }
+      }
+    },
+    "%lld of %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld من %2$lld"
+          }
+        }
+      }
+    },
+    "Every nearby note is already in the draft." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "كل الملاحظات القريبة موجودة في المسودة بالفعل."
+          }
+        }
+      }
+    },
+    "Insert note %@ into the draft" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أدرج الملاحظة %@ في المسودة"
+          }
+        }
+      }
+    },
+    "Next" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "التالية"
+          }
+        }
+      }
+    },
+    "Outline · drag to reorder" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "المخطط · اسحب لتعيد الترتيب"
+          }
+        }
+      }
+    },
+    "Keyboard" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لوحة المفاتيح"
+          }
+        }
+      }
+    },
+    "Bridge %@ → %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "جسر %1$@ ← %2$@"
+          }
+        }
+      }
+    },
+    "Move earlier" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "انقل إلى الأمام"
+          }
+        }
+      }
+    },
+    "Move later" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "انقل إلى الخلف"
+          }
+        }
+      }
+    },
+    "Photo of a page" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "صورة صفحة"
+          }
+        }
+      }
+    },
+    "Quote lines from a photo of the page you're reading." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اقتبس أسطرًا من صورة الصفحة التي تقرؤها."
+          }
+        }
+      }
+    },
+    "Reading the page…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تُقرأ الصفحة…"
+          }
+        }
+      }
+    },
+    "Another photo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "صورة أخرى"
+          }
+        }
+      }
+    },
+    "Take a photo of the page. The text is read on this iPhone, then you pick the lines to keep." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "صوّر الصفحة. يُقرأ النص على هذا الآيفون، ثم تختار الأسطر التي تريدها."
+          }
+        }
+      }
+    },
+    "Take a photo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "التقط صورة"
+          }
+        }
+      }
+    },
+    "Choose a photo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اختر صورة"
+          }
+        }
+      }
+    },
+    "The lines you pick become a literature note here, with the page number." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تصبح الأسطر التي تختارها هنا ملاحظة قراءة، مع رقم الصفحة."
+          }
+        }
+      }
+    },
+    "No text found on this photo." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لم يُعثر على نص في هذه الصورة."
+          }
+        }
+      }
+    },
+    "Drag over the lines you want" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اسحب فوق الأسطر التي تريدها"
+          }
+        }
+      }
+    },
+    "Leaves this line out of the quote." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يُخرج هذا السطر من الاقتباس."
+          }
+        }
+      }
+    },
+    "Adds this line to the quote." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يضيف هذا السطر إلى الاقتباس."
+          }
+        }
+      }
+    },
+    "Page number" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "رقم الصفحة"
+          }
+        }
+      }
+    },
+    "Try another photo, flat and in good light." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "جرّب صورة أخرى، والصفحة مستوية والإضاءة جيدة."
+          }
+        }
+      }
+    },
+    "Drag over lines on the photo, or tap them, to quote them." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اسحب فوق أسطر الصورة أو انقرها لتقتبسها."
+          }
+        }
+      }
+    },
+    "Too long for one note. Pick fewer lines." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أطول من ملاحظة واحدة. اختر أسطرًا أقل."
+          }
+        }
+      }
+    },
+    "Save quote" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "احفظ الاقتباس"
+          }
+        }
+      }
+    },
+    "New literature note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ملاحظة قراءة جديدة"
+          }
+        }
+      }
+    },
+    "Filters" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "عوامل التصفية"
+          }
+        }
+      }
+    },
+    "Graph filters" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تصفية الخريطة"
+          }
+        }
+      }
+    },
+    "Show" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "إظهار"
+          }
+        }
+      }
+    },
+    "With a source" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لها مصدر"
+          }
+        }
+      }
+    },
+    "Without a source" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "بلا مصدر"
+          }
+        }
+      }
+    },
+    "Links" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الروابط"
+          }
+        }
+      }
+    },
+    "Around" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "حول"
+          }
+        }
+      }
+    },
+    "Everything" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الكل"
+          }
+        }
+      }
+    },
+    "%@ · 1 step" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · خطوة واحدة"
+          }
+        }
+      }
+    },
+    "%@ · %lld steps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · %lld خطوات"
+          }
+        }
+      }
+    },
+    "Islands" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الجزر"
+          }
+        }
+      }
+    },
+    "%@, project" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@، مشروع"
+          }
+        }
+      }
+    },
+    "Clear filters" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مسح عوامل التصفية"
+          }
+        }
+      }
+    },
+    "%lld of %lld notes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld من %2$lld ملاحظة"
+          }
+        }
+      }
+    },
+    "On" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مفعّل"
+          }
+        }
+      }
+    },
+    "dimmed by the filters" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "باهتة بفعل التصفية"
+          }
+        }
+      }
+    },
+    "Might connect · %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "قد تتصل · %lld"
+          }
+        }
+      }
+    },
+    "Only you link. These notes share words with %@; nothing is linked until you say why." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الربط بيدك وحدك. تشترك هذه الملاحظات في كلمات مع %@، ولا يُربط شيء حتى تكتب السبب."
+          }
+        }
+      }
+    },
+    "Nothing else shares enough words with this note yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا شيء آخر يشترك مع هذه الملاحظة في ما يكفي من الكلمات بعد."
+          }
+        }
+      }
+    },
+    "Linked · %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مربوطة · %lld"
+          }
+        }
+      }
+    },
+    "Won't suggest %@ for %@ again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لن تُقترح %1$@ مع %2$@ مجددًا."
+          }
+        }
+      }
+    },
+    "Link…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اربط…"
+          }
+        }
+      }
+    },
+    "Link %@ to %@…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اربط %1$@ بـ %2$@…"
+          }
+        }
+      }
+    },
+    "Not related" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا علاقة"
+          }
+        }
+      }
+    },
+    "Both mention %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "كلتاهما تذكر %@"
+          }
+        }
+      }
+    },
+    "Match strength %lld of 3" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "قوة التطابق %lld من 3"
+          }
+        }
+      }
+    },
+    "Bring in highlights…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "استيراد المقتطفات…"
+          }
+        }
+      }
+    },
+    "Bring in highlights" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "استيراد المقتطفات"
+          }
+        }
+      }
+    },
+    "From Kindle, Readwise or a PDF, into the inbox." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "من كيندل أو ريدوايز أو ملف PDF، إلى صندوق الوارد."
+          }
+        }
+      }
+    },
+    "Slipbox couldn't read that file." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تعذّر على Slipbox قراءة هذا الملف."
+          }
+        }
+      }
+    },
+    "No highlights in that file. For Kindle, use Export notebook in the Kindle app, or My Clippings.txt from the Kindle itself." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا مقتطفات في هذا الملف. من كيندل استخدم «تصدير الدفتر» في تطبيق كيندل، أو ملف My Clippings.txt من جهاز كيندل نفسه."
+          }
+        }
+      }
+    },
+    "Readwise didn't accept that token. Copy it again from readwise.io/access_token." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لم يقبل ريدوايز هذا الرمز. انسخه مجددًا من readwise.io/access_token."
+          }
+        }
+      }
+    },
+    "Couldn't reach Readwise. Check the connection and try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تعذّر الوصول إلى ريدوايز. تحقق من الاتصال وحاول مجددًا."
+          }
+        }
+      }
+    },
+    "Pick where your highlights are. You choose which ones become inbox slips before anything is added." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "اختر مكان مقتطفاتك. تختار ما يصبح منها قصاصات في صندوق الوارد قبل أن يُضاف شيء."
+          }
+        }
+      }
+    },
+    "Other sources" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مصادر أخرى"
+          }
+        }
+      }
+    },
+    "Reading highlights…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تُقرأ المقتطفات…"
+          }
+        }
+      }
+    },
+    "Nothing imported" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لم يُستورد شيء"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "حسنًا"
+          }
+        }
+      }
+    },
+    "They land in your inbox as slips. Nothing becomes a permanent note until you write it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تصل إلى صندوق الوارد قصاصاتٍ. لا يصبح شيء ملاحظة دائمة حتى تكتبها."
+          }
+        }
+      }
+    },
+    "Kindle" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "كيندل"
+          }
+        }
+      }
+    },
+    "Kindle app › Export notebook, or My Clippings file" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تطبيق كيندل › تصدير الدفتر، أو ملف My Clippings"
+          }
+        }
+      }
+    },
+    "PDF" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PDF"
+          }
+        }
+      }
+    },
+    "Its highlights, with page numbers" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مقتطفاته، مع أرقام الصفحات"
+          }
+        }
+      }
+    },
+    "Paper book" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "كتاب ورقي"
+          }
+        }
+      }
+    },
+    "Already imported highlights are skipped." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يُتجاوز ما استُورد من قبل."
+          }
+        }
+      }
+    },
+    "Up to date" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "محدّث"
+          }
+        }
+      }
+    },
+    "%lld new" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld جديدة"
+          }
+        }
+      }
+    },
+    "%lld books" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld كتب"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld كتاب"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld كتابان"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld كتب"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld كتابًا"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld كتاب"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld book"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld books"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld highlights" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld مقتطفات"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld مقتطف"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld مقتطفان"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld مقتطفات"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld مقتطفًا"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld مقتطف"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld highlight"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld highlights"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Sent %lld highlights to your inbox." : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "لم يُرسل أي مقتطف إلى صندوق الوارد (%lld)."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "أُرسل %lld مقتطف إلى صندوق الوارد."
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "أُرسل %lld مقتطفان إلى صندوق الوارد."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "أُرسلت %lld مقتطفات إلى صندوق الوارد."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "أُرسل %lld مقتطفًا إلى صندوق الوارد."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "أُرسل %lld مقتطف إلى صندوق الوارد."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sent %lld highlight to your inbox."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sent %lld highlights to your inbox."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Readwise" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ريدوايز"
+          }
+        }
+      }
+    },
+    "Token saved on this iPhone" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الرمز محفوظ على هذا الآيفون"
+          }
+        }
+      }
+    },
+    "Paste your access token once" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الصق رمز الوصول مرة واحدة"
+          }
+        }
+      }
+    },
+    "Sync from Readwise" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مزامنة من ريدوايز"
+          }
+        }
+      }
+    },
+    "Forget token" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "انسَ الرمز"
+          }
+        }
+      }
+    },
+    "Access token" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "رمز الوصول"
+          }
+        }
+      }
+    },
+    "Save and sync" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "احفظ وزامن"
+          }
+        }
+      }
+    },
+    "Get your token" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "احصل على رمزك"
+          }
+        }
+      }
+    },
+    "%lld new · %lld already in your box" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld جديدة · %2$lld موجودة في صندوقك"
+          }
+        }
+      }
+    },
+    "Show highlights" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "عرض المقتطفات"
+          }
+        }
+      }
+    },
+    "New · %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "جديدة · %lld"
+          }
+        }
+      }
+    },
+    "All · %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "الكل · %lld"
+          }
+        }
+      }
+    },
+    "Every highlight from this book is already in your box." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "كل مقتطفات هذا الكتاب موجودة في صندوقك."
+          }
+        }
+      }
+    },
+    "One literature note per book keeps the source and page." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ملاحظة قراءة واحدة لكل كتاب تحفظ المصدر والصفحة."
+          }
+        }
+      }
+    },
+    "Send 1 to inbox" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أرسل واحدة إلى صندوق الوارد"
+          }
+        }
+      }
+    },
+    "Send %lld to inbox" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أرسل %lld إلى صندوق الوارد"
+          }
+        }
+      }
+    },
+    "Skip all" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تجاوز الكل"
+          }
+        }
+      }
+    },
+    "Leaves every highlight from this book out." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يستبعد كل مقتطفات هذا الكتاب."
+          }
+        }
+      }
+    },
+    "p. %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ص. %@"
+          }
+        }
+      }
+    },
+    "In your box" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "في صندوقك"
+          }
+        }
+      }
+    },
+    "Your note: %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ملاحظتك: %@"
+          }
+        }
+      }
+    },
+    "Already in your box" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "موجودة في صندوقك"
+          }
+        }
+      }
+    },
+    "Kept" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "محفوظة"
+          }
+        }
+      }
+    },
+    "Left out" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مستبعدة"
+          }
+        }
+      }
+    },
+    "Keep it to send it to the inbox." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "احتفظ بها لترسلها إلى صندوق الوارد."
           }
         }
       }

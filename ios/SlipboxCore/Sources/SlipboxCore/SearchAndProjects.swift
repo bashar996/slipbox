@@ -138,3 +138,33 @@ public func projectFileName(_ p: Project) -> String {
     let s = jsTrim(String(String.UnicodeScalarView(cleaned))).split(whereSeparator: { $0 == " " }).joined(separator: "-").lowercased()
     return (s.isEmpty ? "draft" : s) + ".md"
 }
+
+// MARK: Tabletop writing (item 8)
+
+/// Notes to pull into a draft at `position` (an index into `p.items`, where the next note would go):
+/// first what follows the nearest note before it in the sequence (its children, then the notes after it
+/// on its line), then notes it links to, then notes linking to it, then the notes after it in the box.
+/// Notes already in the draft are left out. With no note before the position, the first notes of the box. In order, at most `limit`.
+public func nextNotesForDraft(_ p: Project, at position: Int, liveNotes: [Note], limit: Int = 8) -> [Note] {
+    let byId = Dictionary(liveNotes.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+    let inDraft = Set(p.items.compactMap(\.noteId))
+    let before = p.items.prefix(max(0, min(position, p.items.count))).compactMap(\.noteId).last { byId[$0] != nil }
+    var out: [Note] = [], seen = inDraft
+    func take(_ ids: [String]) {
+        for id in ids where out.count < limit && !seen.contains(id) {
+            guard let n = byId[id] else { continue }
+            seen.insert(id); out.append(n)
+        }
+    }
+    guard let anchor = before.flatMap({ byId[$0] }) else {
+        take(liveNotes.map(\.id))
+        return out
+    }
+    let parent = parentOf(anchor.id)
+    take(liveNotes.filter { parentOf($0.id) == anchor.id }.map(\.id))
+    take(liveNotes.filter { parentOf($0.id) == parent && cmpId($0.id, anchor.id) > 0 }.map(\.id))
+    take(anchor.links.map(\.to))
+    take(liveNotes.filter { n in n.links.contains { $0.to == anchor.id } }.map(\.id))
+    take(liveNotes.filter { cmpId($0.id, anchor.id) > 0 }.map(\.id))
+    return out
+}

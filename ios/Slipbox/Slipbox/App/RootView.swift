@@ -67,6 +67,9 @@ struct RootView: View {
         .sheet(isPresented: $app.settingsPresented) {
             SettingsView().keyboardDismissControls()
         }
+        .fullScreenCover(item: $app.faceOffPair) { pair in
+            FaceOffView(pair: pair).keyboardDismissControls()
+        }
         .sheet(item: $app.quickSlip) { request in
             QuickSlipSheet(request: request)
         }

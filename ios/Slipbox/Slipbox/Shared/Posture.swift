@@ -21,7 +21,7 @@ enum Posture: Equatable {
 
 extension EnvironmentValues {
     @Entry var posture: Posture = .compact
-    /// The fold, in the root view's coordinate space, when the device is partly folded.
+    /// The fold, in global coordinates, when the device is partly folded.
     @Entry var foldFrame: CGRect?
 }
 
@@ -38,7 +38,9 @@ struct PostureReader<Content: View>: View {
                                        size: proxy.size, fold: fold?.frame)
             content
                 .environment(\.posture, posture)
-                .environment(\.foldFrame, fold?.frame)
+                // In global coordinates, as its readers measure themselves. The region comes relative to
+                // this reader, which sits inside the safe area while the content extends under it.
+                .environment(\.foldFrame, fold.map { $0.frame.offsetBy(dx: proxy.frame(in: .global).minX, dy: proxy.frame(in: .global).minY) })
         }
     }
 

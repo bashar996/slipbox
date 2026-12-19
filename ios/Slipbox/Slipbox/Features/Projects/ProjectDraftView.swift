@@ -32,6 +32,7 @@ struct DraftRow: Identifiable {
 struct ProjectDraftView: View {
     let projectId: String
     @Environment(BoxStore.self) private var store
+    @Environment(AppState.self) private var app
     @Environment(\.posture) private var posture
 
     var body: some View {
@@ -39,6 +40,7 @@ struct ProjectDraftView: View {
             let byId = store.liveById
             let outline = outline(p, liveById: byId)
             let rows = DraftRow.rows(outline)
+            ScrollViewReader { proxy in
             List {
                 header(p, outline: outline)
                     .draftRowStyle()
@@ -62,6 +64,12 @@ struct ProjectDraftView: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .contentMargins(.horizontal, posture.isRegular ? 16 : 4, for: .scrollContent)
+            // A bridge asked for from the outline board or the shelf (item 8) may not be built yet: bring it in.
+            .onChange(of: app.draftFocusRequest) { _, request in
+                guard let request else { return }
+                withAnimation { proxy.scrollTo("b-\(request)", anchor: .center) }
+            }
+            }
         }
     }
 
@@ -186,6 +194,8 @@ private struct DraftBridgeRow: View {
     let item: Int
     let text: String
     @Environment(BoxStore.self) private var store
+    @Environment(AppState.self) private var app
+    @FocusState private var focused: Bool
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
@@ -198,6 +208,7 @@ private struct DraftBridgeRow: View {
                     .typeStyle(.readingBody)
                     .foregroundStyle(.token(.ink1))
                     .environment(\.layoutDirection, text.isRightToLeft ? .rightToLeft : .leftToRight)
+                    .focused($focused)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Button { store.removeProjectItem(in: projectId, at: item) } label: {
@@ -218,6 +229,15 @@ private struct DraftBridgeRow: View {
                 .strokeBorder(.token(.gold).opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [5, 3]))
         }
         .padding(.vertical, 4)
+        // Tabletop (item 8): the lower half follows the bridge being written, and can ask for one.
+        .onChange(of: focused) { _, now in
+            if now { app.draftFocus = item } else if app.draftFocus == item { app.draftFocus = nil }
+        }
+        .onChange(of: app.draftFocusRequest, initial: true) { _, request in
+            guard request == item else { return }
+            app.draftFocusRequest = nil
+            focused = true
+        }
     }
 }
 

@@ -184,3 +184,81 @@ public func buildReview(_ notes: [Note], index: [IndexEntry]) -> Review {
     return Review(noReason: noReason, islands: islands, unreachable: unreachableNotes, unchecked: unchecked, resurface: Array(resurface),
                   contradictions: openContradictions(notes))
 }
+
+// MARK: Graph filters (build list item 11)
+
+/// What the graph shows at full strength; everything else is dimmed, never removed, so the shape of
+/// the box stays readable. The default shows everything.
+public struct GraphFilter: Equatable, Sendable {
+    /// Edge kinds: the sequence (Folgezettel), links without a type, and each link type.
+    public enum EdgeKind: Hashable, Sendable, CaseIterable {
+        case sequence, untyped, typed(LinkType)
+        public static var allCases: [EdgeKind] { [.typed(.supports), .typed(.contradicts), .typed(.extends), .typed(.example), .untyped, .sequence] }
+    }
+    /// Which notes count: around one note, the islands, or one project's notes.
+    public enum Around: Equatable, Sendable {
+        case everything
+        case note(String, steps: Int)
+        case islands
+        case project(String)
+    }
+
+    /// Notes that cite a source, and notes that don't.
+    public var withSource = true
+    public var withoutSource = true
+    public var edges: Set<EdgeKind> = Set(EdgeKind.allCases)
+    public var around: Around = .everything
+
+    public init() {}
+
+    public var isActive: Bool { self != GraphFilter() }
+}
+
+/// The notes and edges a filter keeps at full strength, out of a graph built from `notes`.
+public struct GraphFilterResult: Equatable, Sendable {
+    public var nodes: Set<String>
+    /// Indexes into `graph.edges`.
+    public var edges: Set<Int>
+}
+
+public func applyGraphFilter(_ f: GraphFilter, graph: Graph, notes: [Note], projects: [Project]) -> GraphFilterResult {
+    let byId = Dictionary(notes.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+    let onGraph = graph.nodes.map(\.id)
+
+    // Around: computed over every edge, whatever the edge filter, so "2 steps" means 2 steps in the box.
+    let around: Set<String>
+    switch f.around {
+    case .everything:
+        around = Set(onGraph)
+    case .islands:
+        around = Set(graph.nodes.filter(\.island).map(\.id))
+    case .project(let pid):
+        let ids = projects.first { $0.id == pid }?.items.compactMap { item -> String? in
+            if case .note(let id) = item { return id }
+            return nil
+        } ?? []
+        around = Set(ids)
+    case .note(let center, let steps):
+        let full = buildGraph(notes, mode: .whole, center: nil, depth: 1)
+        var adj: [String: Set<String>] = [:]
+        for e in full.edges { adj[e.a, default: []].insert(e.b); adj[e.b, default: []].insert(e.a) }
+        var reached: Set<String> = byId[center] == nil ? [] : [center]
+        var frontier = reached
+        for _ in 0..<max(0, steps) {
+            frontier = Set(frontier.flatMap { adj[$0] ?? [] }).subtracting(reached)
+            reached.formUnion(frontier)
+        }
+        around = reached
+    }
+
+    let nodes = Set(onGraph.filter { id in
+        guard around.contains(id), let n = byId[id] else { return false }
+        return jsTrim(n.source).isEmpty ? f.withoutSource : f.withSource
+    })
+    var edges = Set<Int>()
+    for (i, e) in graph.edges.enumerated() where nodes.contains(e.a) && nodes.contains(e.b) {
+        let kind: GraphFilter.EdgeKind = e.kind == .sequence ? .sequence : e.type.map { .typed($0) } ?? .untyped
+        if f.edges.contains(kind) { edges.insert(i) }
+    }
+    return GraphFilterResult(nodes: nodes, edges: edges)
+}

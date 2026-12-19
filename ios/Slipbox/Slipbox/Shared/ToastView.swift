@@ -12,7 +12,10 @@ struct ToastOverlay: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let area = Self.area(in: proxy.frame(in: .local), posture: posture, fold: fold)
+            // The fold is in global coordinates: bring it into this view's.
+            let origin = proxy.frame(in: .global).origin
+            let area = Self.area(in: proxy.frame(in: .local), posture: posture,
+                                 fold: fold?.offsetBy(dx: -origin.x, dy: -origin.y))
             ZStack(alignment: .bottom) {
                 Color.clear
                 if let toast = store.toast {
