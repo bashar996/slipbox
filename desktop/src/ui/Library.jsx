@@ -19,11 +19,11 @@ export function LitView({ v }) {
       {LT.noSources && <div style={sx('padding:16px 18px;border-radius:14px;background:rgba(var(--blue-bg-rgb),.4);border:1px solid rgba(var(--blue-rgb),.15);font-size:13.5px;color:var(--blue)')}>Literature notes belong to a source. <a onClick={LT.goSources} style={sx('font-weight:600')}>Add what you're reading first →</a></div>}
       {LT.hasSources && (
         <div style={sx('display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:rgba(var(--blue-bg-rgb),.32);border:1px solid rgba(var(--blue-rgb),.14)')}>
-          <div style={sx('display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap')}><span style={sx("font:600 13px 'Hanken Grotesk';color:var(--blue)")}>While reading</span><select value={LT.src} onChange={LT.onSrc} style={sx('max-width:100%;min-width:0;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:7px 9px;font-size:13px')}><option value="">Choose a source…</option>{v.sourceOpts.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select></div>
-          <textarea value={LT.text} onChange={LT.onText} placeholder="What does the author say, in your words? Two or three sentences." style={sx("field-sizing:content;min-height:72px;resize:none;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font:400 16px/1.5 'Newsreader';outline:0")} />
+          <div style={sx('display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap')}><span style={sx("font:600 13px 'Hanken Grotesk';color:var(--blue)")}>While reading</span><select value={LT.src} onChange={LT.onSrc} style={sx('max-width:100%;min-width:0;background:var(--surface);border:1px solid var(--edge);border-radius:8px;padding:7px 9px;font-size:13px')}><option value="">Choose a source…</option>{v.sourceOpts.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select></div>
+          <textarea value={LT.text} onChange={LT.onText} placeholder="What does the author say, in your words? Two or three sentences." style={sx("field-sizing:content;min-height:72px;resize:none;background:var(--surface);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;font:400 16px/1.5 'Newsreader';outline:0")} />
           <div style={sx('display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap')}>
-            <div style={sx('display:flex;gap:10px;align-items:center')}><input value={LT.page} onChange={LT.onPage} placeholder="Page" style={sx('width:72px;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:7px 9px;font-size:13px;outline:0')} /><span style={sx(`font:600 11.5px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:${LT.countColor}`)}>{LT.count}</span></div>
-            <button onClick={LT.save} disabled={LT.disabled} style={sx(`background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:8px 14px;min-height:38px;font:600 13px 'Hanken Grotesk';cursor:pointer;opacity:${LT.opacity}`)}>Save literature note</button>
+            <div style={sx('display:flex;gap:10px;align-items:center')}><input value={LT.page} onChange={LT.onPage} placeholder="Page" style={sx('width:72px;background:var(--surface);border:1px solid var(--edge);border-radius:8px;padding:7px 9px;font-size:13px;outline:0')} /><span style={sx(`font:600 11.5px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:${LT.countColor}`)}>{LT.count}</span></div>
+            <button className="sb-primary" onClick={LT.save} disabled={LT.disabled} style={sx(`background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:8px 14px;min-height:38px;font:600 13px 'Hanken Grotesk';cursor:pointer;opacity:${LT.opacity}`)}>Save literature note</button>
           </div>
           {LT.hasWarn && <span style={sx(`font-size:12.5px;color:${LT.warnColor}`)}>{LT.warn}</span>}
         </div>
@@ -62,7 +62,7 @@ export function SourcesView({ v }) {
             <div style={sx('display:flex;flex-direction:column;gap:6px;padding:8px 0 12px;border-bottom:1px solid rgba(var(--ink-rgb),.06)')}>
               <div style={sx('display:flex;gap:8px;flex-wrap:wrap;align-items:center')}>
                 <input autoFocus value={r.link.val} onChange={r.link.onVal} onKeyDown={r.link.onKey} placeholder="Web address or DOI (leave empty to remove)" aria-label="Link" spellCheck={false} style={sx(`flex:1;min-width:220px;${INPUT}`)} />
-                <button onClick={r.link.save} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:9px 13px;font:600 13px 'Hanken Grotesk';cursor:pointer")}>Save link</button>
+                <button className="sb-primary" onClick={r.link.save} style={sx("background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:9px 13px;font:600 13px 'Hanken Grotesk';cursor:pointer")}>Save link</button>
                 <button onClick={r.link.cancel} style={sx("background:transparent;border:0;color:var(--muted);font:500 13px 'Hanken Grotesk';cursor:pointer")}>Cancel</button>
               </div>
               {r.link.hasErr && <span style={sx('font-size:12.5px;color:var(--accent)')}>{r.link.err}</span>}
@@ -78,8 +78,8 @@ export function SourcesView({ v }) {
           <input value={sd.author} onChange={sd.onAuthor} placeholder="Author" style={sx(`flex:1;min-width:130px;${INPUT}`)} />
           <input value={sd.year} onChange={sd.onYear} placeholder="Year" inputMode="numeric" style={sx(`width:70px;${INPUT}`)} />
           <input value={sd.url} onChange={sd.onUrl} onKeyDown={sd.onUrlKey} placeholder="Link (optional)" aria-label="Link (optional)" spellCheck={false} style={sx(`flex:2;min-width:180px;${INPUT}`)} />
-          <select value={sd.kind} onChange={sd.onKind} style={sx('background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:9px 10px;font-size:14px')}>{['Book', 'Paper', 'Article', 'Report', 'Talk', 'Podcast'].map(k => <option key={k} value={k}>{k}</option>)}</select>
-          <button onClick={sd.save} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:10px 14px;font:600 13px 'Hanken Grotesk';cursor:pointer")}>Add source</button>
+          <select value={sd.kind} onChange={sd.onKind} style={sx('background:var(--surface);border:1px solid var(--edge);border-radius:8px;padding:9px 10px;font-size:14px')}>{['Book', 'Paper', 'Article', 'Report', 'Talk', 'Podcast'].map(k => <option key={k} value={k}>{k}</option>)}</select>
+          <button className="sb-primary" onClick={sd.save} style={sx("background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:10px 14px;font:600 13px 'Hanken Grotesk';cursor:pointer")}>Add source</button>
         </div>
         {sd.hasErr && <span style={sx('font-size:12.5px;color:var(--accent)')}>{sd.err}</span>}
       </div>
@@ -107,7 +107,7 @@ export function IndexView({ v }) {
         {v.idxEmpty && <div style={sx("padding:14px 0;font:italic 400 17px/1.5 'Newsreader';color:var(--ink-4)")}>No entries yet. Add a keyword you'd think to look up.</div>}
       </div>
       <div style={sx('display:flex;flex-direction:column;gap:6px')}>
-        <div style={sx('display:flex;gap:8px;flex-wrap:wrap')}><input value={v.termDraft} onChange={v.onTerm} onKeyDown={v.onTermKey} placeholder="New keyword…" style={sx(`flex:1;min-width:180px;max-width:320px;${INPUT}`)} /><button onClick={v.addTerm} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:9px 14px;font:600 13px 'Hanken Grotesk';cursor:pointer")}>Add entry</button></div>
+        <div style={sx('display:flex;gap:8px;flex-wrap:wrap')}><input value={v.termDraft} onChange={v.onTerm} onKeyDown={v.onTermKey} placeholder="New keyword…" style={sx(`flex:1;min-width:180px;max-width:320px;${INPUT}`)} /><button className="sb-primary" onClick={v.addTerm} style={sx("background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:9px 14px;font:600 13px 'Hanken Grotesk';cursor:pointer")}>Add entry</button></div>
         {v.hasTermErr && <span style={sx('font-size:12.5px;color:var(--accent)')}>{v.termErr}</span>}
       </div>
     </Page>

@@ -2,6 +2,7 @@ import React from 'react';
 import { sx } from '../sx.js';
 import { PAPER, GLASS, LABEL } from './common.js';
 import { LiveEditor } from './Editor.jsx';
+import { BookIcon, SourceCitation } from './SourceQuote.jsx';
 
 const STEP = 'display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:16px;border-radius:14px;background:rgba(var(--glass),.55);border:1px solid rgba(var(--glass),.8);cursor:pointer';
 const STEP_NUM = "width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:600 12px 'Hanken Grotesk';font-variant-numeric:tabular-nums";
@@ -15,7 +16,7 @@ function EmptyBox({ v }) {
         <div style={sx('display:flex;flex-direction:column;gap:12px')}>
           <div onClick={N.capture} className="hv-w85" style={sx(STEP)}><span style={sx(STEP_NUM)}>1</span><span style={sx('display:flex;flex-direction:column;gap:3px')}><span style={sx('font-weight:600;font-size:14.5px')}>Catch a fleeting thought</span><span style={sx('font-size:13px;line-height:1.45;color:var(--ink-4)')}>Anything that occurs to you. Press N anywhere. You'll process it later.</span></span></div>
           <div onClick={N.read} className="hv-w85" style={sx(STEP)}><span style={sx(STEP_NUM)}>2</span><span style={sx('display:flex;flex-direction:column;gap:3px')}><span style={sx('font-weight:600;font-size:14.5px')}>Read with a pen in hand</span><span style={sx('font-size:13px;line-height:1.45;color:var(--ink-4)')}>Add a source, then keep brief literature notes in your own words, with the page.</span></span></div>
-          <div onClick={N.start} style={sx('display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:16px;border-radius:14px;background:var(--ink);color:var(--paper);cursor:pointer;box-shadow:0 10px 24px rgba(var(--ink-rgb),.18)')}><span style={sx("width:28px;height:28px;border-radius:50%;border:1.5px solid var(--paper);display:grid;place-items:center;font:600 12px 'Hanken Grotesk';font-variant-numeric:tabular-nums")}>3</span><span style={sx('display:flex;flex-direction:column;gap:3px')}><span style={sx('font-weight:600;font-size:14.5px')}>Write permanent note 1</span><span style={sx('font-size:13px;line-height:1.45;color:rgba(var(--paper-rgb-3),.75)')}>One idea, in full sentences, as if for someone who hasn't read what you read.</span></span></div>
+          <div onClick={N.start} style={sx('display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:16px;border-radius:14px;background:var(--accent);color:var(--on-accent);cursor:pointer;box-shadow:0 10px 24px rgba(var(--ink-rgb),.18)')}><span style={sx("width:28px;height:28px;border-radius:50%;border:1.5px solid var(--paper);display:grid;place-items:center;font:600 12px 'Hanken Grotesk';font-variant-numeric:tabular-nums")}>3</span><span style={sx('display:flex;flex-direction:column;gap:3px')}><span style={sx('font-weight:600;font-size:14.5px')}>Write permanent note 1</span><span style={sx('font-size:13px;line-height:1.45;color:rgba(var(--paper-rgb-3),.75)')}>One idea, in full sentences, as if for someone who hasn't read what you read.</span></span></div>
         </div>
         {N.hasInbox && <a onClick={N.process} style={sx('font-size:13.5px;font-weight:600')}>{N.inboxText} — process them →</a>}
         {N.canSample && <div style={sx('border-top:1px solid rgba(var(--ink-rgb),.08);padding-top:16px;font-size:13px;color:var(--ink-4)')}>Just looking? <a onClick={N.sample} style={sx('font-weight:600')}>Explore a sample slip-box →</a></div>}
@@ -60,18 +61,18 @@ function BesidePane({ v }) {
         <Paras paras={B.paras} size={L.bodySize} />
       </div>
       {B.contra && !B.resolving && <div style={sx('display:flex;gap:8px;flex-wrap:wrap;padding:14px 16px;border-top:1px solid rgba(var(--ink-rgb),.07)')}>
-        {B.open && <button onClick={B.startResolve} style={sx(`${BTN};background:var(--ink);color:var(--paper);border:0`)}>Resolve with a new note</button>}
+        {B.open && <button className="sb-primary" onClick={B.startResolve} style={sx(`${BTN};background:var(--accent);color:var(--on-accent);border:0`)}>Resolve with a new note</button>}
         {B.open && <button onClick={B.stillOpen} style={sx(`${BTN};background:transparent;border:1px solid rgba(var(--ink-rgb),.16);color:var(--ink-3)`)}>Still open</button>}
         {B.resolved && <span style={sx('align-self:center;font-size:12.5px;color:var(--green)')}>Resolved: another note links to both.</span>}
         <button onClick={B.close} style={sx(`${BTN};background:transparent;border:1px solid rgba(var(--ink-rgb),.16);color:var(--ink-3);margin-left:auto`)}>Close split</button>
       </div>}
       {B.resolving && <div role="group" aria-label="Resolve the contradiction" style={sx('display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-top:1px solid rgba(var(--ink-rgb),.07);background:rgba(var(--paper-rgb),.6)')}>
         <span style={sx(LABEL)}>What resolves it?</span>
-        <textarea autoFocus value={B.resolution} onChange={B.onResolution} onKeyDown={B.onResolveKey} rows={2} aria-label="What resolves it?" placeholder="State it as a claim" style={sx("resize:vertical;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font:500 16px/1.35 'Newsreader';color:var(--ink)")} />
+        <textarea autoFocus value={B.resolution} onChange={B.onResolution} onKeyDown={B.onResolveKey} rows={2} aria-label="What resolves it?" placeholder="State it as a claim" style={sx("resize:vertical;background:var(--surface);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;font:500 16px/1.35 'Newsreader';color:var(--ink)")} />
         <div style={sx('display:flex;gap:8px;align-items:center;flex-wrap:wrap')}>
           <span style={sx('flex:1;min-width:160px;font-size:12px;color:var(--muted)')}>It becomes {B.newId}, after {N.id}, linked to both.</span>
           <button onClick={B.cancelResolve} style={sx(`${BTN};background:transparent;border:1px solid rgba(var(--ink-rgb),.16);color:var(--ink-3)`)}>Cancel</button>
-          <button onClick={B.file} disabled={!B.canFile} style={sx(`${BTN};background:var(--ink);color:var(--paper);border:0;opacity:${B.canFile ? 1 : .35}`)}>File as {B.newId}</button>
+          <button className="sb-primary" onClick={B.file} disabled={!B.canFile} style={sx(`${BTN};background:var(--accent);color:var(--on-accent);border:0;opacity:${B.canFile ? 1 : .35}`)}>File as {B.newId}</button>
         </div>
       </div>}
     </section>
@@ -96,10 +97,10 @@ function Article({ v }) {
         <textarea ref={N.titleRef} value={N.title} onChange={N.onTitle} placeholder="State the idea as a claim" rows={1} style={sx(`field-sizing:content;resize:none;border:0;outline:0;background:transparent;padding:0;margin:0;font:500 ${L.titleSize}/1.15 'Newsreader';letter-spacing:-.01em`)} />
         <LiveEditor key={N.id} value={N.body} onChange={N.setBody} suggest={N.suggest} onNewNote={N.newLinked} api={N.edApi} onFocusChange={N.edFocus} label={`Text of note ${N.id}`} placeholder="Explain it in your own words, as if to someone who hasn't read the source. Type [[ to link a note." style={sx(`padding:2px 0;font:400 ${L.bodySize}/1.6 'Newsreader'`)} />
         <div style={sx('font-size:12px;color:var(--muted);margin-top:-8px')}>**bold** · _italic_ · ==highlight== · - list · &gt; quote · [[ links a note · Format menu for more</div>
-        <div style={sx('display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ink-4)')}>
-          <span style={sx("font:600 11px 'Hanken Grotesk';font-variant-numeric:tabular-nums;background:var(--blue-bg);color:var(--blue);padding:2px 6px;border-radius:4px")}>SRC</span>
-          <select value={N.source} onChange={N.onSource} style={sx('background:rgba(var(--glass),.7);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;font-size:13px;max-width:min(320px,100%);min-width:0')}><option value="">No source: my own thinking</option>{v.sourceOpts.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
-          <input value={N.page} onChange={N.onPage} placeholder="p." style={sx('width:56px;background:rgba(var(--glass),.7);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;font-size:13px')} />
+        <div style={sx('display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)')}>
+          <BookIcon />
+          <select value={N.source} onChange={N.onSource} style={sx('background:rgba(var(--glass),.7);border:1px solid var(--edge);border-radius:6px;padding:6px 8px;font-size:13px;max-width:min(320px,100%);min-width:0')}><option value="">No source: my own thinking</option>{v.sourceOpts.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
+          <input value={N.page} onChange={N.onPage} placeholder="p." style={sx('width:56px;background:rgba(var(--glass),.7);border:1px solid var(--edge);border-radius:6px;padding:6px 8px;font-size:13px')} />
         </div>
       </>}
       {N.reading && <>
@@ -108,7 +109,7 @@ function Article({ v }) {
           <Paras paras={N.paras} size={L.bodySize} />
           {N.noBody && <p style={sx("margin:0;font:italic 400 17px/1.5 'Newsreader';color:var(--faint)")}>No explanation yet. Click to write one.</p>}
         </div>
-        {N.hasSource && <div style={sx('display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ink-4);padding-top:2px')}><span style={sx("font:600 11px 'Hanken Grotesk';font-variant-numeric:tabular-nums;background:var(--blue-bg);color:var(--blue);padding:2px 6px;border-radius:4px")}>SRC</span><span>{N.srcAuthor}, <i>{N.srcTitle}</i> ({N.srcYear}){N.srcPage}</span></div>}
+        {N.hasSource && <div style={sx('padding-top:2px')}><SourceCitation source={{ author: N.srcAuthor, title: N.srcTitle, year: N.srcYear }} page={N.srcPage} /></div>}
       </>}
       {N.beside && N.beside.hasReason && <div style={sx(`border:1.5px dashed rgba(var(--accent-rgb),.45);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:3px`)}><span style={sx("font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:var(--accent)")}>Why you linked them</span><span style={sx("font:italic 400 16px/1.4 'Newsreader';color:var(--ink-3)")}>{N.beside.reason}</span></div>}
       {N.showChecks && (
@@ -125,7 +126,7 @@ function Article({ v }) {
           {N.showPrompt && (
             <div style={sx('border-top:1px solid rgba(var(--ink-rgb),.08);padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap')}>
               <span style={sx("font:italic 400 16px/1.4 'Newsreader';color:var(--ink-3);flex:1;min-width:200px")}>{N.prompt2}</span>
-              <div style={sx('display:flex;gap:8px;flex-wrap:wrap')}><button onClick={N.nextPrompt} style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.18);border-radius:8px;padding:7px 10px;min-height:34px;font:500 12.5px 'Hanken Grotesk';color:var(--ink-4);cursor:pointer")}>Another question</button><button onClick={N.answer} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:7px 12px;min-height:34px;font:600 12.5px 'Hanken Grotesk';cursor:pointer")}>Answer as <span style={sx("font-family:'Hanken Grotesk';font-weight:600;font-variant-numeric:tabular-nums")}>{N.continueId}</span></button></div>
+              <div style={sx('display:flex;gap:8px;flex-wrap:wrap')}><button onClick={N.nextPrompt} style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.18);border-radius:8px;padding:7px 10px;min-height:34px;font:500 12.5px 'Hanken Grotesk';color:var(--ink-4);cursor:pointer")}>Another question</button><button className="sb-primary" onClick={N.answer} style={sx("background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:7px 12px;min-height:34px;font:600 12.5px 'Hanken Grotesk';cursor:pointer")}>Answer as <span style={sx("font-family:'Hanken Grotesk';font-weight:600;font-variant-numeric:tabular-nums")}>{N.continueId}</span></button></div>
             </div>
           )}
         </div>
@@ -170,7 +171,7 @@ function SuggestedPanel({ N }) {
           </div>
           <span style={sx('font-size:12.5px;color:var(--ink-4)')}>Both mention {x.shared.map((w, i) => <React.Fragment key={w}>{i ? ', ' : ''}<i style={sx('color:var(--accent)')}>{w}</i></React.Fragment>)}</span>
           <div style={sx('display:flex;gap:8px')}>
-            <button onClick={x.link} aria-label={`Link ${N.id} to ${x.id}…`} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:6px 12px;min-height:30px;font:600 12.5px 'Hanken Grotesk';cursor:pointer")}>Link…</button>
+            <button className="sb-primary" onClick={x.link} aria-label={`Link ${N.id} to ${x.id}…`} style={sx("background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:6px 12px;min-height:30px;font:600 12.5px 'Hanken Grotesk';cursor:pointer")}>Link…</button>
             <button onClick={x.dismiss} style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.16);border-radius:8px;padding:6px 12px;min-height:30px;font:500 12.5px 'Hanken Grotesk';color:var(--ink-3);cursor:pointer")}>Not related</button>
           </div>
         </div>

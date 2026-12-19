@@ -23,7 +23,7 @@
   --side-rgb: 240,235,225; --side-rgb-2: 244,240,232; --rule-rgb: 225,217,201;
   --shadow-rgb: 60,45,20; --shadow-rgb-2: 40,30,10; --shadow-rgb-3: 120,90,20;
   --accent-rgb: 178,58,34; --slip-rgb: 247,237,196; --hl-rgb: 242,227,166; --gold-rgb: 201,162,39; --green-rgb: 94,140,106; --blue-rgb: 47,74,99; --blue-bg-rgb: 220,228,236;
-  --edge: #8F897E; --off-fill: #E9E3D7; --off-label: #5E5A52; --sel-fill: #1F1D1A; --sel-label: #F3EFE6; --graph-seq: #5E5A52;
+  --nav-on: rgba(255,255,255,.72); --edge: #8F897E; --off-fill: #E9E3D7; --off-label: #5E5A52; --sel-fill: #1F1D1A; --sel-label: #F3EFE6; --graph-seq: #5E5A52;
   --blob-1: oklch(0.86 0.07 55 / .8); --blob-2: oklch(0.87 0.05 165 / .6); --blob-3: oklch(0.85 0.06 28 / .5);
 }
 :root[data-theme="dark"] {
@@ -32,7 +32,7 @@
   --ink: #EEE8DC; --ink-1: #E8E2D6; --ink-2: #E0D9CC; --ink-3: #D7D0C3; --ink-4: #B9B1A3; --muted: #9A9284; --faint: #9A9284;
   --rule: #3A352E; --rule-2: #6E675B; --bg: #141210; --paper: #1C1A17; --paper-2: #1E1C19; --card: #24201C; --surface: #24201C;
   --accent: #E8795C; --accent-ink: #E8795C; --accent-on-slip: #E8795C; --on-accent: #1A1310; --hl: #3A2A22; --blue: #B9B1A3; --blue-bg: #2A2622; --green: #86B892; --gold: #D7D0C3;
-  --edge: #6E675B; --off-fill: #2A2622; --off-label: #A79F91; --sel-fill: #2E2925; --sel-label: #EEE8DC; --graph-seq: #8C8477;
+  --nav-on: #2E2925; --edge: #6E675B; --off-fill: #2A2622; --off-label: #A79F91; --sel-fill: #2E2925; --sel-label: #EEE8DC; --graph-seq: #8C8477;
   --glass: 36,32,28; --ink-rgb: 238,232,220; --scrim-rgb: 0,0,0;
   --paper-rgb: 28,26,23; --paper-rgb-2: 28,26,23; --paper-rgb-3: 28,26,23; --paper-rgb-4: 30,28,25; --paper-rgb-5: 30,28,25;
   --side-rgb: 28,26,23; --side-rgb-2: 28,26,23; --rule-rgb: 58,53,46;
@@ -146,3 +146,10 @@ html.qc-page, html.qc-page body { background: transparent !important; overflow: 
 .qc-key { display: flex; align-items: center; gap: 5px; background: transparent; border: 0; padding: 2px 4px; font: 500 12.5px 'Hanken Grotesk'; color: var(--ink-4); cursor: pointer; }
 .qc-key kbd { font: 600 11px 'Hanken Grotesk'; border: 1px solid rgba(var(--ink-rgb), .2); border-radius: 4px; padding: 0 5px; background: rgba(var(--glass), .6); }
 @keyframes sheet{from{opacity:.4;transform:translate3d(0,-24px,0)}to{opacity:1;transform:none}}
+
+/* Lamplight (Dec 19): the primary button is the accent with on-accent text; disabled it is a dashed
+   outline on a quiet fill with a readable label (5.7:1 dark), not a faded accent. Inline opacity loses. */
+.sb-primary:hover:not(:disabled){filter:brightness(1.07)}
+:root[data-theme="dark"] .sb-primary{box-shadow:none!important}
+.sb-primary:disabled,.sb-primary[aria-disabled="true"]{background:var(--off-fill)!important;color:var(--off-label)!important;border:1px dashed var(--edge)!important;box-shadow:none!important;opacity:1!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

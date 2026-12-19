@@ -1,9 +1,10 @@
 import React from 'react';
 import { sx } from '../sx.js';
 import { PAPER, GLASS } from './common.js';
+import { SourceQuote } from './SourceQuote.jsx';
 
 const STEP_ROW = 'display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px';
-const dotStyle = (bg, fg) => sx(`width:26px;height:26px;border-radius:50%;background:${bg};color:${fg};border:1.5px solid var(--ink);box-sizing:border-box;display:grid;place-items:center;font:600 12px 'Hanken Grotesk';font-variant-numeric:tabular-nums;transition:background .2s`);
+const dotStyle = (bg, fg) => sx(`flex:none;width:28px;height:28px;border-radius:50%;background:${bg};color:${fg};border:1.5px solid var(--ink);box-sizing:border-box;display:grid;place-items:center;font:600 12px 'Hanken Grotesk';font-variant-numeric:tabular-nums;transition:background .2s`);
 const Q = ({ children }) => <div style={sx("font:500 22px/1.25 'Newsreader'")}>{children}</div>;
 const Sub = ({ children }) => <div style={sx('font-size:13px;color:var(--ink-4)')}>{children}</div>;
 
@@ -13,21 +14,21 @@ function Process({ v }) {
     <div style={sx(`padding:${L.pagePad};max-width:760px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;gap:26px;animation:settle .42s cubic-bezier(.22,.8,.24,1) both`)}>
       <div style={sx('display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap')}>
         <div style={sx('display:flex;align-items:center;gap:10px')}>{P.mobileBack && <button onClick={P.back} style={sx("min-height:40px;background:transparent;border:0;font:600 13px 'Hanken Grotesk';color:var(--ink-4);cursor:pointer;padding:0 4px")}>‹ Inbox</button>}<span style={sx("font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:var(--muted)")}>Processing {P.pos} of {P.total}</span></div>
-        <button onClick={P.discard} style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.16);border-radius:8px;padding:7px 11px;min-height:34px;font:500 12.5px 'Hanken Grotesk';color:var(--ink-4);cursor:pointer")}>Discard: not useful</button>
+        <button onClick={P.discard} className="hv-red" style={sx("background:transparent;border:1px solid var(--accent);border-radius:8px;padding:7px 11px;min-height:34px;font:600 12.5px 'Hanken Grotesk';color:var(--accent);cursor:pointer")}>Discard: not useful</button>
       </div>
-      <div style={sx("background:var(--hl);border-radius:6px;padding:14px 16px;font:400 17px/1.4 'Newsreader';box-shadow:0 6px 18px rgba(var(--shadow-rgb-3),.10);overflow-wrap:anywhere")}>{P.slip}</div>
+      <SourceQuote text={P.slip} source={P.slipSrc} />
       <div style={sx(STEP_ROW)}>
         <div style={dotStyle(P.s1bg, P.s1fg)}>1</div>
         <div style={sx('display:flex;flex-direction:column;gap:10px;min-width:0')}><Q>What's the idea, in your own words?</Q><Sub>Write it for someone who hasn't read the source. One idea per note.</Sub>
-          <input value={P.title} onChange={P.onTitle} placeholder="State it as a claim" style={sx("background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:11px 14px;font:500 18px 'Newsreader';outline:0;min-width:0")} />
-          <textarea value={P.body} onChange={P.onBody} placeholder="Explain it. Why is it true? What does it change about what you already know?" style={sx("field-sizing:content;min-height:110px;resize:none;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;font:400 17px/1.55 'Newsreader';outline:0")} />
+          <input value={P.title} onChange={P.onTitle} placeholder="State it as a claim" style={sx("background:var(--surface);border:1px solid var(--edge);border-radius:10px;padding:11px 14px;font:500 18px 'Newsreader';outline:0;min-width:0")} />
+          <textarea value={P.body} onChange={P.onBody} placeholder="Explain it. Why is it true? What does it change about what you already know?" style={sx("field-sizing:content;min-height:110px;resize:none;background:var(--surface);border:1px solid var(--edge);border-radius:10px;padding:12px 14px;font:400 17px/1.55 'Newsreader';outline:0")} />
           {P.copied && <div style={sx('font-size:12.5px;color:var(--accent)')}>This repeats the slip word for word. Say it differently; that's where the understanding happens.</div>}
         </div>
       </div>
       <div style={sx(STEP_ROW)}>
         <div style={dotStyle(P.s2bg, P.s2fg)}>2</div>
         <div style={sx('display:flex;flex-direction:column;gap:10px;min-width:0')}><Q>Which note does this follow?</Q><Sub>File it behind the note it builds on. It takes the next ID in that sequence, permanently.</Sub>
-          <input value={P.q} onChange={P.onQ} placeholder="Search by ID or words…" style={sx('background:rgba(var(--glass),.7);border:1px solid var(--rule);border-radius:8px;padding:9px 12px;font-size:14px;outline:0;min-width:0')} />
+          <input value={P.q} onChange={P.onQ} placeholder="Search by ID or words…" style={sx('background:rgba(var(--glass),.7);border:1px solid var(--edge);border-radius:8px;padding:9px 12px;font-size:14px;outline:0;min-width:0')} />
           <div style={sx('display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px')}>
             {P.cands.map(c => (
               <div key={c.id} onClick={c.pick} style={sx(`border:${c.border};background:${c.bg};border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;cursor:pointer`)}><span style={sx("font:600 11.5px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--muted)")}>after {c.id}</span><span style={sx('font-size:13.5px;line-height:1.3')}>{c.title}</span><span style={sx(`font:600 12px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:${c.becColor}`)}>becomes {c.becomes}</span></div>
@@ -49,7 +50,7 @@ function Process({ v }) {
       {P.firstNote && <div style={sx('font-size:13px;color:var(--ink-4);padding-left:42px')}>This will be your first permanent note, so there's nothing to link to yet. That's fine.</div>}
       <div style={sx('display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid rgba(var(--ink-rgb),.08);padding-top:18px')}>
         <span style={sx(`font-size:13px;color:${P.hintColor}`)}>{P.hint}</span>
-        <button onClick={P.file} disabled={P.disabled} style={sx(`background:var(--ink);color:var(--paper);border:0;border-radius:10px;padding:11px 18px;min-height:44px;font:600 14px 'Hanken Grotesk';cursor:pointer;opacity:${P.btnOpacity};transition:opacity .2s`)}>File as <span style={sx("font-family:'Hanken Grotesk';font-weight:600;font-variant-numeric:tabular-nums")}>{P.newId}</span></button>
+        <button className="sb-primary" onClick={P.file} disabled={P.disabled} style={sx(`background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:11px 18px;min-height:44px;font:600 14px 'Hanken Grotesk';cursor:pointer`)}>File as <span style={sx("font-family:'Hanken Grotesk';font-weight:600;font-variant-numeric:tabular-nums")}>{P.newId}</span></button>
       </div>
     </div>
   );

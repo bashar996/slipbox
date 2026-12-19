@@ -14,7 +14,7 @@ export function CaptureView({ v }) {
         <div style={sx('display:flex;flex-direction:column;gap:10px')}>
           <textarea value={C.text} onChange={C.onText} placeholder="Don't polish it. Just catch it." style={sx("field-sizing:content;min-height:150px;resize:none;background:var(--hl);border:0;border-radius:8px;padding:16px;font:400 19px/1.45 'Newsreader';outline:0;box-shadow:0 8px 22px rgba(var(--shadow-rgb-3),.12)")} />
           <div style={sx('display:flex;gap:10px')}>
-            <button onClick={C.save} disabled={C.canSaveNot} style={sx(`flex:1;min-height:52px;border-radius:12px;border:0;background:var(--ink);color:var(--paper);font:600 15px 'Hanken Grotesk';cursor:pointer;opacity:${C.saveOpacity}`)}>Save to inbox</button>
+            <button className="sb-primary" onClick={C.save} disabled={C.canSaveNot} style={sx(`flex:1;min-height:52px;border-radius:12px;border:0;background:var(--accent);color:var(--on-accent);font:600 15px 'Hanken Grotesk';cursor:pointer;opacity:${C.saveOpacity}`)}>Save to inbox</button>
           </div>
         </div>
         <div onClick={C.process} style={sx('display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;min-height:52px;box-sizing:border-box;border-radius:14px;background:rgba(var(--glass),.6);border:1px solid rgba(var(--glass),.8);cursor:pointer')}><span style={sx('display:flex;align-items:center;gap:10px')}><span style={sx("font:600 12px 'Hanken Grotesk';font-variant-numeric:tabular-nums;background:var(--hl);padding:2px 7px;border-radius:4px")}>{C.inboxCount}</span><span style={sx('font-weight:600;font-size:14px')}>{C.inboxText}</span></span><span style={sx('font-size:13px;color:var(--accent);font-weight:600')}>Process ›</span></div>

@@ -13,7 +13,7 @@ function Capture({ v }) {
       <div onClick={cap.stop} role="dialog" aria-label="Fleeting note" style={sx(`width:100%;max-width:540px;box-sizing:border-box;background:rgba(var(--paper-rgb),.82);backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%);border:1px solid rgba(var(--glass),.8);box-shadow:inset 0 1px 0 rgba(var(--glass),.9),0 30px 80px rgba(var(--shadow-rgb-2),.25);border-radius:${L.modalRadius};padding:18px;display:flex;flex-direction:column;gap:12px;animation:rise .2s ease both`)}>
         <div style={sx('display:flex;justify-content:space-between;align-items:baseline')}><span style={sx("font:600 13px 'Hanken Grotesk'")}>Fleeting note</span><span style={sx('font-size:12px;color:var(--muted)')}>Don't polish it. Just catch it.</span></div>
         <textarea ref={cap.ref} value={cap.text} onChange={cap.onText} onKeyDown={cap.onKey} placeholder="What just occurred to you?" style={sx("field-sizing:content;min-height:96px;max-height:50vh;resize:none;background:var(--hl);border:0;border-radius:6px;padding:14px 16px;font:400 18px/1.45 'Newsreader';outline:0;box-shadow:0 6px 18px rgba(var(--shadow-rgb-3),.12)")} />
-        <div style={sx('display:flex;justify-content:space-between;align-items:center;gap:10px')}><span style={sx("font:600 11px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--muted)")}>{cap.hint}</span><div style={sx('display:flex;gap:8px')}><button onClick={cap.save} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:10px;padding:9px 16px;font:600 13px 'Hanken Grotesk';cursor:pointer")}>Save to inbox</button></div></div>
+        <div style={sx('display:flex;justify-content:space-between;align-items:center;gap:10px')}><span style={sx("font:600 11px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--muted)")}>{cap.hint}</span><div style={sx('display:flex;gap:8px')}><button className="sb-primary" onClick={cap.save} style={sx("background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:9px 16px;font:600 13px 'Hanken Grotesk';cursor:pointer")}>Save to inbox</button></div></div>
       </div>
     </div>
   );
@@ -49,16 +49,16 @@ function Split({ v }) {
         <div style={sx('display:flex;flex-direction:column;gap:4px')}><span style={sx("font:500 22px/1.25 'Newsreader'")}>Split into two notes</span><span style={sx('font-size:13px;color:var(--ink-4)')}>Keep one idea per note. The second becomes the next note in this sequence and links back.</span></div>
         <div style={sx(`display:grid;grid-template-columns:${L.splitCols};gap:14px`)}>
           <div style={sx('display:flex;flex-direction:column;gap:8px')}><span style={sx("font:600 12px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--muted)")}>{SP.id} keeps</span><textarea value={SP.a} onChange={SP.onA} style={sx(`${area};min-height:180px`)} /></div>
-          <div style={sx('display:flex;flex-direction:column;gap:8px')}><span style={sx("font:600 12px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--accent)")}>{SP.newId} new</span><input value={SP.title} onChange={SP.onTitle} placeholder="State the second idea as a claim" style={sx("background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font:500 16px 'Newsreader';outline:0")} /><textarea value={SP.b} onChange={SP.onB} placeholder="Move the second idea here." style={sx(`${area};min-height:130px`)} /></div>
+          <div style={sx('display:flex;flex-direction:column;gap:8px')}><span style={sx("font:600 12px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--accent)")}>{SP.newId} new</span><input value={SP.title} onChange={SP.onTitle} placeholder="State the second idea as a claim" style={sx("background:var(--surface);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;font:500 16px 'Newsreader';outline:0")} /><textarea value={SP.b} onChange={SP.onB} placeholder="Move the second idea here." style={sx(`${area};min-height:130px`)} /></div>
         </div>
-        <div style={sx('display:flex;justify-content:flex-end;gap:8px')}><button onClick={SP.cancel} style={sx(GHOST)}>Cancel</button><button onClick={SP.ok} disabled={SP.disabled} style={sx(`background:var(--ink);color:var(--paper);border:0;border-radius:10px;padding:10px 16px;font:600 13px 'Hanken Grotesk';cursor:pointer;opacity:${SP.opacity}`)}>Split</button></div>
+        <div style={sx('display:flex;justify-content:flex-end;gap:8px')}><button onClick={SP.cancel} style={sx(GHOST)}>Cancel</button><button className="sb-primary" onClick={SP.ok} disabled={SP.disabled} style={sx(`background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:10px 16px;font:600 13px 'Hanken Grotesk';cursor:pointer;opacity:${SP.opacity}`)}>Split</button></div>
       </div>
     </div>
   );
 }
 
 const FIELD = 'background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:11px 12px;font-size:14.5px;outline:0;min-width:0';
-const PRIMARY = "min-height:42px;background:var(--ink);color:var(--paper);border:0;border-radius:10px;padding:0 16px;font:600 13.5px 'Hanken Grotesk';cursor:pointer";
+const PRIMARY = "min-height:42px;background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:0 16px;font:600 13.5px 'Hanken Grotesk';cursor:pointer";
 const SECONDARY = "min-height:42px;background:rgba(var(--glass),.7);border:1px solid var(--rule);border-radius:10px;padding:0 16px;font:600 13.5px 'Hanken Grotesk';cursor:pointer;color:var(--ink)";
 const busyLabel = (a, key, idle, busy) => a.busy === key ? busy : idle;
 
@@ -75,7 +75,7 @@ function Account({ a }) {
     <section style={sx('display:flex;flex-direction:column;gap:10px')}>
       <span style={sx(LABEL)}>Account &amp; sync</span>
       <div style={sx('display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(var(--glass),.55);border:1px solid rgba(var(--glass),.8)')}>
-        <span style={sx("flex:none;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:600 13px 'Hanken Grotesk'")}>{a.initials}</span>
+        <span style={sx("flex:none;width:36px;height:36px;border-radius:50%;background:var(--sel-fill);color:var(--sel-label);display:grid;place-items:center;font:600 13px 'Hanken Grotesk'")}>{a.initials}</span>
         <span style={sx('flex:1;min-width:0;display:flex;flex-direction:column;gap:2px')}>
           <span style={sx('font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis')}>{a.email}</span>
           <span style={sx('display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-4)')}><span style={sx(`width:7px;height:7px;border-radius:50%;background:${a.statusColor}`)} />{a.statusText} · {a.via}</span>
@@ -128,7 +128,7 @@ function Settings({ v }) {
         <Account a={ST.acc} />
         <section style={sx('display:flex;flex-direction:column;gap:10px')}>
           <span style={sx(LABEL)}>You</span>
-          <label style={sx('display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink-3)')}>Name<input value={ST.name} onChange={ST.onName} placeholder="What should Slipbox call you?" style={sx('background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:9px 10px;font-size:14px;outline:0')} /></label>
+          <label style={sx('display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink-3)')}>Name<input value={ST.name} onChange={ST.onName} placeholder="What should Slipbox call you?" style={sx('background:var(--surface);border:1px solid var(--edge);border-radius:8px;padding:9px 10px;font-size:14px;outline:0')} /></label>
         </section>
         <section style={sx('display:flex;flex-direction:column;gap:10px')}>
           <span style={sx(LABEL)}>Appearance</span>
@@ -147,7 +147,7 @@ function Settings({ v }) {
           <span style={sx('font-size:13px;color:var(--ink-3)')}>{ST.stats}</span>
           <div style={sx('display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--ink-4)')}><span>{ST.where}</span>{ST.dataPath && <span style={sx("font:600 11px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--muted);overflow-wrap:anywhere")}>{ST.dataPath}{ST.canReveal && <> · <a onClick={ST.reveal} style={sx("font-family:'Hanken Grotesk';font-size:12px;font-weight:600")}>Show in folder</a></>}</span>}</div>
           <div style={sx('display:flex;gap:8px;flex-wrap:wrap')}>
-            <button onClick={ST.exportJson} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:9px 13px;font:600 12.5px 'Hanken Grotesk';cursor:pointer")}>Download backup (.json)</button>
+            <button className="sb-primary" onClick={ST.exportJson} style={sx("background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:9px 13px;font:600 12.5px 'Hanken Grotesk';cursor:pointer")}>Download backup (.json)</button>
             <button onClick={ST.exportMd} style={sx(DATA_BTN)}>Export as Markdown</button>
             <label style={sx("display:inline-flex;align-items:center;background:transparent;border:1px solid rgba(var(--ink-rgb),.16);border-radius:8px;padding:9px 13px;font:500 12.5px 'Hanken Grotesk';color:var(--ink-3);cursor:pointer")}>Import backup…<input type="file" accept="application/json,.json" onChange={ST.onImport} style={sx('display:none')} /></label>
           </div>
@@ -188,7 +188,7 @@ function LinkSheet({ v }) {
           <span style={sx("font:600 11.5px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--accent)")}>{LS.from}</span><span>{LS.fromTitle}</span>
           <span style={sx("font:600 11.5px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--accent)")}>→ {LS.to}</span><span>{LS.toTitle}</span>
         </div>
-        <textarea autoFocus value={LS.reason} onChange={LS.onReason} onKeyDown={LS.onKey} aria-label="Reason for the link" placeholder="Say why in a sentence. You'll thank yourself in a year." rows={3} style={sx("resize:vertical;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font:italic 400 15px/1.4 'Newsreader';color:var(--ink);outline-offset:2px")} />
+        <textarea autoFocus value={LS.reason} onChange={LS.onReason} onKeyDown={LS.onKey} aria-label="Reason for the link" placeholder="Say why in a sentence. You'll thank yourself in a year." rows={3} style={sx("resize:vertical;background:var(--surface);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;font:italic 400 15px/1.4 'Newsreader';color:var(--ink);outline-offset:2px")} />
         <div style={sx('display:flex;flex-direction:column;gap:6px')}>
           <span id="ls-type" style={sx("font:600 10.5px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:var(--muted)")}>Type · optional</span>
           <div role="radiogroup" aria-labelledby="ls-type" style={sx('display:flex;gap:6px;flex-wrap:wrap')}>
@@ -197,7 +197,7 @@ function LinkSheet({ v }) {
         </div>
         <div style={sx('display:flex;justify-content:space-between;align-items:center;gap:8px')}>
           <span style={sx('font-size:12px;color:var(--muted)')}>{LS.canSave ? '⌘↩ to save' : 'A link needs a reason.'}</span>
-          <div style={sx('display:flex;gap:8px')}><button onClick={LS.cancel} style={sx(GHOST)}>Cancel</button><button onClick={LS.save} disabled={!LS.canSave} style={sx(`background:var(--ink);color:var(--paper);border:0;border-radius:10px;padding:10px 16px;font:600 13px 'Hanken Grotesk';cursor:pointer;opacity:${LS.canSave ? 1 : .35}`)}>{LS.ok}</button></div>
+          <div style={sx('display:flex;gap:8px')}><button onClick={LS.cancel} style={sx(GHOST)}>Cancel</button><button className="sb-primary" onClick={LS.save} disabled={!LS.canSave} style={sx(`background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:10px 16px;font:600 13px 'Hanken Grotesk';cursor:pointer;opacity:${LS.canSave ? 1 : .35}`)}>{LS.ok}</button></div>
         </div>
       </div>
     </div>
@@ -211,7 +211,7 @@ function NotePicker({ v }) {
       <div onClick={NP.stop} role="dialog" aria-modal="true" aria-label={NP.title} style={sx('width:100%;max-width:520px;max-height:64vh;display:flex;flex-direction:column;box-sizing:border-box;background:rgba(var(--paper-rgb),.95);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid rgba(var(--glass),.8);box-shadow:0 30px 80px rgba(var(--shadow-rgb-2),.28);border-radius:16px;overflow:hidden;animation:rise .18s ease both')}>
         <div style={sx('padding:16px 18px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid rgba(var(--ink-rgb),.07)')}>
           <span style={sx("font:500 19px/1.2 'Newsreader'")}>{NP.title}</span>
-          <input autoFocus value={NP.q} onChange={NP.onQ} onKeyDown={NP.onKey} role="combobox" aria-expanded="true" aria-controls="np-list" aria-activedescendant={NP.activeId} aria-label="Find a note by ID or words" placeholder="Find a note by ID or words…" style={sx('background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:9px 12px;font-size:14px')} />
+          <input autoFocus value={NP.q} onChange={NP.onQ} onKeyDown={NP.onKey} role="combobox" aria-expanded="true" aria-controls="np-list" aria-activedescendant={NP.activeId} aria-label="Find a note by ID or words" placeholder="Find a note by ID or words…" style={sx('background:var(--surface);border:1px solid var(--edge);border-radius:8px;padding:9px 12px;font-size:14px')} />
         </div>
         <div id="np-list" role="listbox" aria-label="Notes" style={sx('overflow:auto;padding:6px')}>
           {NP.items.map(it => <div key={it.key} id={it.domId} role="option" aria-selected={it.on} onClick={it.pick} style={sx(`display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:8px;cursor:pointer;background:${it.on ? 'rgba(var(--ink-rgb),.07)' : 'transparent'}`)}><span style={sx("flex:none;min-width:34px;font:600 11.5px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--accent)")}>{it.id || '+'}</span><span style={sx('flex:1;font-size:13.5px')}>{it.title}</span>{it.after && <span style={sx("flex:none;font:600 11px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--muted)")}>{it.after}</span>}</div>)}
@@ -249,7 +249,7 @@ function ImportSheet({ v }) {
           <div style={sx('min-height:0;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:6px')}>
             {R.form && <div role="group" aria-label="Connect Readwise" style={sx('display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:12px;background:rgba(var(--blue-rgb),.07);margin-bottom:8px')}>
               <span style={sx('font-size:13px;line-height:1.45;color:var(--ink-3)')}>Paste your access token from readwise.io/access_token. It's kept in your Mac's keychain and only sent to Readwise.</span>
-              <div style={sx('display:flex;gap:8px')}><input autoFocus type="password" value={R.token} onChange={R.onToken} onKeyDown={e => { if (e.key === 'Enter') R.save(); }} aria-label="Readwise access token" placeholder="Access token" style={sx('flex:1;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:13px')} /><button onClick={R.cancel} style={sx(GHOST)}>Cancel</button><button onClick={R.save} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:10px;padding:8px 14px;font:600 13px 'Hanken Grotesk';cursor:pointer")}>Connect</button></div>
+              <div style={sx('display:flex;gap:8px')}><input autoFocus type="password" value={R.token} onChange={R.onToken} onKeyDown={e => { if (e.key === 'Enter') R.save(); }} aria-label="Readwise access token" placeholder="Access token" style={sx('flex:1;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:13px')} /><button onClick={R.cancel} style={sx(GHOST)}>Cancel</button><button className="sb-primary" onClick={R.save} style={sx("background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:8px 14px;font:600 13px 'Hanken Grotesk';cursor:pointer")}>Connect</button></div>
             </div>}
             {IM.busy && <span role="status" style={sx('font-size:13px;color:var(--ink-4)')}>{IM.busy}</span>}
             {IM.err && <span role="alert" style={sx('font-size:13px;color:var(--accent)')}>{IM.err}</span>}
@@ -270,7 +270,7 @@ function ImportSheet({ v }) {
         </div>
         <div style={sx('display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid rgba(var(--ink-rgb),.08)')}>
           <span style={sx('font-size:12px;color:var(--muted)')}>{R.has ? <>Readwise connected · <a onClick={R.forget}>Disconnect</a> · </> : ''}One literature note per book. Highlights already in your box are skipped.</span>
-          <div style={sx('display:flex;gap:8px')}><button onClick={IM.close} style={sx(GHOST)}>Cancel</button><button onClick={IM.send} disabled={!IM.canSend} style={sx(`background:var(--ink);color:var(--paper);border:0;border-radius:10px;padding:10px 16px;font:600 13px 'Hanken Grotesk';cursor:pointer;opacity:${IM.canSend ? 1 : .35}`)}>{IM.sendLabel}</button></div>
+          <div style={sx('display:flex;gap:8px')}><button onClick={IM.close} style={sx(GHOST)}>Cancel</button><button className="sb-primary" onClick={IM.send} disabled={!IM.canSend} style={sx(`background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:10px 16px;font:600 13px 'Hanken Grotesk';cursor:pointer;opacity:${IM.canSend ? 1 : .35}`)}>{IM.sendLabel}</button></div>
         </div>
       </div>
     </div>

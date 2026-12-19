@@ -38,7 +38,7 @@ export function GraphView({ v }) {
           <div style={sx('display:flex;gap:8px;align-items:baseline')}><span style={sx("font:600 12px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--accent)")}>{G.selId}</span><span style={sx("font:500 17px/1.25 'Newsreader'")}>{G.selTitle}</span></div>
           <p style={sx("margin:0;font:400 14px/1.5 'Newsreader';color:var(--ink-3)")}>{G.selExcerpt}</p>
           <span style={sx('font-size:12px;color:var(--muted)')}>{G.selStats}</span>
-          <div style={sx('display:flex;gap:8px;flex-wrap:wrap;margin-top:4px')}><button onClick={G.open} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:7px 12px;min-height:34px;font:600 12.5px 'Hanken Grotesk';cursor:pointer")}>Open note</button>{G.canCenter && <button onClick={G.recenter} style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.18);border-radius:8px;padding:7px 12px;min-height:34px;font:500 12.5px 'Hanken Grotesk';color:var(--ink-3);cursor:pointer")}>Center here</button>}</div>
+          <div style={sx('display:flex;gap:8px;flex-wrap:wrap;margin-top:4px')}><button className="sb-primary" onClick={G.open} style={sx("background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:7px 12px;min-height:34px;font:600 12.5px 'Hanken Grotesk';cursor:pointer")}>Open note</button>{G.canCenter && <button onClick={G.recenter} style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.18);border-radius:8px;padding:7px 12px;min-height:34px;font:500 12.5px 'Hanken Grotesk';color:var(--ink-3);cursor:pointer")}>Center here</button>}</div>
           <span style={sx('font-size:11.5px;color:var(--muted)')}>Tip: double-click a node to open it.</span>
         </section>
         <Filters F={G.filter} />
@@ -63,7 +63,7 @@ export function GraphView({ v }) {
 // D8 Graph filters. Toggle buttons (aria-pressed) for Show and Links; a radio group for Around.
 // Every chip is a real button, so the whole bar works from the keyboard and VoiceOver.
 const CHIP = 'display:inline-flex;align-items:center;gap:7px;border-radius:8px;padding:5px 9px;min-height:28px;font:500 12px \'Hanken Grotesk\';cursor:pointer';
-const chip = on => sx(`${CHIP};border:1px solid ${on ? 'rgba(var(--ink-rgb),.28)' : 'rgba(var(--ink-rgb),.1)'};background:${on ? 'var(--card)' : 'transparent'};color:${on ? 'var(--ink)' : 'var(--muted)'}`);
+const chip = on => sx(`${CHIP};border:1px solid var(--edge);background:${on ? 'var(--sel-fill)' : 'transparent'};color:${on ? 'var(--sel-label)' : 'var(--ink-4)'}`);
 function Filters({ F }) {
   const group = (label, kids) => (
     <div style={sx('display:flex;flex-direction:column;gap:6px')}>

@@ -78,7 +78,7 @@ export function ReviewView({ v }) {
 
         {R.hasResurface && (
           <section style={sx('display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:16px;background:rgba(var(--glass),.5);border:1px solid rgba(var(--glass),.8)')}>
-            <div style={sx('display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap')}><span style={sx("font:500 19px 'Newsreader'")}>Haven't seen these in a while</span><button onClick={R.random} style={sx("background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:7px 12px;font:600 12.5px 'Hanken Grotesk';cursor:pointer")}>Random note ↻</button></div>
+            <div style={sx('display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap')}><span style={sx("font:500 19px 'Newsreader'")}>Haven't seen these in a while</span><button className="sb-primary" onClick={R.random} style={sx("background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:7px 12px;font:600 12.5px 'Hanken Grotesk';cursor:pointer")}>Random note ↻</button></div>
             <span style={sx('font-size:13px;color:var(--ink-4)')}>Re-reading old notes next to new ones is where surprise connections come from.</span>
             {R.resurface.map(x => <a key={x.id} onClick={x.go} style={sx('display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:baseline;color:var(--ink);padding:6px 0')}><span style={sx("font:600 11.5px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--accent)")}>{x.id}</span><span style={sx("font:500 16px/1.3 'Newsreader'")}>{x.title}</span><span style={sx('font-size:12px;color:var(--muted);white-space:nowrap')}>{x.when}</span></a>)}
           </section>
