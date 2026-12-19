@@ -207,8 +207,8 @@ private struct FormatButtonView: View {
             Image(systemName: button.symbol)
                 .font(.system(size: 17, weight: .medium))
                 .frame(width: compact ? 44 : 48, height: 44)
-                .foregroundStyle(on ? .token(.paper) : .token(.ink))
-                .background(on ? .token(.ink) : .clear, in: .rect(cornerRadius: 12, style: .continuous))
+                .foregroundStyle(on ? .token(.selLabel) : .token(.ink))
+                .background(on ? .token(.selFill) : .clear, in: .rect(cornerRadius: 12, style: .continuous))
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)

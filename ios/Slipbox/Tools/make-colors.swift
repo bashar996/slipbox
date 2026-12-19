@@ -108,7 +108,9 @@ sets += [
     ("on-accent", hex("#FFFFFF"), hex("#1A1310")),       // text on an accent fill, 6.4:1 in dark
     ("off-fill", hex("#E9E3D7"), hex("#2A2622")),        // disabled primary button
     ("off-label", hex("#5E5A52"), hex("#A79F91")),       // its label: 5.7:1 dark, 5.9:1 light
-    ("graph-seq", hex("#5E5A52"), hex("#8C8477"))        // sequence lines in the graph
+    ("graph-seq", hex("#5E5A52"), hex("#8C8477")),       // sequence lines in the graph
+    ("sel-fill", hex("#1F1D1A"), hex("#2E2925")),        // a selected chip, segment or format button
+    ("sel-label", hex("#F3EFE6"), hex("#EEE8DC"))        // its label
 ]
 
 let fm = FileManager.default

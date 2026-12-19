@@ -44,6 +44,9 @@ enum ColorToken: String, CaseIterable, Identifiable {
     case offLabel = "off-label"
     /// Sequence lines in the graph.
     case graphSeq = "graph-seq"
+    /// A selected chip, segment or format button: ink in light, a raised #2E2925 in dark.
+    case selFill = "sel-fill"
+    case selLabel = "sel-label"
 
     var id: String { rawValue }
 
