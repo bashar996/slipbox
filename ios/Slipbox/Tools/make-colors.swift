@@ -80,6 +80,37 @@ sets += [
     ("hairline-a", rgb(255, 255, 255, alpha: 0.62), rgb(46, 43, 39, alpha: 0.62))    // --glass at 62%
 ]
 
+// Lamplight (Dec 19 dark theme, canvas "Dark theme · two directions", A boards). Dark mode is a warm
+// near-black with one accent; no yellow, olive, gold or blue surfaces, no glow behind the pages.
+// Light mode keeps today's paper. Contrast on the panel #1C1A17: text 4.5:1 or more, edges 3:1 or more.
+func setDark(_ name: String, _ dark: RGBA) {
+    guard let i = sets.firstIndex(where: { $0.0 == name }) else { fatalError("no token \(name)") }
+    sets[i].2 = dark
+}
+for (name, value) in [
+    ("bg", "#141210"),                                   // window
+    ("paper", "#1C1A17"), ("paper-2", "#1C1A17"),        // panels
+    ("surface", "#1C1A17"),                              // field fill, on the panel
+    ("card", "#24201C"), ("slip", "#24201C"),            // raised cards: quote, candidates, selected note
+    ("rule", "#3A352E"), ("rule-2", "#6E675B"),          // card hairline; dashed drop zones (3:1)
+    ("ink", "#EEE8DC"), ("ink-1", "#E8E2D6"), ("ink-2", "#E0D9CC"), ("ink-3", "#D7D0C3"),
+    ("ink-4", "#B9B1A3"), ("muted", "#B9B1A3"),          // secondary text, 8.2:1
+    ("faint", "#9A9284"),                                // placeholders and Markdown markers, 5.2:1
+    ("accent", "#E8795C"), ("accent-ink", "#E8795C"),    // the only accent, 6.1:1
+    ("hl", "#3A2A22"),                                   // ==highlight==: a warm tint, not yellow
+    ("gold", "#D7D0C3"), ("blue", "#B9B1A3"), ("blue-bg", "#2A2622")  // no gold or blue in dark
+] { setDark(name, hex(value)) }
+setDark("page-a", hex("#1C1A17")); setDark("page-b", hex("#1C1A17"))
+setDark("hairline-a", hex("#EEE8DC", alpha: 0.07)); setDark("hairline-b", hex("#EEE8DC", alpha: 0.07))
+for blob in ["blob-1", "blob-2", "blob-3"] { setDark(blob, hex("#141210", alpha: 0)) }
+sets += [
+    ("edge", hex("#8F897E"), hex("#6E675B")),            // field and control edges, 3:1 on the panel
+    ("on-accent", hex("#FFFFFF"), hex("#1A1310")),       // text on an accent fill, 6.4:1 in dark
+    ("off-fill", hex("#E9E3D7"), hex("#2A2622")),        // disabled primary button
+    ("off-label", hex("#5E5A52"), hex("#A79F91")),       // its label: 5.7:1 dark, 5.9:1 light
+    ("graph-seq", hex("#5E5A52"), hex("#8C8477"))        // sequence lines in the graph
+]
+
 let fm = FileManager.default
 try? fm.removeItem(at: out)
 try fm.createDirectory(at: out, withIntermediateDirectories: true)

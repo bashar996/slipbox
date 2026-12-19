@@ -35,6 +35,15 @@ enum ColorToken: String, CaseIterable, Identifiable {
     case pageB = "page-b"
     case hairlineA = "hairline-a"
     case hairlineB = "hairline-b"
+    /// Field and control edges: 3:1 on the panel in both modes (Lamplight).
+    case edge
+    /// Text and icons on an accent fill.
+    case onAccent = "on-accent"
+    /// A disabled primary button's fill and label.
+    case offFill = "off-fill"
+    case offLabel = "off-label"
+    /// Sequence lines in the graph.
+    case graphSeq = "graph-seq"
 
     var id: String { rawValue }
 
@@ -45,7 +54,7 @@ extension ShapeStyle where Self == Color {
     /// A design token colour from the asset catalog.
     static func token(_ token: ColorToken) -> Color { token.color }
 
-    /// The border of a text field: `faint`, 3.5:1 on white and 3.4:1 on the dark surface, so the
-    /// field reads as a control (WCAG 1.4.11 asks for 3:1). `rule` stays for cards and dividers.
-    static var fieldBorder: Color { ColorToken.faint.color }
+    /// The border of a text field: `edge`, 3:1 or more on its panel in both modes, so the field reads
+    /// as a control (WCAG 1.4.11). `rule` stays for cards and dividers.
+    static var fieldBorder: Color { ColorToken.edge.color }
 }

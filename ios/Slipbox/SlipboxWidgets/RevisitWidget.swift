@@ -233,10 +233,11 @@ struct OldestNoteView: View {
 // MARK: Pieces
 
 /// The app's paper colours, in light and dark (the widget can't see the app's tokens).
+/// Dark follows Lamplight: the panel, the raised card instead of olive, and the one accent.
 enum WidgetPaper {
-    static let paper = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgb: 0x2C2A26) : UIColor(rgb: 0xF3EFE6) })
-    static let gold = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgb: 0x3B3525) : UIColor(rgb: 0xF2E3A6) })
-    static let accent = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgb: 0xF29A80) : UIColor(rgb: 0x8C2B17) })
+    static let paper = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgb: 0x1C1A17) : UIColor(rgb: 0xF3EFE6) })
+    static let gold = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgb: 0x24201C) : UIColor(rgb: 0xF2E3A6) })
+    static let accent = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgb: 0xE8795C) : UIColor(rgb: 0x8C2B17) })
 }
 
 private extension UIColor {
