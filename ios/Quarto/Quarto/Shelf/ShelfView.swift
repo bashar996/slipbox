@@ -49,8 +49,16 @@ struct ShelfView: View {
             .transition(.opacity)
         }
         .ignoresSafeArea(.keyboard)
+        // A heading for VoiceOver, as the drawings' hidden h1.
+        .overlay(alignment: .topLeading) {
+            Text("Your four apps", tableName: "Shelf")
+                .foregroundStyle(.clear)
+                .frame(width: 1, height: 1)
+                .clipped()
+                .accessibilityAddTraits(.isHeader)
+                .accessibilitySortPriority(10)
+        }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Your four apps", tableName: "Shelf"))
     }
 
     @ViewBuilder
@@ -74,7 +82,7 @@ struct ShelfView: View {
             .frame(width: panelSize.width, height: panelSize.height)
             .opacity(isOpen ? 1 : 0)
             .allowsHitTesting(isOpen)
-            .accessibilityHidden(!isOpen)
+            .hiddenFromAccessibility(!isOpen)
 
             Button {
                 pullOut(app)
@@ -82,11 +90,12 @@ struct ShelfView: View {
                 ClosedApp(app: app, layout: layout, size: frame.size, insets: insets)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(closedLabel(app))
             .frame(width: frame.width, height: frame.height)
+            .clipped()
             .opacity(isOpen ? 0 : 1)
             .allowsHitTesting(!isOpen)
-            .accessibilityHidden(isOpen)
-            .accessibilityLabel(closedLabel(app))
+            .hiddenFromAccessibility(isOpen)
         }
         // Art and text cross-fade in 0.22 s.
         .animation(.easeOut(duration: 0.22), value: isOpen)
@@ -217,5 +226,13 @@ private struct UprightLayout: Layout {
         guard let subview = subviews.first else { return }
         let size = subview.sizeThatFits(.unspecified)
         subview.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: ProposedViewSize(size))
+    }
+}
+
+private extension View {
+    /// Hides from VoiceOver when asked, and otherwise leaves what is inside as it is (hidden(false)
+    /// would show decoration that is hidden further in).
+    @ViewBuilder func hiddenFromAccessibility(_ hidden: Bool) -> some View {
+        if hidden { accessibilityHidden(true) } else { self }
     }
 }
