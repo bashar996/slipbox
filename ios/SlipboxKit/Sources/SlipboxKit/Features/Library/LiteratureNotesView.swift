@@ -87,7 +87,7 @@ private struct LitRow: View {
             IDText(note.id, color: .blue)
                 .frame(minWidth: 40, alignment: .leading)
             (Text(verbatim: note.text)
-             + Text(verbatim: note.page.isEmpty ? "" : "  p. \(note.page)").font(.custom("JetBrainsMono-Regular", size: 11, relativeTo: .caption2)).foregroundStyle(.token(.muted)))
+             + Text(verbatim: note.page.isEmpty ? "" : "  p. \(note.page)").font(.custom("HankenGrotesk-Regular", size: 11, relativeTo: .caption2).weight(.semibold).monospacedDigit()).foregroundStyle(.token(.muted)))
                 .typeStyle(.libraryText)
                 .foregroundStyle(.token(.ink))
                 .environment(\.layoutDirection, note.text.isRightToLeft ? .rightToLeft : .leftToRight)
