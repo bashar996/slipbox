@@ -49,9 +49,11 @@ final class QuartoState {
 
     init() {
         let defaults = UserDefaults.standard
-        let last = (defaults.object(forKey: Self.lastAppKey) as? Int).flatMap(ShelfApp.init(rawValue:))
+        let last = defaults.object(forKey: Self.lastAppKey) == nil ? nil
+            : ShelfApp(rawValue: defaults.integer(forKey: Self.lastAppKey))
         lastApp = last
-        pulledOut = (defaults.object(forKey: Self.pulledOutKey) as? Int) ?? ShelfApp.slipbox.rawValue
+        pulledOut = defaults.object(forKey: Self.pulledOutKey) == nil ? ShelfApp.slipbox.rawValue
+            : defaults.integer(forKey: Self.pulledOutKey)
         // Launch reopens the last app where you left it. `-QuartoShelf YES` opens on the shelf (screenshots).
         shelfShowing = last == nil || defaults.bool(forKey: "QuartoShelf")
     }

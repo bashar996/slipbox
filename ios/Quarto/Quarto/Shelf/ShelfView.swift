@@ -22,8 +22,17 @@ struct ShelfView: View {
     private var open: Int { ShelfApp(rawValue: pulledOut) == nil ? ShelfApp.slipbox.rawValue : pulledOut }
 
     var body: some View {
+        // Measured inside the safe area, then drawn out to the screen's edges, so colour runs under the
+        // status bar while names and buttons stay clear of it.
         GeometryReader { proxy in
-            let layout = ShelfLayout(size: proxy.size, safe: proxy.safeAreaInsets,
+            // Insets as left and right: the shelf is positioned left to right.
+            let safe = layoutDirection == .rightToLeft
+                ? EdgeInsets(top: proxy.safeAreaInsets.top, leading: proxy.safeAreaInsets.trailing,
+                             bottom: proxy.safeAreaInsets.bottom, trailing: proxy.safeAreaInsets.leading)
+                : proxy.safeAreaInsets
+            let full = CGSize(width: proxy.size.width + safe.leading + safe.trailing,
+                              height: proxy.size.height + safe.top + safe.bottom)
+            let layout = ShelfLayout(size: full, safe: safe,
                                      accessibilityText: dynamicTypeSize.isAccessibilitySize)
             ZStack(alignment: .topLeading) {
                 ShelfColor.tray
@@ -33,11 +42,13 @@ struct ShelfView: View {
             }
             // Positions are worked out left to right and mirrored here for Arabic; what is inside each
             // app follows the language again.
+            .frame(width: full.width, height: full.height, alignment: .topLeading)
+            .offset(x: -safe.leading, y: -safe.top)
             .environment(\.layoutDirection, .leftToRight)
             .id(reduceMotion ? open : -1)
             .transition(.opacity)
         }
-        .ignoresSafeArea()
+        .ignoresSafeArea(.keyboard)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Your four apps", tableName: "Shelf"))
     }
@@ -178,13 +189,12 @@ private struct ClosedApp: View {
         .overlay(alignment: .leading) {
             if app == .slipbox {
                 SlipsArt(width: unit * 0.6)
-                    .offset(x: (size.width - insets.leading - insets.trailing) * 0.58 - 26)
+                    .padding(.leading, (size.width - insets.leading - insets.trailing) * 0.58 - 26)
             }
         }
         .padding(.leading, 26)
         .padding(insets)
         .frame(width: size.width, height: size.height)
-        .environment(\.layoutDirection, .leftToRight)
     }
 }
 

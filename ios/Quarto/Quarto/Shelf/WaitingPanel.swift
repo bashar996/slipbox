@@ -25,7 +25,8 @@ struct WaitingPanel: View {
                     .minimumScaleFactor(0.5)
                     .padding(.top, max(roomy ? 34 : 20, insets.top + 8))
                 WaitingArt(app: app, scale: scale)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                    // The art gives way first when the panel is short.
+                    .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .leading)
                     .clipped()
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: app.joins)

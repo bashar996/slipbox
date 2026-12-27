@@ -41,8 +41,9 @@ struct SlipboxPanel: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         header
-                        slips.frame(height: 220)
+                        slips.frame(minHeight: 220, maxHeight: .infinity)
                     }
+                    .frame(minHeight: size.height)
                 }
                 .scrollBounceBehavior(.basedOnSize)
             } else {
