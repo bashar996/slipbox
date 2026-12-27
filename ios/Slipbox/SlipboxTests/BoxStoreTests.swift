@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import SlipboxCore
-@testable import Slipbox
+@testable import SlipboxKit
 
 /// M3, store half: changes reach the file and survive a new store (a force quit), and a deleted note's
 /// ID stays reserved after a save and reload.

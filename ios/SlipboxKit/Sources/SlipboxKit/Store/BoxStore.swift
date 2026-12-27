@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import SlipboxCore
+import SlipboxShared
 import WidgetKit
 
 /// The one slip-box document in memory (handover section 10). Every change goes through a named
@@ -11,7 +12,7 @@ import WidgetKit
 /// background (`flush()`).
 @MainActor
 @Observable
-final class BoxStore {
+public final class BoxStore {
     enum SaveState: Equatable { case saved, saving, failed }
 
     private(set) var box: Box

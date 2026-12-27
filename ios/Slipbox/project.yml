@@ -12,12 +12,9 @@ options:
 packages:
   SlipboxCore:
     path: ../SlipboxCore
-  Firebase:
-    url: https://github.com/firebase/firebase-ios-sdk
-    from: 13.0.0
-  GoogleSignIn:
-    url: https://github.com/google/GoogleSignIn-iOS
-    from: 10.0.0
+  # Slipbox's screens, store and sync, shared with the Quarto shelf app (ios/Quarto).
+  SlipboxKit:
+    path: ../SlipboxKit
 
 settings:
   base:
@@ -33,16 +30,16 @@ targets:
     sources:
       - path: Slipbox
       - path: AppShared
+      # Siri, Shortcuts and the App Shortcuts provider stay in the app target (module Slipbox).
+      - path: AppIntents
     dependencies:
       - target: SlipboxWidgets
       - target: SlipboxShare
       - package: SlipboxCore
-      - package: Firebase
-        product: FirebaseAuth
-      - package: Firebase
-        product: FirebaseFirestore
-      - package: GoogleSignIn
-        product: GoogleSignIn
+      - package: SlipboxKit
+        product: SlipboxKit
+      - package: SlipboxKit
+        product: SlipboxShared
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.slipbox.Slipbox
@@ -117,6 +114,8 @@ targets:
       - path: AppShared
     dependencies:
       - package: SlipboxCore
+      - package: SlipboxKit
+        product: SlipboxShared
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework
     settings:
@@ -150,6 +149,8 @@ targets:
       - path: Slipbox/Resources/Assets.xcassets
     dependencies:
       - package: SlipboxCore
+      - package: SlipboxKit
+        product: SlipboxShared
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.slipbox.Slipbox.Share
@@ -187,6 +188,8 @@ targets:
     dependencies:
       - target: Slipbox
       - package: SlipboxCore
+    # SlipboxKit is reached through the host app (it links it); linking it here too would make Xcode
+    # build Firebase as a dynamic framework.
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

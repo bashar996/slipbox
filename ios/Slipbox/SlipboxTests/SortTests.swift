@@ -1,6 +1,6 @@
 import Testing
 import SlipboxCore
-@testable import Slipbox
+@testable import SlipboxKit
 
 /// Item 7: dropping a slip on a note (or picking one from its menu) starts Process with that step done.
 @MainActor

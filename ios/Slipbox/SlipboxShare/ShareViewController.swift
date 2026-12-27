@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 import SlipboxCore
+import SlipboxShared
 
 /// The share extension: "Save to Slipbox". Shows the quote, a card for the page it came from and a field for
 /// the user's own thought, and saves one slip to the inbox through the App Group's queue. The app moves it

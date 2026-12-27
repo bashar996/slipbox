@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import SlipboxCore
+import SlipboxShared
 
 /// The five destinations (handover section 6).
 enum AppTab: String, Codable, Hashable {
@@ -161,7 +162,7 @@ extension AppState {
         func value(_ name: String) -> String? { query.first { $0.name == name }?.value }
         switch url.host() {
         case "capture":
-            let source = value("from").flatMap(CaptureSource.init(rawValue:)) ?? .shortcuts
+            let source = value("from").flatMap(SlipSource.init(rawValue:)) ?? .shortcuts
             quickSlip = QuickSlipRequest(source: source, listen: value("listen") == "1")
         case "inbox":
             tab = .inbox
