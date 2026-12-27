@@ -34,6 +34,17 @@
         }
       }
     },
+    "All apps" : {
+      "comment" : "Toolbar button in Quarto: goes to the shelf of apps.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل التطبيقات"
+          }
+        }
+      }
+    },
     "Add link" : {
       "localizations" : {
         "ar" : {

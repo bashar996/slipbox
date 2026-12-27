@@ -1,0 +1,933 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0AB46CA23686F52101151145 /* OFL-HankenGrotesk.txt in Resources */ = {isa = PBXBuildFile; fileRef = 67EE4E14134932E9CC8E3C9C /* OFL-HankenGrotesk.txt */; };
+		0BAB00C0E080F49861960BE2 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 40F5A6D05D547418350ABA00 /* Localizable.xcstrings */; };
+		0C6263959C12840C0C4D30A8 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EF4BE019D061490B49E9AC75 /* SwiftUI.framework */; };
+		0C822078E740738DAC408E31 /* RevisitWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61166F3C788C77754674127A /* RevisitWidget.swift */; };
+		15C3077A0CFD4A40C2420F33 /* ShelfStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59390F947F0D477FC2296485 /* ShelfStyle.swift */; };
+		1630D923219D8896B5499B27 /* SlipboxShared in Frameworks */ = {isa = PBXBuildFile; productRef = D71B0189F54311BE58C44340 /* SlipboxShared */; };
+		1DF8553BE1D51268D22A0A30 /* QuartoAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ADAE656CC4188275111303FC /* QuartoAssets.xcassets */; };
+		2A6C5182DD804363FA5D65B5 /* SlipboxKit in Frameworks */ = {isa = PBXBuildFile; productRef = F2EBC92665CA584EE37AC3BB /* SlipboxKit */; };
+		2B6422E707D7B225F0F96293 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 16A73F4C8B1F349776F0F1FE /* Assets.xcassets */; };
+		2C37B4AF3827D8F4D4628DE9 /* QuickSlipIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C6640A7A7A5042D8BCBAB95 /* QuickSlipIntent.swift */; };
+		2E0C7646B26417534016E295 /* Shelf.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 29CF5ADCC2DC8E507C5EE3AF /* Shelf.xcstrings */; };
+		361064AD1A41255C61F934B9 /* JetBrainsMono.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9027C8F1FC9B79255C1633C7 /* JetBrainsMono.ttf */; };
+		37324AC3D15F43D0D0615753 /* IBMPlexSansArabic-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 998BFC6BA8A4D2882311AC2D /* IBMPlexSansArabic-SemiBold.ttf */; };
+		3896CEBA2565FB90482A5FD5 /* OFL-Newsreader.txt in Resources */ = {isa = PBXBuildFile; fileRef = 62BB3C2999C51E5A4B9CFE66 /* OFL-Newsreader.txt */; };
+		39A66A0548FE8715724F5819 /* Rubik.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 512A00F397F23585FF2CA5B1 /* Rubik.ttf */; };
+		3C4B7CCD2E7CEA67A5D481AD /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = CA9F57BED6A76353A051F0E1 /* Localizable.xcstrings */; };
+		405A459B45D9442C2E931350 /* NotoNaskhArabic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F82EB10C0D8B4C0D132D8D19 /* NotoNaskhArabic.ttf */; };
+		43B052326855DB5F695D5A76 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 91D5D5F3E6394A54DE65B7EA /* GoogleService-Info.plist */; };
+		465B27D54DEA85C9C2636EE4 /* SlipboxShared in Frameworks */ = {isa = PBXBuildFile; productRef = F3CDDDC2661B7691AE7E788C /* SlipboxShared */; };
+		4AE8C6E32E732085AC694CB6 /* OFL-IBMPlexSansArabic.txt in Resources */ = {isa = PBXBuildFile; fileRef = C88F3C1B7C60C3AA8503D1F8 /* OFL-IBMPlexSansArabic.txt */; };
+		518EE2C9B0177DD36C9096EF /* InstrumentSerif-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5A1BF02CB7A1A9DAE45B30A0 /* InstrumentSerif-Regular.ttf */; };
+		5649AB053A963C9164AD0471 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B18CE7A582BCE06A956E4068 /* InfoPlist.xcstrings */; };
+		5EF573DA0822309CD7439F00 /* IBMPlexSansArabic-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 95B057D10B1D35C8A7FF0FF0 /* IBMPlexSansArabic-Medium.ttf */; };
+		692071A3D3D7E678C0936EC9 /* SlipboxPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B0B18388D760C6099D86CA2 /* SlipboxPanel.swift */; };
+		730493111851F83108AA619B /* ShelfApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 904E1F9916055830355409A3 /* ShelfApp.swift */; };
+		7761F45142B9D3AC3E3C206A /* Newsreader.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6FFCF43DA3F10C25B102E035 /* Newsreader.ttf */; };
+		781AF787ECF25B9D1EC7C6C0 /* OFL-InstrumentSerif.txt in Resources */ = {isa = PBXBuildFile; fileRef = 81245D69DEE26BCB394F6E7E /* OFL-InstrumentSerif.txt */; };
+		7AF17C308EE6970A9E231F4E /* OFL-NotoNaskhArabic.txt in Resources */ = {isa = PBXBuildFile; fileRef = 4441602AD3C52F7279735B82 /* OFL-NotoNaskhArabic.txt */; };
+		824FC4C5FE195735FD4035DD /* ShelfView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BB4669CC7C1DB62039C5B91 /* ShelfView.swift */; };
+		85171E693BE77EE2C0E41F13 /* OFL-Rubik.txt in Resources */ = {isa = PBXBuildFile; fileRef = 05A1B619C31B52586265EA4C /* OFL-Rubik.txt */; };
+		8804466E19F532E9A9C414F2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 16A73F4C8B1F349776F0F1FE /* Assets.xcassets */; };
+		958CC8DD47BE78A05A86C42B /* SlipboxShared in Frameworks */ = {isa = PBXBuildFile; productRef = 50B906F674C9259D88DB7FC5 /* SlipboxShared */; };
+		A05807CF2382B534BA5AD4FB /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A395A361A72F5A5E9E39669E /* Localizable.xcstrings */; };
+		A0D97B4EFDADD677005A22A7 /* HankenGrotesk.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 58A3BDB430303682307CD1E5 /* HankenGrotesk.ttf */; };
+		A7F185C742D53AE38692C97F /* SlipboxWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD2498B1994F605234720D2 /* SlipboxWidgets.swift */; };
+		AB306D63B1A86CD29083CD40 /* QuickSlipIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C6640A7A7A5042D8BCBAB95 /* QuickSlipIntent.swift */; };
+		B37E1F8AD31AEE8129340451 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE90915D21A02CBD171CBDBD /* ShareViewController.swift */; };
+		B73AB8362DE5693B631D378A /* IBMPlexSansArabic-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DA9C1A5AF36B304FAE58C97D /* IBMPlexSansArabic-Regular.ttf */; };
+		B7A3F0324EA6F48751CD8359 /* OFL-JetBrainsMono.txt in Resources */ = {isa = PBXBuildFile; fileRef = BBD49A04CB989B5E3A934586 /* OFL-JetBrainsMono.txt */; };
+		B8FC59E3BE34B68AC78F4408 /* QuartoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC2524F7B07D8BF5701BBA74 /* QuartoApp.swift */; };
+		BBC0308B00F394A365DBEB90 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E4AE59C4F683B9632B21A32E /* WidgetKit.framework */; };
+		C7C007C9945090220C4A4B3B /* QuickSlipIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C6640A7A7A5042D8BCBAB95 /* QuickSlipIntent.swift */; };
+		D1F72DBC6981D36523BD8FC1 /* ShelfLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = F393BC3C4605C4AAFF3103C8 /* ShelfLayout.swift */; };
+		D7AB0694A41F18B4FA304021 /* SlipboxCore in Frameworks */ = {isa = PBXBuildFile; productRef = A3F6BC4B526040294C7E2EA9 /* SlipboxCore */; };
+		D95E760329789DB84C0070DE /* SlipboxCore in Frameworks */ = {isa = PBXBuildFile; productRef = A65C9658B4493F55AB34285E /* SlipboxCore */; };
+		EB4FE712B9ACF7D6AB043539 /* SlipboxWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5E626CCC0888485C606D8EF6 /* SlipboxWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		ECA9DB9FF1458AE758696310 /* Newsreader-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BDD7C00ECA12218732EC7773 /* Newsreader-Italic.ttf */; };
+		EDD7B9432B2415D38401873C /* Preprocess.js in Resources */ = {isa = PBXBuildFile; fileRef = 85692614D205C8AC19B4D09E /* Preprocess.js */; };
+		F92822AF857F1B493D771B8A /* WaitingPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9AA28FE00C4541CD96DDCA4 /* WaitingPanel.swift */; };
+		FFAADE3F72AC7FD8C195EE51 /* SlipboxCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4E7221C85DCBC7BDF25953F0 /* SlipboxCore */; };
+		FFB5654188558FD72CBD1FD7 /* SlipboxShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 058B3D421C248C7AE0E1B3B8 /* SlipboxShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FFEB561779D6201A40E3584C /* CaptureIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23C8C40F5FD15C459D2301CA /* CaptureIntents.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0C0965B0F9C31479874FDFD4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C4C362D38CB9A903BE66ED29 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 806D612FCCDDEB066854EC47;
+			remoteInfo = SlipboxWidgets;
+		};
+		4E7855BF5EBC0FF4E5088127 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C4C362D38CB9A903BE66ED29 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9125A7460372CFA12A4B1BF8;
+			remoteInfo = SlipboxShare;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		421B6EE7DABB98FC06D84755 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				EB4FE712B9ACF7D6AB043539 /* SlipboxWidgets.appex in Embed Foundation Extensions */,
+				FFB5654188558FD72CBD1FD7 /* SlipboxShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		007CE103FB1511762DDBD1F6 /* Quarto.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Quarto.entitlements; sourceTree = "<group>"; };
+		058B3D421C248C7AE0E1B3B8 /* SlipboxShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SlipboxShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		05A1B619C31B52586265EA4C /* OFL-Rubik.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-Rubik.txt"; sourceTree = "<group>"; };
+		16A73F4C8B1F349776F0F1FE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		23C8C40F5FD15C459D2301CA /* CaptureIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureIntents.swift; sourceTree = "<group>"; };
+		25DE2C9F4ECBAA470D3D1329 /* SlipboxKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SlipboxKit; path = ../SlipboxKit; sourceTree = SOURCE_ROOT; };
+		29CF5ADCC2DC8E507C5EE3AF /* Shelf.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Shelf.xcstrings; sourceTree = "<group>"; };
+		3B0B18388D760C6099D86CA2 /* SlipboxPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlipboxPanel.swift; sourceTree = "<group>"; };
+		3C6640A7A7A5042D8BCBAB95 /* QuickSlipIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickSlipIntent.swift; sourceTree = "<group>"; };
+		40F5A6D05D547418350ABA00 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		4441602AD3C52F7279735B82 /* OFL-NotoNaskhArabic.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-NotoNaskhArabic.txt"; sourceTree = "<group>"; };
+		4760D315BB46900AA7E41942 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		512A00F397F23585FF2CA5B1 /* Rubik.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Rubik.ttf; sourceTree = "<group>"; };
+		58A3BDB430303682307CD1E5 /* HankenGrotesk.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = HankenGrotesk.ttf; sourceTree = "<group>"; };
+		59390F947F0D477FC2296485 /* ShelfStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfStyle.swift; sourceTree = "<group>"; };
+		5A1BF02CB7A1A9DAE45B30A0 /* InstrumentSerif-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "InstrumentSerif-Regular.ttf"; sourceTree = "<group>"; };
+		5E626CCC0888485C606D8EF6 /* SlipboxWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SlipboxWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5FD2498B1994F605234720D2 /* SlipboxWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlipboxWidgets.swift; sourceTree = "<group>"; };
+		61166F3C788C77754674127A /* RevisitWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RevisitWidget.swift; sourceTree = "<group>"; };
+		62BB3C2999C51E5A4B9CFE66 /* OFL-Newsreader.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-Newsreader.txt"; sourceTree = "<group>"; };
+		67EE4E14134932E9CC8E3C9C /* OFL-HankenGrotesk.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-HankenGrotesk.txt"; sourceTree = "<group>"; };
+		6FFCF43DA3F10C25B102E035 /* Newsreader.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Newsreader.ttf; sourceTree = "<group>"; };
+		7BB4669CC7C1DB62039C5B91 /* ShelfView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfView.swift; sourceTree = "<group>"; };
+		81245D69DEE26BCB394F6E7E /* OFL-InstrumentSerif.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-InstrumentSerif.txt"; sourceTree = "<group>"; };
+		85692614D205C8AC19B4D09E /* Preprocess.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Preprocess.js; sourceTree = "<group>"; };
+		9027C8F1FC9B79255C1633C7 /* JetBrainsMono.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = JetBrainsMono.ttf; sourceTree = "<group>"; };
+		904E1F9916055830355409A3 /* ShelfApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfApp.swift; sourceTree = "<group>"; };
+		91D5D5F3E6394A54DE65B7EA /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		95B057D10B1D35C8A7FF0FF0 /* IBMPlexSansArabic-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexSansArabic-Medium.ttf"; sourceTree = "<group>"; };
+		998BFC6BA8A4D2882311AC2D /* IBMPlexSansArabic-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexSansArabic-SemiBold.ttf"; sourceTree = "<group>"; };
+		A395A361A72F5A5E9E39669E /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		ADAE656CC4188275111303FC /* QuartoAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = QuartoAssets.xcassets; sourceTree = "<group>"; };
+		B18CE7A582BCE06A956E4068 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		B9AA28FE00C4541CD96DDCA4 /* WaitingPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaitingPanel.swift; sourceTree = "<group>"; };
+		BBD49A04CB989B5E3A934586 /* OFL-JetBrainsMono.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-JetBrainsMono.txt"; sourceTree = "<group>"; };
+		BC2524F7B07D8BF5701BBA74 /* QuartoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuartoApp.swift; sourceTree = "<group>"; };
+		BDD7C00ECA12218732EC7773 /* Newsreader-Italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Newsreader-Italic.ttf"; sourceTree = "<group>"; };
+		C5361BED7AFE86055C94BDCD /* SlipboxCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SlipboxCore; path = ../SlipboxCore; sourceTree = SOURCE_ROOT; };
+		C88F3C1B7C60C3AA8503D1F8 /* OFL-IBMPlexSansArabic.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-IBMPlexSansArabic.txt"; sourceTree = "<group>"; };
+		CA9F57BED6A76353A051F0E1 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		DA9C1A5AF36B304FAE58C97D /* IBMPlexSansArabic-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexSansArabic-Regular.ttf"; sourceTree = "<group>"; };
+		DC6C02E26226045363E6F58D /* Quarto.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Quarto.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E4AE59C4F683B9632B21A32E /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		EF4BE019D061490B49E9AC75 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		F393BC3C4605C4AAFF3103C8 /* ShelfLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfLayout.swift; sourceTree = "<group>"; };
+		F82EB10C0D8B4C0D132D8D19 /* NotoNaskhArabic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = NotoNaskhArabic.ttf; sourceTree = "<group>"; };
+		FE90915D21A02CBD171CBDBD /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		54B4B335D4DDBFC9B255E705 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D95E760329789DB84C0070DE /* SlipboxCore in Frameworks */,
+				2A6C5182DD804363FA5D65B5 /* SlipboxKit in Frameworks */,
+				958CC8DD47BE78A05A86C42B /* SlipboxShared in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8FBA946C62AA7040D7D742BE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D7AB0694A41F18B4FA304021 /* SlipboxCore in Frameworks */,
+				465B27D54DEA85C9C2636EE4 /* SlipboxShared in Frameworks */,
+				BBC0308B00F394A365DBEB90 /* WidgetKit.framework in Frameworks */,
+				0C6263959C12840C0C4D30A8 /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EBE872CF9294DB4A38342452 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FFAADE3F72AC7FD8C195EE51 /* SlipboxCore in Frameworks */,
+				1630D923219D8896B5499B27 /* SlipboxShared in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		40C2DFE1EF12153F68FDD150 /* AppIntents */ = {
+			isa = PBXGroup;
+			children = (
+				23C8C40F5FD15C459D2301CA /* CaptureIntents.swift */,
+			);
+			path = AppIntents;
+			sourceTree = "<group>";
+		};
+		4327E181CE67CDAF80E9B58B /* SlipboxShare */ = {
+			isa = PBXGroup;
+			children = (
+				CA9F57BED6A76353A051F0E1 /* Localizable.xcstrings */,
+				85692614D205C8AC19B4D09E /* Preprocess.js */,
+				FE90915D21A02CBD171CBDBD /* ShareViewController.swift */,
+			);
+			path = SlipboxShare;
+			sourceTree = "<group>";
+		};
+		4E26696BDC41A41B4A8E4285 /* Quarto */ = {
+			isa = PBXGroup;
+			children = (
+				CADDAF3566FDBAC1697061F0 /* App */,
+				6AC33563029852B57F5FDA8C /* Resources */,
+				E145FF22D3AE6586364E9FFA /* Shelf */,
+				4760D315BB46900AA7E41942 /* Info.plist */,
+				007CE103FB1511762DDBD1F6 /* Quarto.entitlements */,
+			);
+			path = Quarto;
+			sourceTree = "<group>";
+		};
+		52EB51A687E4E7746F882A39 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				638589F0A56C0FD77256498F /* Licenses */,
+				5A1BF02CB7A1A9DAE45B30A0 /* InstrumentSerif-Regular.ttf */,
+				512A00F397F23585FF2CA5B1 /* Rubik.ttf */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		5D938108603D00DFBE7F9AB7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DC6C02E26226045363E6F58D /* Quarto.app */,
+				058B3D421C248C7AE0E1B3B8 /* SlipboxShare.appex */,
+				5E626CCC0888485C606D8EF6 /* SlipboxWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		638589F0A56C0FD77256498F /* Licenses */ = {
+			isa = PBXGroup;
+			children = (
+				81245D69DEE26BCB394F6E7E /* OFL-InstrumentSerif.txt */,
+				05A1B619C31B52586265EA4C /* OFL-Rubik.txt */,
+			);
+			path = Licenses;
+			sourceTree = "<group>";
+		};
+		6AC33563029852B57F5FDA8C /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				52EB51A687E4E7746F882A39 /* Fonts */,
+				B18CE7A582BCE06A956E4068 /* InfoPlist.xcstrings */,
+				ADAE656CC4188275111303FC /* QuartoAssets.xcassets */,
+				29CF5ADCC2DC8E507C5EE3AF /* Shelf.xcstrings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		6DEF0F030FEC63391B52E62B /* Licenses */ = {
+			isa = PBXGroup;
+			children = (
+				67EE4E14134932E9CC8E3C9C /* OFL-HankenGrotesk.txt */,
+				C88F3C1B7C60C3AA8503D1F8 /* OFL-IBMPlexSansArabic.txt */,
+				BBD49A04CB989B5E3A934586 /* OFL-JetBrainsMono.txt */,
+				62BB3C2999C51E5A4B9CFE66 /* OFL-Newsreader.txt */,
+				4441602AD3C52F7279735B82 /* OFL-NotoNaskhArabic.txt */,
+			);
+			path = Licenses;
+			sourceTree = "<group>";
+		};
+		9672C1E169FFE159EC14D7F9 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				6DEF0F030FEC63391B52E62B /* Licenses */,
+				58A3BDB430303682307CD1E5 /* HankenGrotesk.ttf */,
+				95B057D10B1D35C8A7FF0FF0 /* IBMPlexSansArabic-Medium.ttf */,
+				DA9C1A5AF36B304FAE58C97D /* IBMPlexSansArabic-Regular.ttf */,
+				998BFC6BA8A4D2882311AC2D /* IBMPlexSansArabic-SemiBold.ttf */,
+				9027C8F1FC9B79255C1633C7 /* JetBrainsMono.ttf */,
+				BDD7C00ECA12218732EC7773 /* Newsreader-Italic.ttf */,
+				6FFCF43DA3F10C25B102E035 /* Newsreader.ttf */,
+				F82EB10C0D8B4C0D132D8D19 /* NotoNaskhArabic.ttf */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		998518B532ACAC16367230A8 /* Slipbox */ = {
+			isa = PBXGroup;
+			children = (
+				40C2DFE1EF12153F68FDD150 /* AppIntents */,
+				CE879827A622EBA5096BDD06 /* AppShared */,
+				C9978AA4A6C79F7AF863151C /* Slipbox */,
+				4327E181CE67CDAF80E9B58B /* SlipboxShare */,
+				EA3CA5ADEA6104F0CEE13E55 /* SlipboxWidgets */,
+			);
+			path = Slipbox;
+			sourceTree = "<group>";
+		};
+		A7A696F2AA163EDF326E7A48 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				EF4BE019D061490B49E9AC75 /* SwiftUI.framework */,
+				E4AE59C4F683B9632B21A32E /* WidgetKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		B17E99A825ECDBA19880F2F0 = {
+			isa = PBXGroup;
+			children = (
+				FEF0F7DE3A2976E6889BD7F6 /* ios */,
+				F2AB081920EE1AA073C38D00 /* Packages */,
+				4E26696BDC41A41B4A8E4285 /* Quarto */,
+				A7A696F2AA163EDF326E7A48 /* Frameworks */,
+				5D938108603D00DFBE7F9AB7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C9978AA4A6C79F7AF863151C /* Slipbox */ = {
+			isa = PBXGroup;
+			children = (
+				EAC57F672E7786F0FB33EDEC /* Resources */,
+				91D5D5F3E6394A54DE65B7EA /* GoogleService-Info.plist */,
+			);
+			path = Slipbox;
+			sourceTree = "<group>";
+		};
+		CADDAF3566FDBAC1697061F0 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				BC2524F7B07D8BF5701BBA74 /* QuartoApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		CE879827A622EBA5096BDD06 /* AppShared */ = {
+			isa = PBXGroup;
+			children = (
+				3C6640A7A7A5042D8BCBAB95 /* QuickSlipIntent.swift */,
+			);
+			path = AppShared;
+			sourceTree = "<group>";
+		};
+		E145FF22D3AE6586364E9FFA /* Shelf */ = {
+			isa = PBXGroup;
+			children = (
+				904E1F9916055830355409A3 /* ShelfApp.swift */,
+				F393BC3C4605C4AAFF3103C8 /* ShelfLayout.swift */,
+				59390F947F0D477FC2296485 /* ShelfStyle.swift */,
+				7BB4669CC7C1DB62039C5B91 /* ShelfView.swift */,
+				3B0B18388D760C6099D86CA2 /* SlipboxPanel.swift */,
+				B9AA28FE00C4541CD96DDCA4 /* WaitingPanel.swift */,
+			);
+			path = Shelf;
+			sourceTree = "<group>";
+		};
+		EA3CA5ADEA6104F0CEE13E55 /* SlipboxWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				A395A361A72F5A5E9E39669E /* Localizable.xcstrings */,
+				61166F3C788C77754674127A /* RevisitWidget.swift */,
+				5FD2498B1994F605234720D2 /* SlipboxWidgets.swift */,
+			);
+			path = SlipboxWidgets;
+			sourceTree = "<group>";
+		};
+		EAC57F672E7786F0FB33EDEC /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				9672C1E169FFE159EC14D7F9 /* Fonts */,
+				16A73F4C8B1F349776F0F1FE /* Assets.xcassets */,
+				40F5A6D05D547418350ABA00 /* Localizable.xcstrings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		F2AB081920EE1AA073C38D00 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				C5361BED7AFE86055C94BDCD /* SlipboxCore */,
+				25DE2C9F4ECBAA470D3D1329 /* SlipboxKit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		FEF0F7DE3A2976E6889BD7F6 /* ios */ = {
+			isa = PBXGroup;
+			children = (
+				998518B532ACAC16367230A8 /* Slipbox */,
+			);
+			name = ios;
+			path = ..;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		806D612FCCDDEB066854EC47 /* SlipboxWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6E89397D030B4C9419076B11 /* Build configuration list for PBXNativeTarget "SlipboxWidgets" */;
+			buildPhases = (
+				2EC4CDB9FFE3021ED83BE5A9 /* Sources */,
+				442CC561AB8AC133D81FF7CA /* Resources */,
+				8FBA946C62AA7040D7D742BE /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SlipboxWidgets;
+			packageProductDependencies = (
+				A3F6BC4B526040294C7E2EA9 /* SlipboxCore */,
+				F3CDDDC2661B7691AE7E788C /* SlipboxShared */,
+			);
+			productName = SlipboxWidgets;
+			productReference = 5E626CCC0888485C606D8EF6 /* SlipboxWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		8FEB06B97B8DCAB2C891E47E /* Quarto */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EAEDA3CC5E0115F98AF7A3DF /* Build configuration list for PBXNativeTarget "Quarto" */;
+			buildPhases = (
+				26A1898244A4AFF46E3C271C /* Sources */,
+				9CB58946A58D95A801D7816E /* Resources */,
+				54B4B335D4DDBFC9B255E705 /* Frameworks */,
+				421B6EE7DABB98FC06D84755 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C63394A8CA5A1B8BDA68189A /* PBXTargetDependency */,
+				D0D612C021F973C4A19C5A78 /* PBXTargetDependency */,
+			);
+			name = Quarto;
+			packageProductDependencies = (
+				A65C9658B4493F55AB34285E /* SlipboxCore */,
+				F2EBC92665CA584EE37AC3BB /* SlipboxKit */,
+				50B906F674C9259D88DB7FC5 /* SlipboxShared */,
+			);
+			productName = Quarto;
+			productReference = DC6C02E26226045363E6F58D /* Quarto.app */;
+			productType = "com.apple.product-type.application";
+		};
+		9125A7460372CFA12A4B1BF8 /* SlipboxShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C87E51EF7D7E06AEE1288FD6 /* Build configuration list for PBXNativeTarget "SlipboxShare" */;
+			buildPhases = (
+				924B84BA51D36452AB117F57 /* Sources */,
+				240D1F191A813269231523B3 /* Resources */,
+				EBE872CF9294DB4A38342452 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SlipboxShare;
+			packageProductDependencies = (
+				4E7221C85DCBC7BDF25953F0 /* SlipboxCore */,
+				D71B0189F54311BE58C44340 /* SlipboxShared */,
+			);
+			productName = SlipboxShare;
+			productReference = 058B3D421C248C7AE0E1B3B8 /* SlipboxShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C4C362D38CB9A903BE66ED29 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 3D6621EDB03E6F1BBC374A89 /* Build configuration list for PBXProject "Quarto" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				ar,
+				en,
+			);
+			mainGroup = B17E99A825ECDBA19880F2F0;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				8656B51A6C54B816DFE79BC1 /* XCLocalSwiftPackageReference "../SlipboxCore" */,
+				5117BDB85E84EA0B90101412 /* XCLocalSwiftPackageReference "../SlipboxKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5D938108603D00DFBE7F9AB7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8FEB06B97B8DCAB2C891E47E /* Quarto */,
+				806D612FCCDDEB066854EC47 /* SlipboxWidgets */,
+				9125A7460372CFA12A4B1BF8 /* SlipboxShare */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		240D1F191A813269231523B3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8804466E19F532E9A9C414F2 /* Assets.xcassets in Resources */,
+				3C4B7CCD2E7CEA67A5D481AD /* Localizable.xcstrings in Resources */,
+				EDD7B9432B2415D38401873C /* Preprocess.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		442CC561AB8AC133D81FF7CA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A05807CF2382B534BA5AD4FB /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9CB58946A58D95A801D7816E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2B6422E707D7B225F0F96293 /* Assets.xcassets in Resources */,
+				43B052326855DB5F695D5A76 /* GoogleService-Info.plist in Resources */,
+				A0D97B4EFDADD677005A22A7 /* HankenGrotesk.ttf in Resources */,
+				5EF573DA0822309CD7439F00 /* IBMPlexSansArabic-Medium.ttf in Resources */,
+				B73AB8362DE5693B631D378A /* IBMPlexSansArabic-Regular.ttf in Resources */,
+				37324AC3D15F43D0D0615753 /* IBMPlexSansArabic-SemiBold.ttf in Resources */,
+				5649AB053A963C9164AD0471 /* InfoPlist.xcstrings in Resources */,
+				518EE2C9B0177DD36C9096EF /* InstrumentSerif-Regular.ttf in Resources */,
+				361064AD1A41255C61F934B9 /* JetBrainsMono.ttf in Resources */,
+				0BAB00C0E080F49861960BE2 /* Localizable.xcstrings in Resources */,
+				ECA9DB9FF1458AE758696310 /* Newsreader-Italic.ttf in Resources */,
+				7761F45142B9D3AC3E3C206A /* Newsreader.ttf in Resources */,
+				405A459B45D9442C2E931350 /* NotoNaskhArabic.ttf in Resources */,
+				0AB46CA23686F52101151145 /* OFL-HankenGrotesk.txt in Resources */,
+				4AE8C6E32E732085AC694CB6 /* OFL-IBMPlexSansArabic.txt in Resources */,
+				781AF787ECF25B9D1EC7C6C0 /* OFL-InstrumentSerif.txt in Resources */,
+				B7A3F0324EA6F48751CD8359 /* OFL-JetBrainsMono.txt in Resources */,
+				3896CEBA2565FB90482A5FD5 /* OFL-Newsreader.txt in Resources */,
+				7AF17C308EE6970A9E231F4E /* OFL-NotoNaskhArabic.txt in Resources */,
+				85171E693BE77EE2C0E41F13 /* OFL-Rubik.txt in Resources */,
+				1DF8553BE1D51268D22A0A30 /* QuartoAssets.xcassets in Resources */,
+				39A66A0548FE8715724F5819 /* Rubik.ttf in Resources */,
+				2E0C7646B26417534016E295 /* Shelf.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		26A1898244A4AFF46E3C271C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FFEB561779D6201A40E3584C /* CaptureIntents.swift in Sources */,
+				B8FC59E3BE34B68AC78F4408 /* QuartoApp.swift in Sources */,
+				2C37B4AF3827D8F4D4628DE9 /* QuickSlipIntent.swift in Sources */,
+				730493111851F83108AA619B /* ShelfApp.swift in Sources */,
+				D1F72DBC6981D36523BD8FC1 /* ShelfLayout.swift in Sources */,
+				15C3077A0CFD4A40C2420F33 /* ShelfStyle.swift in Sources */,
+				824FC4C5FE195735FD4035DD /* ShelfView.swift in Sources */,
+				692071A3D3D7E678C0936EC9 /* SlipboxPanel.swift in Sources */,
+				F92822AF857F1B493D771B8A /* WaitingPanel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2EC4CDB9FFE3021ED83BE5A9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C7C007C9945090220C4A4B3B /* QuickSlipIntent.swift in Sources */,
+				0C822078E740738DAC408E31 /* RevisitWidget.swift in Sources */,
+				A7F185C742D53AE38692C97F /* SlipboxWidgets.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		924B84BA51D36452AB117F57 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB306D63B1A86CD29083CD40 /* QuickSlipIntent.swift in Sources */,
+				B37E1F8AD31AEE8129340451 /* ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C63394A8CA5A1B8BDA68189A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 806D612FCCDDEB066854EC47 /* SlipboxWidgets */;
+			targetProxy = 0C0965B0F9C31479874FDFD4 /* PBXContainerItemProxy */;
+		};
+		D0D612C021F973C4A19C5A78 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9125A7460372CFA12A4B1BF8 /* SlipboxShare */;
+			targetProxy = 4E7855BF5EBC0FF4E5088127 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		00BC43E57161755E857A1EA3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Extensions/SlipboxWidgets.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Extensions/SlipboxWidgets-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.slipbox.Slipbox.Widgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		2FA1EE169C3DB22EEEFC0D8F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = QuartoIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = accent;
+				CODE_SIGN_ENTITLEMENTS = Quarto/Quarto.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Quarto/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.slipbox.Slipbox;
+				PRODUCT_MODULE_NAME = Slipbox;
+				PRODUCT_NAME = Quarto;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		6A7510889700BC0B1E9EE202 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = Extensions/SlipboxShare.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Extensions/SlipboxShare-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.slipbox.Slipbox.Share;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		72DFFEC3D1752D66B6897B8F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Extensions/SlipboxWidgets.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Extensions/SlipboxWidgets-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.slipbox.Slipbox.Widgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		7D2F230BB558E9B4ECF07F24 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.1;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				QUARTO_DISPLAY_NAME = Quarto;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		814DEA6E27DFB8EFA4A783A7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = QuartoIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = accent;
+				CODE_SIGN_ENTITLEMENTS = Quarto/Quarto.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Quarto/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.slipbox.Slipbox;
+				PRODUCT_MODULE_NAME = Slipbox;
+				PRODUCT_NAME = Quarto;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		C4A9F5EAC2EE661E65D5C7EB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.1;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				QUARTO_DISPLAY_NAME = Quarto;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		C5D51589E77A60C8137596F9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = Extensions/SlipboxShare.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Extensions/SlipboxShare-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.slipbox.Slipbox.Share;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3D6621EDB03E6F1BBC374A89 /* Build configuration list for PBXProject "Quarto" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C4A9F5EAC2EE661E65D5C7EB /* Debug */,
+				7D2F230BB558E9B4ECF07F24 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6E89397D030B4C9419076B11 /* Build configuration list for PBXNativeTarget "SlipboxWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				72DFFEC3D1752D66B6897B8F /* Debug */,
+				00BC43E57161755E857A1EA3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C87E51EF7D7E06AEE1288FD6 /* Build configuration list for PBXNativeTarget "SlipboxShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C5D51589E77A60C8137596F9 /* Debug */,
+				6A7510889700BC0B1E9EE202 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EAEDA3CC5E0115F98AF7A3DF /* Build configuration list for PBXNativeTarget "Quarto" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2FA1EE169C3DB22EEEFC0D8F /* Debug */,
+				814DEA6E27DFB8EFA4A783A7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		5117BDB85E84EA0B90101412 /* XCLocalSwiftPackageReference "../SlipboxKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../SlipboxKit;
+		};
+		8656B51A6C54B816DFE79BC1 /* XCLocalSwiftPackageReference "../SlipboxCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../SlipboxCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4E7221C85DCBC7BDF25953F0 /* SlipboxCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SlipboxCore;
+		};
+		50B906F674C9259D88DB7FC5 /* SlipboxShared */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SlipboxShared;
+		};
+		A3F6BC4B526040294C7E2EA9 /* SlipboxCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SlipboxCore;
+		};
+		A65C9658B4493F55AB34285E /* SlipboxCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SlipboxCore;
+		};
+		D71B0189F54311BE58C44340 /* SlipboxShared */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SlipboxShared;
+		};
+		F2EBC92665CA584EE37AC3BB /* SlipboxKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SlipboxKit;
+		};
+		F3CDDDC2661B7691AE7E788C /* SlipboxShared */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SlipboxShared;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = C4C362D38CB9A903BE66ED29 /* Project object */;
+}

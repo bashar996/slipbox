@@ -1,0 +1,201 @@
+# Quarto: one iPhone app with a shelf of apps. Build 1 holds Slipbox, with three apps waiting.
+# Generate the Xcode project with:  cd ios/Quarto && xcodegen
+# The .xcodeproj is generated from this file; edit this file, not the project.
+#
+# Quarto installs over Slipbox: it keeps Slipbox's bundle IDs, App Group, URL schemes, exported types,
+# permission texts and extensions, so the box (slipbox.json), settings, sign-in, widgets, controls and
+# shortcuts stay where they are. Only the name on the Home Screen and the icon change.
+name: Quarto
+options:
+  bundleIdPrefix: app.slipbox
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "27.1"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    # The working name, in one place: the Home Screen name below reads it.
+    QUARTO_DISPLAY_NAME: Quarto
+
+packages:
+  SlipboxCore:
+    path: ../SlipboxCore
+  SlipboxKit:
+    path: ../SlipboxKit
+
+targets:
+  Quarto:
+    type: application
+    platform: iOS
+    sources:
+      - path: Quarto
+      # Slipbox's app resources: colours, fonts and its string catalog (read through Bundle.main).
+      - path: ../Slipbox/Slipbox/Resources/Assets.xcassets
+      - path: ../Slipbox/Slipbox/Resources/Fonts
+      - path: ../Slipbox/Slipbox/Resources/Localizable.xcstrings
+      # Siri, Shortcuts and the App Shortcuts provider, compiled as module Slipbox (PRODUCT_MODULE_NAME).
+      - path: ../Slipbox/AppShared
+      - path: ../Slipbox/AppIntents
+      # Firebase settings: only on the Mac, never in the repository (ios/.gitignore).
+      - path: ../Slipbox/Slipbox/GoogleService-Info.plist
+        optional: true
+        buildPhase: resources
+    dependencies:
+      - target: SlipboxWidgets
+      - target: SlipboxShare
+      - package: SlipboxCore
+      - package: SlipboxKit
+        product: SlipboxKit
+      - package: SlipboxKit
+        product: SlipboxShared
+    settings:
+      base:
+        PRODUCT_NAME: Quarto
+        # The App Intents keep Slipbox's type names (Slipbox.QuickSlipIntent), so saved shortcuts,
+        # Siri phrases and placed controls still find them.
+        PRODUCT_MODULE_NAME: Slipbox
+        PRODUCT_BUNDLE_IDENTIFIER: app.slipbox.Slipbox
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: QuartoIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: accent
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+        ENABLE_PREVIEWS: YES
+        GENERATE_INFOPLIST_FILE: NO
+    entitlements:
+      path: Quarto/Quarto.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.slipbox.Slipbox]
+    info:
+      path: Quarto/Info.plist
+      properties:
+        CFBundleDisplayName: $(QUARTO_DISPLAY_NAME)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, ar]
+        LSApplicationCategoryType: public.app-category.productivity
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [com.googleusercontent.apps.811423350813-db0oefanohf51qb1jq9aq1iip66fn0o0]
+          - CFBundleURLSchemes: [slipbox]
+        NSCameraUsageDescription: Slipbox uses the camera only when you photograph a page to quote it. The text is read on this iPhone.
+        NSMicrophoneUsageDescription: Slipbox listens only while you dictate a slip, so you can catch a thought by speaking.
+        NSSpeechRecognitionUsageDescription: Slipbox turns what you dictate into the text of a slip. It recognises speech on the device where your language allows it.
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: app.slipbox.note
+            UTTypeDescription: Slipbox note
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification: {}
+          - UTTypeIdentifier: app.slipbox.slip
+            UTTypeDescription: Slipbox inbox slip
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification: {}
+          - UTTypeIdentifier: app.slipbox.draft-item
+            UTTypeDescription: Slipbox draft item
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification: {}
+        UILaunchScreen:
+          UIColorName: bg
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIAppFonts:
+          - Newsreader.ttf
+          - Newsreader-Italic.ttf
+          - HankenGrotesk.ttf
+          - JetBrainsMono.ttf
+          - NotoNaskhArabic.ttf
+          - IBMPlexSansArabic-Regular.ttf
+          - IBMPlexSansArabic-Medium.ttf
+          - IBMPlexSansArabic-SemiBold.ttf
+          - InstrumentSerif-Regular.ttf
+          - Rubik.ttf
+
+  # The same widgets and controls as Slipbox's, from the same sources and with the same IDs and kinds.
+  SlipboxWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ../Slipbox/SlipboxWidgets
+        excludes: [Info.plist, SlipboxWidgets.entitlements]
+      - path: ../Slipbox/AppShared
+    dependencies:
+      - package: SlipboxCore
+      - package: SlipboxKit
+        product: SlipboxShared
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.slipbox.Slipbox.Widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+    entitlements:
+      path: Extensions/SlipboxWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.slipbox.Slipbox]
+    info:
+      path: Extensions/SlipboxWidgets-Info.plist
+      properties:
+        CFBundleDisplayName: Slipbox
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, ar]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+  # "Save to Slipbox" in the share sheet keeps its name.
+  SlipboxShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ../Slipbox/SlipboxShare
+        excludes: [Info.plist, SlipboxShare.entitlements]
+      - path: ../Slipbox/AppShared
+      - path: ../Slipbox/Slipbox/Resources/Assets.xcassets
+    dependencies:
+      - package: SlipboxCore
+      - package: SlipboxKit
+        product: SlipboxShared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.slipbox.Slipbox.Share
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+    entitlements:
+      path: Extensions/SlipboxShare.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.slipbox.Slipbox]
+    info:
+      path: Extensions/SlipboxShare-Info.plist
+      properties:
+        CFBundleDisplayName: Slipbox
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, ar]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionJavaScriptPreprocessingFile: Preprocess
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsWebPageWithMaxCount: 1
+
+schemes:
+  Quarto:
+    build:
+      targets:
+        Quarto: all
+    run:
+      config: Debug

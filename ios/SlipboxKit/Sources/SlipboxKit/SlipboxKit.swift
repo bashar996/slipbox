@@ -98,9 +98,20 @@ public struct SlipboxRootView: View {
         .environment(\.slipboxIsFront, isFront)
         .tint(.token(.accent))
         .task { session.start() }
-        .onOpenURL { url in
-            guard handlesLinks else { return }
-            session.open(url)
+        .modifier(OpenLinks(session: session, enabled: handlesLinks))
+    }
+}
+
+/// Opens links here unless the host opens them itself (Quarto, which brings Slipbox to the front first).
+private struct OpenLinks: ViewModifier {
+    let session: SlipboxSession
+    let enabled: Bool
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.onOpenURL { session.open($0) }
+        } else {
+            content
         }
     }
 }
