@@ -43,7 +43,8 @@ struct ShelfView: View {
             // Positions are worked out left to right and mirrored here for Arabic; what is inside each
             // app follows the language again.
             .frame(width: full.width, height: full.height, alignment: .topLeading)
-            .offset(x: -safe.leading, y: -safe.top)
+            // The reader pins it to its leading edge: the left, or the right in Arabic.
+            .offset(x: layoutDirection == .rightToLeft ? safe.trailing : -safe.leading, y: -safe.top)
             .environment(\.layoutDirection, .leftToRight)
             .id(reduceMotion ? open : -1)
             .transition(.opacity)
