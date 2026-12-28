@@ -7,18 +7,18 @@ import SlipboxCore
 /// refuses it, or it isn't set up), `folder` is nil: the app keeps working on its own, the widgets show
 /// their fallback, and the share extension says it can't save. Inside the app, the queue then lives in
 /// Application Support, so Siri and Shortcuts still save.
-enum SharedContainer {
-    static let appGroup = "group.app.slipbox.Slipbox"
+public enum SharedContainer {
+    public static let appGroup = "group.app.slipbox.Slipbox"
 
-    static var folder: URL? {
+    public static var folder: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)
     }
 
     /// Whether extensions can hand slips to the app.
-    static var isAvailable: Bool { folder != nil }
+    public static var isAvailable: Bool { folder != nil }
 
     /// The queue of slips saved outside the app. In an extension with no App Group there is no queue.
-    static func queue(inApp: Bool) -> CaptureQueue? {
+    public static func queue(inApp: Bool) -> CaptureQueue? {
         if let folder { return CaptureQueue(folder: folder.appending(path: "Pending slips", directoryHint: .isDirectory)) }
         guard inApp else { return nil }
         return CaptureQueue(folder: URL.applicationSupportDirectory.appending(path: "Pending slips", directoryHint: .isDirectory))
@@ -26,12 +26,12 @@ enum SharedContainer {
 
     // MARK: The widgets' snapshot
 
-    static func writeSnapshot(_ snapshot: WidgetSnapshot) {
+    public static func writeSnapshot(_ snapshot: WidgetSnapshot) {
         guard let folder, let data = try? JSONEncoder().encode(snapshot) else { return }
         try? data.write(to: folder.appending(path: WidgetSnapshot.fileName), options: [.atomic])
     }
 
-    static func readSnapshot() -> WidgetSnapshot? {
+    public static func readSnapshot() -> WidgetSnapshot? {
         guard let folder, let data = try? Data(contentsOf: folder.appending(path: WidgetSnapshot.fileName)) else { return nil }
         return try? JSONDecoder().decode(WidgetSnapshot.self, from: data)
     }
@@ -39,16 +39,16 @@ enum SharedContainer {
 
 /// Links into the app, used by widgets: `slipbox://capture`, `slipbox://capture?listen=1&from=lock`,
 /// `slipbox://inbox`, `slipbox://note/2a1`, `slipbox://note/2a1?link=1`, `slipbox://revisit`.
-enum AppLink {
-    static let scheme = "slipbox"
+public enum AppLink {
+    public static let scheme = "slipbox"
 
-    static func capture(listen: Bool, from source: CaptureSource) -> URL {
+    public static func capture(listen: Bool, from source: SlipSource) -> URL {
         URL(string: "\(scheme)://capture?listen=\(listen ? 1 : 0)&from=\(source.rawValue)")!
     }
-    static let inbox = URL(string: "\(scheme)://inbox")!
-    static let revisit = URL(string: "\(scheme)://revisit")!
+    public static let inbox = URL(string: "\(scheme)://inbox")!
+    public static let revisit = URL(string: "\(scheme)://revisit")!
     /// `link`: open the note on "Link to…" (the Revisit widget's Link it).
-    static func note(_ id: String, link: Bool = false) -> URL {
+    public static func note(_ id: String, link: Bool = false) -> URL {
         URL(string: "\(scheme)://note/\(id)\(link ? "?link=1" : "")")!
     }
 }

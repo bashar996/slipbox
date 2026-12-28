@@ -2,6 +2,7 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 import SlipboxCore
+import SlipboxShared
 
 /// Slipbox's widgets and controls. The capture ones open the app on a quick slip; the inbox one reads
 /// the counts the app writes to the App Group. Without the App Group they still open the app, and the

@@ -284,8 +284,17 @@ extension View {
 /// The Search toolbar item that every screen carries. It opens the root's search sheet.
 struct SearchToolbarItem: ToolbarContent {
     @Environment(AppState.self) private var app
+    @Environment(\.allAppsAction) private var allApps
 
     var body: some ToolbarContent {
+        // "All apps" (the Quarto shelf), only when a host provides it. A leading item: the first button at
+        // the top left on a normal iPhone, the rail's top button on the Duo; one level deeper the
+        // system's Back comes first and this sits next to it.
+        if let allApps {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("All apps", systemImage: "square.grid.2x2") { allApps() }
+            }
+        }
         ToolbarItem(placement: .primaryAction) {
             Button("Search", systemImage: "magnifyingglass") { app.searchPresented = true }
         }

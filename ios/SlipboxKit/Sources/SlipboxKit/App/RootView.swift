@@ -14,6 +14,7 @@ struct RootView: View {
     @Environment(\.posture) private var posture
     @SceneStorage("app.state") private var savedState = Data()
     @AppStorage(Preferences.appearanceKey) private var appearance: Appearance = .system
+    @Environment(\.slipboxIsFront) private var isFront
     @State private var restored = false
     @State private var exportingBackup = false
 
@@ -76,7 +77,8 @@ struct RootView: View {
         .fileExporter(isPresented: $exportingBackup, document: BackupDocument(box: store.box),
                       contentType: .json, defaultFilename: backupFileName(on: .now)) { _ in }
         .background { KeyboardShortcuts() }
-        .preferredColorScheme(appearance.colorScheme)
+        // Slipbox's own light or dark setting, only while Slipbox is in front (the shelf follows the iPhone).
+        .preferredColorScheme(isFront ? appearance.colorScheme : nil)
         .onAppear {
             guard !restored else { return }
             restored = true

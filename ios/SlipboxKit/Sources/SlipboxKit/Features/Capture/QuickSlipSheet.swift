@@ -1,5 +1,6 @@
 import SwiftUI
 import SlipboxCore
+import SlipboxShared
 
 /// The quick slip: a sheet over whatever is open, from the Action button, Control Center, the Lock Screen
 /// or Shortcuts. It shows where it was opened from, starts listening at once when asked, and saves to the

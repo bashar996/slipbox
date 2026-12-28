@@ -1,0 +1,268 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Your four apps": {
+      "extractionState": "manual",
+      "comment": "The shelf, for VoiceOver.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطبيقاتك الأربعة"
+          }
+        }
+      }
+    },
+    "New slip": {
+      "extractionState": "manual",
+      "comment": "Button on Slipbox's panel: opens the Capture tab.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطاقة جديدة"
+          }
+        }
+      }
+    },
+    "Dictate": {
+      "extractionState": "manual",
+      "comment": "Button on Slipbox's panel: opens a quick slip, listening.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إملاء"
+          }
+        }
+      }
+    },
+    "Inbox zero.": {
+      "extractionState": "manual",
+      "comment": "Plate in Slipbox's tray when no slips wait.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوارد فارغ."
+          }
+        }
+      }
+    },
+    "%lld slips waiting": {
+      "extractionState": "manual",
+      "comment": "Plate in Slipbox's tray.",
+      "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا بطاقات في الانتظار"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "بطاقة واحدة في الانتظار"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "بطاقتان في الانتظار"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld بطاقات في الانتظار"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld بطاقة في الانتظار"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld بطاقة في الانتظار"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slip waiting"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld slips waiting"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld notes, all here": {
+      "extractionState": "manual",
+      "comment": "Plate on first launch after installing over Slipbox.",
+      "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ملاحظة، كلها هنا"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ملاحظة واحدة، وهي هنا"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ملاحظتان، كلتاهما هنا"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ملاحظات، كلها هنا"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ملاحظة، كلها هنا"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ملاحظة، كلها هنا"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld note, all here"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld notes, all here"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Joins next": {
+      "extractionState": "manual",
+      "comment": "A waiting app.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينضم تاليًا"
+          }
+        }
+      }
+    },
+    "Joins third": {
+      "extractionState": "manual",
+      "comment": "A waiting app.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينضم ثالثًا"
+          }
+        }
+      }
+    },
+    "Joins last": {
+      "extractionState": "manual",
+      "comment": "A waiting app.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينضم أخيرًا"
+          }
+        }
+      }
+    },
+    "Until then, open it from your Home Screen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حتى ذلك الحين، افتحه من الشاشة الرئيسية."
+          }
+        }
+      }
+    },
+    "Until then, your tasks stay in the Mac app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حتى ذلك الحين، تبقى مهامك في تطبيق الماك."
+          }
+        }
+      }
+    },
+    "Open %@": {
+      "extractionState": "manual",
+      "comment": "VoiceOver: the open app. The app's name.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح %@"
+          }
+        }
+      }
+    },
+    "%@, %@": {
+      "extractionState": "manual",
+      "comment": "VoiceOver: a closed app's name, then its status.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@، %2$@"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

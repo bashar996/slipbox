@@ -1,0 +1,57 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "comment": "Privacy - Camera Usage Description",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يستخدم Slipbox الكاميرا فقط حين تصوّر صفحة لتقتبس منها. يُقرأ النص على هذا الآيفون."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slipbox uses the camera only when you photograph a page to quote it. The text is read on this iPhone."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "comment": "Privacy - Microphone Usage Description",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يستمع Slipbox فقط أثناء إملائك لبطاقة، لتلتقط فكرة بصوتك."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slipbox listens only while you dictate a slip, so you can catch a thought by speaking."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "comment": "Privacy - Speech Recognition Usage Description",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "يحوّل Slipbox ما تمليه إلى نص بطاقة. يتعرّف على الكلام على الجهاز حيث تسمح لغتك بذلك."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slipbox turns what you dictate into the text of a slip. It recognises speech on the device where your language allows it."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

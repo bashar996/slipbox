@@ -2,6 +2,7 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 import SlipboxCore
+import SlipboxShared
 
 // Build list item 9: one forgotten note a day on the Home Screen, and the oldest untouched note on the
 // Lock Screen. The notes come from the snapshot the app writes to the App Group (the longest untouched

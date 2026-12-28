@@ -1,6 +1,7 @@
 import AppIntents
 import Foundation
 import SlipboxCore
+import SlipboxShared
 
 /// Where a quick slip was started. Becomes the slip's origin, shown with its icon in the inbox.
 enum CaptureSource: String, AppEnum, Codable, Sendable {
@@ -24,23 +25,16 @@ enum CaptureSource: String, AppEnum, Codable, Sendable {
     }
 }
 
-/// A request to show the quick slip sheet, handed from an intent to the app.
-struct QuickSlipRequest: Identifiable, Equatable, Codable, Sendable {
-    var id = UUID()
-    var source: CaptureSource
-    var listen: Bool
-}
-
-/// Hands quick slip requests to the running app. The app sets `handler` when it starts; in the widget
-/// extension it stays nil, and the intent opens the app, where it runs again with the handler set.
-@MainActor
-enum QuickSlipRouter {
-    static var handler: ((QuickSlipRequest) -> Void)?
+extension CaptureSource {
+    /// The same source, as the app module knows it.
+    var slipSource: SlipSource { SlipSource(rawValue: rawValue) ?? .shortcuts }
 }
 
 /// "Quick slip": opens Slipbox on a fresh slip, already listening if asked. Used by the Action button,
 /// the Control Center control, the Lock Screen widgets and Shortcuts. Compiled into the app and the
-/// widget extension, so a control can name it; it always runs in the app.
+/// widget extension, so a control can name it; it always runs in the app. It stays out of SlipboxKit
+/// on purpose: its type name and module (Slipbox.QuickSlipIntent) are what saved shortcuts and placed
+/// controls refer to.
 struct QuickSlipIntent: AppIntent {
     static let title: LocalizedStringResource = "Quick slip"
     static let description = IntentDescription("Opens a new slip in Slipbox. With Listen on, it starts dictating at once.")
@@ -64,7 +58,7 @@ struct QuickSlipIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        QuickSlipRouter.handler?(QuickSlipRequest(source: source, listen: listen))
+        QuickSlipRouter.handler?(QuickSlipRequest(source: source.slipSource, listen: listen))
         return .result()
     }
 }
