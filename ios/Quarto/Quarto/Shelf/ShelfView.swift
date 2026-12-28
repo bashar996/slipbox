@@ -6,12 +6,15 @@ import SlipboxKit
 /// always covers the spot you tapped, so two taps in one place open any app.
 struct ShelfView: View {
     let session: SlipboxSession
+    let design: DesignAccessiblyHost
     /// The first launch after installing over Slipbox: the plate says the notes are all here.
     let firstLaunch: Bool
     @Binding var pulledOut: Int
     let openSlipbox: () -> Void
     let newSlip: () -> Void
     let dictate: () -> Void
+    let openDesign: () -> Void
+    let beginLesson: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -72,11 +75,17 @@ struct ShelfView: View {
         // Pinned to the leading edge in the app's language, so a panel slides out rather than reflowing.
         ZStack(alignment: .topLeading) {
             Group {
-                if app == .slipbox {
+                switch app {
+                case .slipbox:
                     SlipboxPanel(session: session, size: panelSize, insets: insets, roomy: layout.roomy,
                                  firstLaunch: firstLaunch, scrolls: dynamicTypeSize.isAccessibilitySize,
                                  open: openSlipbox, newSlip: guarded(newSlip), dictate: guarded(dictate))
-                } else {
+                case .designAccessibly:
+                    DesignAccessiblyPanel(host: design, size: panelSize, insets: insets, roomy: layout.roomy,
+                                          scrolls: dynamicTypeSize.isAccessibilitySize, open: openDesign,
+                                          beginLesson: guarded(beginLesson), openOldApp: guarded(design.openOldApp),
+                                          startFresh: design.startFresh)
+                case .tracker, .margin:
                     WaitingPanel(app: app, size: panelSize, insets: insets, roomy: layout.roomy)
                 }
             }
@@ -115,7 +124,11 @@ struct ShelfView: View {
     }
 
     private func closedLabel(_ app: ShelfApp) -> Text {
-        let status = app == .slipbox ? SlipboxPanel.status(of: session, firstLaunch: firstLaunch) : app.joins
+        let status = switch app {
+        case .slipbox: SlipboxPanel.status(of: session, firstLaunch: firstLaunch)
+        case .designAccessibly: DesignAccessiblyPanel.status(of: design)
+        case .tracker, .margin: app.joins
+        }
         return Text("\(app.name), \(status)", tableName: "Shelf")
     }
 
@@ -145,7 +158,7 @@ private struct ClosedApp: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            app.isWaiting ? ShelfColor.waiting : ShelfColor.slipbox
+            background
             if app.isWaiting {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .strokeBorder(ShelfColor.dashes, style: StrokeStyle(lineWidth: 2, dash: [6, 5]))
@@ -161,6 +174,14 @@ private struct ClosedApp: View {
         .contentShape(Rectangle())
     }
 
+    private var background: Color {
+        switch app {
+        case .slipbox: ShelfColor.slipbox
+        case .designAccessibly: ShelfColor.design
+        case .tracker, .margin: ShelfColor.waiting
+        }
+    }
+
     private var color: Color { app.isWaiting ? ShelfColor.waitingText : .white }
 
     /// Names on spines scale with the shelf's height so the longest still fits.
@@ -171,6 +192,9 @@ private struct ClosedApp: View {
                 SlipsArt(width: 66 * scale)
                     // Art stays below 104 pt on the open Duo, clear of the status icons.
                     .padding(.top, max(118 * scale, insets.top + 16))
+            } else if app == .designAccessibly {
+                DotsArt(width: 108 * scale)
+                    .padding(.top, max(30 * scale, insets.top + 16))
             }
             Spacer(minLength: 0)
             UprightText {
@@ -200,6 +224,9 @@ private struct ClosedApp: View {
             if app == .slipbox {
                 SlipsArt(width: unit * 0.6)
                     .padding(.leading, (size.width - insets.leading - insets.trailing) * 0.58 - 26)
+            } else if app == .designAccessibly {
+                DotsArt(width: unit * 0.95)
+                    .padding(.leading, (size.width - insets.leading - insets.trailing) * 0.6 - 26)
             }
         }
         .padding(.leading, 26)

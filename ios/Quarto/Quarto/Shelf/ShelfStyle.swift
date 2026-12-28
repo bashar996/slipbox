@@ -6,6 +6,9 @@ import UIKit
 enum ShelfColor {
     static let slipbox = adaptive(0xB23A22, 0x6B2517)
     static let slipboxSecond = adaptive(0x8C2B17, 0x4A170C)
+    static let design = adaptive(0x2F4A63, 0x1E3040)
+    static let designSecond = adaptive(0x1F3447, 0x3A5570)
+    static let unlit = Color(UIColor(hex: 0x7E93A8))
     static let waiting = adaptive(0xDCD6CA, 0x2A2723)
     static let waitingText = adaptive(0x57524A, 0xB9B1A3)
     static let dashes = adaptive(0x8F897E, 0x6E675B)
@@ -18,6 +21,11 @@ enum ShelfColor {
     static let plateText = Color(UIColor(hex: 0x1F1D1A))
     /// Faint art on a waiting app's panel.
     static let art = adaptive(0x8F897E, 0x6E675B)
+
+    /// A lit criterion's colour: 1 Perceivable, 2 Operable, 3 Understandable, 4 Robust.
+    static func principle(_ number: Int) -> Color {
+        Color(UIColor(hex: [1: 0xA9C4DE, 2: 0xE0B366, 3: 0x8FCBA0][number] ?? 0xC7A6DA))
+    }
 
     static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })

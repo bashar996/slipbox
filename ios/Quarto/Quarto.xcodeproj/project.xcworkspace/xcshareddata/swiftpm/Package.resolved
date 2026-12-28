@@ -1,5 +1,5 @@
 {
-  "originHash" : "8ec6651437885601398e752bc47e0a9b217be3fbcab3c98d150069a185e729cb",
+  "originHash" : "d86de8d05435cc5cdcf1dae8244d1d224b538939617d96bfd3ca83c8da85ef12",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -143,6 +143,14 @@
       "state" : {
         "revision" : "f4a19a3c313dc2616c70bb49d29a799fb16be837",
         "version" : "2.4.1"
+      }
+    },
+    {
+      "identity" : "wcaglearning",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/bashar996/WCAGLearning",
+      "state" : {
+        "revision" : "7f23af89cc828f1a7a59b7c0c92c4043e9f2cc56"
       }
     }
   ],

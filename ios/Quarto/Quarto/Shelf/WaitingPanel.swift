@@ -47,7 +47,7 @@ struct WaitingPanel: View {
     }
 }
 
-/// Faint art for each waiting app: a checked list, a large M, a grid of dots.
+/// Faint art for each waiting app: a checked list, a large M.
 private struct WaitingArt: View {
     let app: ShelfApp
     let scale: CGFloat
@@ -74,24 +74,7 @@ private struct WaitingArt: View {
                     .font(ShelfFont.make("InstrumentSerif-Regular", size: 260 * scale))
                     .foregroundStyle(ShelfColor.art)
                     .opacity(0.4)
-            case .designAccessibly:
-                Canvas { context, size in
-                    let k = size.width / 108
-                    let big: [Int: Color] = [0: Color(UIColor(hex: 0xA9C4DE)), 4: Color(UIColor(hex: 0xE0B366)),
-                                             8: Color(UIColor(hex: 0x8FCBA0)), 12: Color(UIColor(hex: 0xA9C4DE))]
-                    for column in 0..<5 {
-                        for row in 0..<3 {
-                            let index = column * 3 + row
-                            let r: CGFloat = big[index] == nil ? 2.6 : 6.5
-                            let center = CGPoint(x: (12 + CGFloat(column) * 21) * k, y: (12 + CGFloat(row) * 21) * k)
-                            context.fill(Path(ellipseIn: CGRect(x: center.x - r * k, y: center.y - r * k, width: 2 * r * k, height: 2 * r * k)),
-                                         with: .color(big[index] ?? ShelfColor.art))
-                        }
-                    }
-                }
-                .frame(width: 330 * scale, height: 202 * scale)
-                .opacity(0.55)
-            case .slipbox:
+            case .designAccessibly, .slipbox:
                 EmptyView()
             }
         }

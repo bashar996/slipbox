@@ -76,7 +76,8 @@ struct RootView: View {
         }
         .fileExporter(isPresented: $exportingBackup, document: BackupDocument(box: store.box),
                       contentType: .json, defaultFilename: backupFileName(on: .now)) { _ in }
-        .background { KeyboardShortcuts() }
+        // Off while another app or the shelf is in front, so Command K doesn't open Slipbox's search over it.
+        .background { KeyboardShortcuts().disabled(!isFront) }
         // Slipbox's own light or dark setting, only while Slipbox is in front (the shelf follows the iPhone).
         .preferredColorScheme(isFront ? appearance.colorScheme : nil)
         .onAppear {

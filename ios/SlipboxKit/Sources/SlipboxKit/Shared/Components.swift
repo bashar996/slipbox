@@ -292,7 +292,24 @@ struct SearchToolbarItem: ToolbarContent {
         // system's Back comes first and this sits next to it.
         if let allApps {
             ToolbarItem(placement: .topBarLeading) {
-                Button("All apps", systemImage: "square.grid.2x2") { allApps() }
+                // Tap for the shelf; hold for a menu of the apps.
+                Menu {
+                    ForEach(allApps.items) { item in
+                        Button {
+                            if !item.isHere { item.open() }
+                        } label: {
+                            if item.isHere { Image(systemName: "checkmark") }
+                            Text(verbatim: item.title)
+                            Text(verbatim: item.detail)
+                        }
+                        .accessibilityAddTraits(item.isHere ? .isSelected : [])
+                    }
+                } label: {
+                    Label("All apps", systemImage: "square.grid.2x2")
+                } primaryAction: {
+                    allApps.open()
+                }
+                .menuOrder(.fixed)
             }
         }
         ToolbarItem(placement: .primaryAction) {
