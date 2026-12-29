@@ -76,6 +76,10 @@ targets:
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, ar]
         LSApplicationCategoryType: public.app-category.productivity
+        # Siri answers to "Slipbox" too, so "Add a slip to Slipbox" keeps working inside Quarto.
+        INAlternativeAppNames:
+          - INAlternativeAppName: Slipbox
+            INAlternativeAppNamePronunciationHint: slip box
         CFBundleURLTypes:
           - CFBundleURLSchemes: [com.googleusercontent.apps.811423350813-db0oefanohf51qb1jq9aq1iip66fn0o0]
           - CFBundleURLSchemes: [slipbox]
