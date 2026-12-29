@@ -150,28 +150,6 @@ private struct Slip: View {
     }
 }
 
-/// New slip (a white pill) and Dictate (the darker red). Each goes straight to that screen.
-private struct PanelButton: View {
-    let title: Text
-    let symbol: String
-    let primary: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Label { title } icon: { Image(systemName: symbol).imageScale(.medium) }
-                .shelfText(weight: 600, size: 18, style: .body)
-                .foregroundStyle(primary ? ShelfColor.slipboxSecond : .white)
-                .padding(.leading, 18)
-                .padding(.trailing, 22)
-                .frame(minHeight: 52)
-                .background(primary ? Color.white : ShelfColor.slipboxSecond, in: .capsule)
-                .contentShape(.capsule)
-        }
-        .buttonStyle(.plain)
-    }
-}
-
 /// Two small slips: Slipbox's art on its spine and band.
 struct SlipsArt: View {
     let width: CGFloat

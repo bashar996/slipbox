@@ -1,4 +1,4 @@
-# Quarto: one iPhone app with a shelf of apps. Build 1 holds Slipbox, with three apps waiting.
+# Quarto: one iPhone app with a shelf of apps. It holds Slipbox and Design Accessibly, with two apps waiting.
 # Generate the Xcode project with:  cd ios/Quarto && xcodegen
 # The .xcodeproj is generated from this file; edit this file, not the project.
 #
@@ -24,6 +24,10 @@ packages:
     path: ../SlipboxCore
   SlipboxKit:
     path: ../SlipboxKit
+  # Design Accessibly, pinned to an exact commit of its own repository.
+  DesignAccessiblyKit:
+    url: https://github.com/bashar996/WCAGLearning
+    revision: 7f23af89cc828f1a7a59b7c0c92c4043e9f2cc56
 
 targets:
   Quarto:
@@ -50,6 +54,7 @@ targets:
         product: SlipboxKit
       - package: SlipboxKit
         product: SlipboxShared
+      - package: DesignAccessiblyKit
     settings:
       base:
         PRODUCT_NAME: Quarto
@@ -83,6 +88,9 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLSchemes: [com.googleusercontent.apps.811423350813-db0oefanohf51qb1jq9aq1iip66fn0o0]
           - CFBundleURLSchemes: [slipbox]
+          - CFBundleURLSchemes: [quarto]
+        # Whether the old Design Accessibly is here to copy from.
+        LSApplicationQueriesSchemes: [designaccessibly-old]
         NSCameraUsageDescription: Slipbox uses the camera only when you photograph a page to quote it. The text is read on this iPhone.
         NSMicrophoneUsageDescription: Slipbox listens only while you dictate a slip, so you can catch a thought by speaking.
         NSSpeechRecognitionUsageDescription: Slipbox turns what you dictate into the text of a slip. It recognises speech on the device where your language allows it.
@@ -99,6 +107,19 @@ targets:
             UTTypeDescription: Slipbox draft item
             UTTypeConformsTo: [public.data]
             UTTypeTagSpecification: {}
+        # Design Accessibly's progress as a file, from the old app's share sheet.
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: app.wcagfordesigners.hand-over
+            UTTypeDescription: Design Accessibly progress
+            UTTypeConformsTo: [public.data, public.content]
+            UTTypeTagSpecification:
+              public.filename-extension: [designaccessibly]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Design Accessibly progress
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [app.wcagfordesigners.hand-over]
+        LSSupportsOpeningDocumentsInPlace: false
         UILaunchScreen:
           UIColorName: bg
         UIApplicationSceneManifest:

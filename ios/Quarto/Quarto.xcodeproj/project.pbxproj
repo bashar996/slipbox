@@ -14,6 +14,7 @@
 		15C3077A0CFD4A40C2420F33 /* ShelfStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59390F947F0D477FC2296485 /* ShelfStyle.swift */; };
 		1630D923219D8896B5499B27 /* SlipboxShared in Frameworks */ = {isa = PBXBuildFile; productRef = D71B0189F54311BE58C44340 /* SlipboxShared */; };
 		1DF8553BE1D51268D22A0A30 /* QuartoAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ADAE656CC4188275111303FC /* QuartoAssets.xcassets */; };
+		2775B127AFB26CA6A90D58EC /* PanelButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1055A663E8F67187E65D65A5 /* PanelButton.swift */; };
 		2A6C5182DD804363FA5D65B5 /* SlipboxKit in Frameworks */ = {isa = PBXBuildFile; productRef = F2EBC92665CA584EE37AC3BB /* SlipboxKit */; };
 		2B6422E707D7B225F0F96293 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 16A73F4C8B1F349776F0F1FE /* Assets.xcassets */; };
 		2C37B4AF3827D8F4D4628DE9 /* QuickSlipIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C6640A7A7A5042D8BCBAB95 /* QuickSlipIntent.swift */; };
@@ -27,6 +28,7 @@
 		43B052326855DB5F695D5A76 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 91D5D5F3E6394A54DE65B7EA /* GoogleService-Info.plist */; };
 		465B27D54DEA85C9C2636EE4 /* SlipboxShared in Frameworks */ = {isa = PBXBuildFile; productRef = F3CDDDC2661B7691AE7E788C /* SlipboxShared */; };
 		4AE8C6E32E732085AC694CB6 /* OFL-IBMPlexSansArabic.txt in Resources */ = {isa = PBXBuildFile; fileRef = C88F3C1B7C60C3AA8503D1F8 /* OFL-IBMPlexSansArabic.txt */; };
+		4F8BE50CA25617A1F293944A /* DesignAccessiblyPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B5ACACAF9FE8B434EC358C5 /* DesignAccessiblyPanel.swift */; };
 		518EE2C9B0177DD36C9096EF /* InstrumentSerif-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5A1BF02CB7A1A9DAE45B30A0 /* InstrumentSerif-Regular.ttf */; };
 		5649AB053A963C9164AD0471 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B18CE7A582BCE06A956E4068 /* InfoPlist.xcstrings */; };
 		5EF573DA0822309CD7439F00 /* IBMPlexSansArabic-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 95B057D10B1D35C8A7FF0FF0 /* IBMPlexSansArabic-Medium.ttf */; };
@@ -39,6 +41,8 @@
 		85171E693BE77EE2C0E41F13 /* OFL-Rubik.txt in Resources */ = {isa = PBXBuildFile; fileRef = 05A1B619C31B52586265EA4C /* OFL-Rubik.txt */; };
 		8804466E19F532E9A9C414F2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 16A73F4C8B1F349776F0F1FE /* Assets.xcassets */; };
 		958CC8DD47BE78A05A86C42B /* SlipboxShared in Frameworks */ = {isa = PBXBuildFile; productRef = 50B906F674C9259D88DB7FC5 /* SlipboxShared */; };
+		9A8E2FC3BE505F5463D3C1E6 /* DesignAccessiblyKit in Frameworks */ = {isa = PBXBuildFile; productRef = F075C83F8F98CF52D6D17F46 /* DesignAccessiblyKit */; };
+		9CD86572AABAF192B2370828 /* DesignAccessiblyHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D1BA76E57380714A426A90A /* DesignAccessiblyHost.swift */; };
 		A05807CF2382B534BA5AD4FB /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A395A361A72F5A5E9E39669E /* Localizable.xcstrings */; };
 		A0D97B4EFDADD677005A22A7 /* HankenGrotesk.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 58A3BDB430303682307CD1E5 /* HankenGrotesk.ttf */; };
 		A7F185C742D53AE38692C97F /* SlipboxWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD2498B1994F605234720D2 /* SlipboxWidgets.swift */; };
@@ -97,10 +101,13 @@
 		007CE103FB1511762DDBD1F6 /* Quarto.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Quarto.entitlements; sourceTree = "<group>"; };
 		058B3D421C248C7AE0E1B3B8 /* SlipboxShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SlipboxShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		05A1B619C31B52586265EA4C /* OFL-Rubik.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-Rubik.txt"; sourceTree = "<group>"; };
+		1055A663E8F67187E65D65A5 /* PanelButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelButton.swift; sourceTree = "<group>"; };
 		16A73F4C8B1F349776F0F1FE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1B5ACACAF9FE8B434EC358C5 /* DesignAccessiblyPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignAccessiblyPanel.swift; sourceTree = "<group>"; };
 		23C8C40F5FD15C459D2301CA /* CaptureIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureIntents.swift; sourceTree = "<group>"; };
 		25DE2C9F4ECBAA470D3D1329 /* SlipboxKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SlipboxKit; path = ../SlipboxKit; sourceTree = SOURCE_ROOT; };
 		29CF5ADCC2DC8E507C5EE3AF /* Shelf.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Shelf.xcstrings; sourceTree = "<group>"; };
+		2D1BA76E57380714A426A90A /* DesignAccessiblyHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignAccessiblyHost.swift; sourceTree = "<group>"; };
 		3B0B18388D760C6099D86CA2 /* SlipboxPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlipboxPanel.swift; sourceTree = "<group>"; };
 		3C6640A7A7A5042D8BCBAB95 /* QuickSlipIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickSlipIntent.swift; sourceTree = "<group>"; };
 		40F5A6D05D547418350ABA00 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -151,6 +158,7 @@
 				D95E760329789DB84C0070DE /* SlipboxCore in Frameworks */,
 				2A6C5182DD804363FA5D65B5 /* SlipboxKit in Frameworks */,
 				958CC8DD47BE78A05A86C42B /* SlipboxShared in Frameworks */,
+				9A8E2FC3BE505F5463D3C1E6 /* DesignAccessiblyKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -319,6 +327,7 @@
 		CADDAF3566FDBAC1697061F0 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				2D1BA76E57380714A426A90A /* DesignAccessiblyHost.swift */,
 				BC2524F7B07D8BF5701BBA74 /* QuartoApp.swift */,
 			);
 			path = App;
@@ -335,6 +344,8 @@
 		E145FF22D3AE6586364E9FFA /* Shelf */ = {
 			isa = PBXGroup;
 			children = (
+				1B5ACACAF9FE8B434EC358C5 /* DesignAccessiblyPanel.swift */,
+				1055A663E8F67187E65D65A5 /* PanelButton.swift */,
 				904E1F9916055830355409A3 /* ShelfApp.swift */,
 				F393BC3C4605C4AAFF3103C8 /* ShelfLayout.swift */,
 				59390F947F0D477FC2296485 /* ShelfStyle.swift */,
@@ -427,6 +438,7 @@
 				A65C9658B4493F55AB34285E /* SlipboxCore */,
 				F2EBC92665CA584EE37AC3BB /* SlipboxKit */,
 				50B906F674C9259D88DB7FC5 /* SlipboxShared */,
+				F075C83F8F98CF52D6D17F46 /* DesignAccessiblyKit */,
 			);
 			productName = Quarto;
 			productReference = DC6C02E26226045363E6F58D /* Quarto.app */;
@@ -475,6 +487,7 @@
 			mainGroup = B17E99A825ECDBA19880F2F0;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				07C7EB2D5084446FE5967464 /* XCRemoteSwiftPackageReference "WCAGLearning" */,
 				8656B51A6C54B816DFE79BC1 /* XCLocalSwiftPackageReference "../SlipboxCore" */,
 				5117BDB85E84EA0B90101412 /* XCLocalSwiftPackageReference "../SlipboxKit" */,
 			);
@@ -547,6 +560,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				FFEB561779D6201A40E3584C /* CaptureIntents.swift in Sources */,
+				9CD86572AABAF192B2370828 /* DesignAccessiblyHost.swift in Sources */,
+				4F8BE50CA25617A1F293944A /* DesignAccessiblyPanel.swift in Sources */,
+				2775B127AFB26CA6A90D58EC /* PanelButton.swift in Sources */,
 				B8FC59E3BE34B68AC78F4408 /* QuartoApp.swift in Sources */,
 				2C37B4AF3827D8F4D4628DE9 /* QuickSlipIntent.swift in Sources */,
 				730493111851F83108AA619B /* ShelfApp.swift in Sources */,
@@ -898,6 +914,17 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		07C7EB2D5084446FE5967464 /* XCRemoteSwiftPackageReference "WCAGLearning" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/bashar996/WCAGLearning";
+			requirement = {
+				kind = revision;
+				revision = 7f23af89cc828f1a7a59b7c0c92c4043e9f2cc56;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		4E7221C85DCBC7BDF25953F0 /* SlipboxCore */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -918,6 +945,11 @@
 		D71B0189F54311BE58C44340 /* SlipboxShared */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SlipboxShared;
+		};
+		F075C83F8F98CF52D6D17F46 /* DesignAccessiblyKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 07C7EB2D5084446FE5967464 /* XCRemoteSwiftPackageReference "WCAGLearning" */;
+			productName = DesignAccessiblyKit;
 		};
 		F2EBC92665CA584EE37AC3BB /* SlipboxKit */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -181,18 +181,6 @@
         }
       }
     },
-    "Joins next": {
-      "extractionState": "manual",
-      "comment": "A waiting app.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ينضم تاليًا"
-          }
-        }
-      }
-    },
     "Joins third": {
       "extractionState": "manual",
       "comment": "A waiting app.",
@@ -259,6 +247,486 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@، %2$@"
+          }
+        }
+      }
+    },
+    "Bring your progress over": {
+      "extractionState": "manual",
+      "comment": "Design Accessibly's panel before its progress is copied from the old app. Also its status for VoiceOver.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقل تقدّمك"
+          }
+        }
+      }
+    },
+    "The criteria you’ve lit are still in the old app. They’re copied, never moved.": {
+      "extractionState": "manual",
+      "comment": "Under Bring your progress over.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المعايير التي أضأتها ما زالت في التطبيق القديم. ستُنسَخ ولن تُنقَل منه."
+          }
+        }
+      }
+    },
+    "The old app isn’t on this iPhone, or needs its update. If you have it, install the update over it and don’t delete it: your progress is only there.": {
+      "extractionState": "manual",
+      "comment": "Under Bring your progress over, when the updated old app isn't found.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التطبيق القديم غير موجود على هذا الـ iPhone أو يحتاج إلى تحديث. إن كان لديك، فثبّت التحديث فوقه ولا تحذفه: تقدّمك محفوظ فيه وحده."
+          }
+        }
+      }
+    },
+    "Open the old app": {
+      "extractionState": "manual",
+      "comment": "Button: opens the old Design Accessibly to make the copy.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح التطبيق القديم"
+          }
+        }
+      }
+    },
+    "Start fresh": {
+      "extractionState": "manual",
+      "comment": "Button: use Design Accessibly without bringing anything over.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ من جديد"
+          }
+        }
+      }
+    },
+    "Start fresh?": {
+      "extractionState": "manual",
+      "comment": "Title of the confirmation.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتريد البدء من جديد؟"
+          }
+        }
+      }
+    },
+    "Design Accessibly starts with nothing lit. You can still bring your progress over until you light something here.": {
+      "extractionState": "manual",
+      "comment": "In the Start fresh confirmation.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبدأ Design Accessibly دون أي معيار مضاء. يمكنك نقل تقدّمك لاحقًا ما دمت لم تضئ شيئًا هنا."
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "extractionState": "manual",
+      "comment": "Button.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلغاء"
+          }
+        }
+      }
+    },
+    "OK": {
+      "extractionState": "manual",
+      "comment": "Button.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حسنًا"
+          }
+        }
+      }
+    },
+    "You’re all set": {
+      "extractionState": "manual",
+      "comment": "Panel after the copy, when nothing had been lit.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل شيء جاهز"
+          }
+        }
+      }
+    },
+    "Nothing was lit yet. Your settings came over.": {
+      "extractionState": "manual",
+      "comment": "Under You're all set.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يكن أي معيار مضاءً بعد. وصلت إعداداتك."
+          }
+        }
+      }
+    },
+    "No reviews are waiting.": {
+      "extractionState": "manual",
+      "comment": "After the copy, when no reviews are due.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا مراجعات في الانتظار."
+          }
+        }
+      }
+    },
+    "You can delete the old app when you’re ready.": {
+      "extractionState": "manual",
+      "comment": "After the copy, after the line about reviews.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكنك حذف التطبيق القديم متى شئت."
+          }
+        }
+      }
+    },
+    "Start learning": {
+      "extractionState": "manual",
+      "comment": "Button after the copy: opens Design Accessibly.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ التعلّم"
+          }
+        }
+      }
+    },
+    "Begin lesson": {
+      "extractionState": "manual",
+      "comment": "Button on Design Accessibly's panel: opens today's lesson.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ الدرس"
+          }
+        }
+      }
+    },
+    "Today’s lesson, %@": {
+      "extractionState": "manual",
+      "comment": "Under the lesson's title. The criterion's number, such as 2.5.8.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "درس اليوم، %@"
+          }
+        }
+      }
+    },
+    "%lld of %lld lit": {
+      "extractionState": "manual",
+      "comment": "VoiceOver: how many of the 86 criteria are learned.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld من %2$lld مضاءة"
+          }
+        }
+      }
+    },
+    "All apps": {
+      "extractionState": "manual",
+      "comment": "The button that goes to the shelf, inside Design Accessibly.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل التطبيقات"
+          }
+        }
+      }
+    },
+    "You’re here": {
+      "extractionState": "manual",
+      "comment": "In the menu of apps, the app you are in.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت هنا"
+          }
+        }
+      }
+    },
+    "No copy yet": {
+      "extractionState": "manual",
+      "comment": "Heading when the old app has made no copy.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد نسخة بعد"
+          }
+        }
+      }
+    },
+    "Your work here is kept": {
+      "extractionState": "manual",
+      "comment": "Heading when a copy wasn't taken because there is newer work.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عملك هنا محفوظ"
+          }
+        }
+      }
+    },
+    "Nothing was copied": {
+      "extractionState": "manual",
+      "comment": "Heading when a copy failed its checks.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُنسَخ شيء"
+          }
+        }
+      }
+    },
+    "The old app hasn’t made its copy. Open it, wait for “Your progress is copied.”, then come back.": {
+      "extractionState": "manual",
+      "comment": "The quoted words are the old app's, in English.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم ينشئ التطبيق القديم نسخته. افتحه وانتظر ظهور “Your progress is copied.” ثم عُد."
+          }
+        }
+      }
+    },
+    "The copy doesn’t match what the old app sent, so Quarto left it alone. Your progress is safe in the old app. Open it again to make a new copy.": {
+      "extractionState": "manual",
+      "comment": "A damaged copy.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النسخة لا تطابق ما أرسله التطبيق القديم، فلم يستخدمها Quarto. تقدّمك محفوظ في التطبيق القديم. افتحه مجددًا لإنشاء نسخة جديدة."
+          }
+        }
+      }
+    },
+    "Quarto can’t read this copy. Your progress is safe in the old app. Don’t delete it.": {
+      "extractionState": "manual",
+      "comment": "A copy that can't be read.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يستطيع Quarto قراءة هذه النسخة. تقدّمك محفوظ في التطبيق القديم، فلا تحذفه."
+          }
+        }
+      }
+    },
+    "The old app is newer than Quarto. Update Quarto, then try again. Don’t delete the old app.": {
+      "extractionState": "manual",
+      "comment": "A copy in a newer format.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التطبيق القديم أحدث من Quarto. حدّث Quarto ثم حاول مجددًا. لا تحذف التطبيق القديم."
+          }
+        }
+      }
+    },
+    "Quarto can’t reach the copy. In the old app, share your progress as a file, then open that file in Quarto.": {
+      "extractionState": "manual",
+      "comment": "The shared folder can't be reached.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يستطيع Quarto الوصول إلى النسخة. في التطبيق القديم، شارك تقدّمك كملف ثم افتح الملف في Quarto."
+          }
+        }
+      }
+    },
+    "Quarto couldn’t save the copy, so it changed nothing. Your progress is safe in the old app. Free up some space, then try again.": {
+      "extractionState": "manual",
+      "comment": "The copy wasn't kept.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر على Quarto حفظ النسخة فلم يغيّر شيئًا. تقدّمك محفوظ في التطبيق القديم. وفّر بعض المساحة ثم حاول مجددًا."
+          }
+        }
+      }
+    },
+    "You’ve already lit criteria in Quarto, so the old app’s copy wasn’t brought in over them.": {
+      "extractionState": "manual",
+      "comment": "Newer work is here.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لقد أضأت معايير في Quarto من قبل، فلم تُنقَل نسخة التطبيق القديم فوقها."
+          }
+        }
+      }
+    },
+    "All %lld are here": {
+      "extractionState": "manual",
+      "comment": "Panel just after the copy: how many criteria were lit.",
+      "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "كل المعايير هنا"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "المعيار الذي أضأته هنا"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "المعياران كلاهما هنا"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "المعايير الـ %lld كلها هنا"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "المعايير الـ %lld كلها هنا"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "المعايير الـ %lld كلها هنا"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The one you lit is here"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "All %lld are here"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Your %lld reviews came too.": {
+      "extractionState": "manual",
+      "comment": "After the copy: reviews that are due.",
+      "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا مراجعات في الانتظار."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "وصلت مراجعتك أيضًا."
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "وصلت مراجعتاك أيضًا."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "وصلت مراجعاتك الـ %lld أيضًا."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "وصلت مراجعاتك الـ %lld أيضًا."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "وصلت مراجعاتك الـ %lld أيضًا."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Your review came too."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Your %lld reviews came too."
+                }
+              }
+            }
           }
         }
       }

@@ -76,11 +76,11 @@ public final class SlipboxSession {
 /// Slipbox's own light or dark setting applies only while Slipbox is showing.
 public struct SlipboxRootView: View {
     private let session: SlipboxSession
-    private let allApps: (() -> Void)?
+    private let allApps: AllAppsMenu?
     private let isFront: Bool
     private let handlesLinks: Bool
 
-    public init(session: SlipboxSession, isFront: Bool = true, handlesLinks: Bool = true, allApps: (() -> Void)? = nil) {
+    public init(session: SlipboxSession, isFront: Bool = true, handlesLinks: Bool = true, allApps: AllAppsMenu? = nil) {
         self.session = session
         self.isFront = isFront
         self.handlesLinks = handlesLinks
@@ -94,7 +94,7 @@ public struct SlipboxRootView: View {
         .environment(session.store)
         .environment(session.sync)
         .environment(session.app)
-        .environment(\.allAppsAction, allApps.map(AllAppsAction.init))
+        .environment(\.allAppsAction, allApps)
         .environment(\.slipboxIsFront, isFront)
         .tint(.token(.accent))
         .task { session.start() }
@@ -116,14 +116,37 @@ private struct OpenLinks: ViewModifier {
     }
 }
 
-/// The host's "All apps" action (the Quarto shelf).
-struct AllAppsAction {
-    let run: () -> Void
-    func callAsFunction() { run() }
+/// The host's other apps (the Quarto shelf): the All apps button goes to all of them, and holding it
+/// shows a menu that goes straight to one.
+public struct AllAppsMenu {
+    public struct Item: Identifiable {
+        public let id: Int
+        public let title: String
+        public let detail: String
+        /// The app you are in.
+        public let isHere: Bool
+        public let open: () -> Void
+
+        public init(id: Int, title: String, detail: String, isHere: Bool, open: @escaping () -> Void) {
+            self.id = id
+            self.title = title
+            self.detail = detail
+            self.isHere = isHere
+            self.open = open
+        }
+    }
+
+    public let items: [Item]
+    public let open: () -> Void
+
+    public init(items: [Item], open: @escaping () -> Void) {
+        self.items = items
+        self.open = open
+    }
 }
 
 extension EnvironmentValues {
-    @Entry var allAppsAction: AllAppsAction? = nil
+    @Entry var allAppsAction: AllAppsMenu? = nil
     /// False while another screen (the shelf) covers Slipbox.
     @Entry var slipboxIsFront = true
 }
