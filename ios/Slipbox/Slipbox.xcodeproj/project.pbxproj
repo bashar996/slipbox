@@ -50,6 +50,8 @@
 		FAD00B58C8DC236384513D1E /* Newsreader-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5945774A8F4F0B849913A6D4 /* Newsreader-Italic.ttf */; };
 		FD074A196BAD64B60122C996 /* OFL-IBMPlexSansArabic.txt in Resources */ = {isa = PBXBuildFile; fileRef = F5F799ADE1E8497B87B03D1C /* OFL-IBMPlexSansArabic.txt */; };
 		FF433DBA61A90FF8AE0079E8 /* Newsreader.ttf in Resources */ = {isa = PBXBuildFile; fileRef = EB804E9E4DBE6454F843A035 /* Newsreader.ttf */; };
+		07159C47EE1B19AE4FB9C40D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DB26EE047A4C86FBD2FBA735 /* PrivacyInfo.xcprivacy */; };
+		823355B63AB3AF0A0E4D1367 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 038C0DC8A958FFEA17AF0472 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -134,6 +136,8 @@
 		F04D9CDB27D8D4D2B2FA168E /* OFL-HankenGrotesk.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-HankenGrotesk.txt"; sourceTree = "<group>"; };
 		F5F799ADE1E8497B87B03D1C /* OFL-IBMPlexSansArabic.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-IBMPlexSansArabic.txt"; sourceTree = "<group>"; };
 		F699127A4E7422EBDB12DCE4 /* SlipboxKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SlipboxKit; path = ../SlipboxKit; sourceTree = SOURCE_ROOT; };
+		DB26EE047A4C86FBD2FBA735 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		038C0DC8A958FFEA17AF0472 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -240,6 +244,7 @@
 				8F4AEBB1A597029AE6795ED5 /* Resources */,
 				097B677786F30A6A09071B41 /* GoogleService-Info.plist */,
 				33F099E2F3CA65144A3D0BB6 /* Info.plist */,
+				DB26EE047A4C86FBD2FBA735 /* PrivacyInfo.xcprivacy */,
 				74474F8FB366E1DC41C610D8 /* Slipbox.entitlements */,
 			);
 			path = Slipbox;
@@ -282,6 +287,7 @@
 			children = (
 				93055154537BAC7C11EA2751 /* Info.plist */,
 				08631352763155CCFBE240CE /* Localizable.xcstrings */,
+				038C0DC8A958FFEA17AF0472 /* PrivacyInfo.xcprivacy */,
 				5C9B8587023EF0D70AB5642E /* RevisitWidget.swift */,
 				DFB9DA1BF5F5BD47CAAF82E7 /* SlipboxWidgets.entitlements */,
 				4C7199E4DD12355DBA5BF2C3 /* SlipboxWidgets.swift */,
@@ -486,6 +492,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				80E8BF86EB09A1B1D790E26F /* Localizable.xcstrings in Resources */,
+				823355B63AB3AF0A0E4D1367 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -503,6 +510,7 @@
 				B1AFC9D3CFDF53DABF5AE297 /* JetBrainsMono.ttf in Resources */,
 				9F86F53B366DADA2AB9935D7 /* Localizable.xcstrings in Resources */,
 				FAD00B58C8DC236384513D1E /* Newsreader-Italic.ttf in Resources */,
+				07159C47EE1B19AE4FB9C40D /* PrivacyInfo.xcprivacy in Resources */,
 				FF433DBA61A90FF8AE0079E8 /* Newsreader.ttf in Resources */,
 				6482E4472EDC7FE58EE38E31 /* NotoNaskhArabic.ttf in Resources */,
 				8CDF7F8BB05096868F442718 /* OFL-HankenGrotesk.txt in Resources */,
