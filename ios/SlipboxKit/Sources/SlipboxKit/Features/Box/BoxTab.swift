@@ -184,8 +184,7 @@ struct BoxTab: View {
                     store.finishEditing(note.id)
                     app.editing = false
                 } label: {
-                    Label("Done", systemImage: "checkmark")
-                        .foregroundStyle(.token(.onAccent))
+                    DoneLabel()
                 }
                 .buttonStyle(.glassProminent)
                 .tint(.token(.accent))
@@ -245,6 +244,26 @@ struct BoxTab: View {
             store.undeleteNote(id)
             app.open(id, in: store)
         }
+    }
+}
+
+/// Done's check in `on-accent`. The prominent glass button picks its own label colour, white in both modes,
+/// and ignores `foregroundStyle`; a symbol that carries its colour (`.alwaysOriginal`) keeps it.
+private struct DoneLabel: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Label {
+            Text("Done")
+        } icon: {
+            if let check { Image(uiImage: check) } else { Image(systemName: "checkmark") }
+        }
+    }
+
+    private var check: UIImage? {
+        let traits = UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light)
+        guard let color = UIColor(named: ColorToken.onAccent.rawValue)?.resolvedColor(with: traits) else { return nil }
+        return UIImage(systemName: "checkmark")?.withTintColor(color, renderingMode: .alwaysOriginal)
     }
 }
 
