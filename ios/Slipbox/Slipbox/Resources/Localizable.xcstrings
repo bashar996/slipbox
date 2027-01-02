@@ -1987,16 +1987,6 @@
         }
       }
     },
-    "+ Continue the thought as %@" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "+ تابع الفكرة برقم %@"
-          }
-        }
-      }
-    },
     "+ Link to a note…" : {
       "localizations" : {
         "ar" : {
@@ -2597,6 +2587,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "الروابط · %lld"
+          }
+        }
+      }
+    },
+    "Continue as %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تابع برقم %@"
+          }
+        }
+      }
+    },
+    "Continue the thought as %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تابع الفكرة برقم %@"
           }
         }
       }

@@ -149,7 +149,7 @@ private struct DraftNoteRow: View {
         HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 5) {
                 Button { app.open(note.id, in: store) } label: {
-                    IDText(note.id, style: .openNoteID, color: .accent)
+                    IDText(note.id, style: .openNoteID, color: .ink3)
                         .frame(minHeight: 32, alignment: .leading)
                 }
                 .buttonStyle(.plain)
@@ -161,9 +161,9 @@ private struct DraftNoteRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(spacing: 0) {
-                iconButton("Move up", glyph: "▲", disabled: item == 0) { store.moveProjectItem(in: projectId, at: item, by: -1) }
-                iconButton("Move down", glyph: "▼", disabled: item >= count - 1) { store.moveProjectItem(in: projectId, at: item, by: 1) }
-                iconButton("Remove from draft", glyph: "×") { store.removeProjectItem(in: projectId, at: item) }
+                iconButton("Move up", symbol: "chevron.up", disabled: item == 0) { store.moveProjectItem(in: projectId, at: item, by: -1) }
+                iconButton("Move down", symbol: "chevron.down", disabled: item >= count - 1) { store.moveProjectItem(in: projectId, at: item, by: 1) }
+                iconButton("Remove from draft", symbol: "xmark") { store.removeProjectItem(in: projectId, at: item) }
             }
         }
         .padding(.vertical, 6)
@@ -173,10 +173,10 @@ private struct DraftNoteRow: View {
         }
     }
 
-    private func iconButton(_ label: LocalizedStringKey, glyph: String, disabled: Bool = false, action: @escaping () -> Void) -> some View {
+    private func iconButton(_ label: LocalizedStringKey, symbol: String, disabled: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(verbatim: glyph)
-                .typeStyle(.supporting)
+            Image(systemName: symbol)
+                .font(.footnote.weight(.semibold))
                 .foregroundStyle(.token(.muted))
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)
@@ -212,8 +212,8 @@ private struct DraftBridgeRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Button { store.removeProjectItem(in: projectId, at: item) } label: {
-                Text(verbatim: "×")
-                    .typeStyle(.control)
+                Image(systemName: "xmark")
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(.token(.muted))
                     .frame(width: 44, height: 44)
                     .contentShape(.rect)

@@ -1,20 +1,21 @@
 import React from 'react';
 import { sx } from '../sx.js';
+import { Icon } from './icons.jsx';
 import { PAPER, GLASS } from './common.js';
 
-const ARROW = 'width:30px;height:28px;background:rgba(var(--glass),.6);border:1px solid var(--rule);border-radius:6px;cursor:pointer;font-size:10px';
+const ARROW = 'width:30px;height:28px;background:rgba(var(--glass),.6);border:1px solid var(--rule);border-radius:6px;cursor:pointer;display:grid;place-items:center;color:var(--ink-4)';
 
 function Row({ it }) {
   if (it.isNote) return (
     <section style={sx('display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start')}>
       <div style={sx('display:flex;flex-direction:column;gap:8px;min-width:0')}><div style={sx('display:flex;gap:10px;align-items:baseline')}><a onClick={it.go} style={sx("font:600 12px 'Hanken Grotesk';font-variant-numeric:tabular-nums")}>{it.id}</a><span style={sx("font:500 20px/1.25 'Newsreader'")}>{it.title}</span></div>{it.paras.map((pp, i) => <p key={i} style={sx("margin:0;font:400 16.5px/1.62 'Newsreader';color:var(--ink-1);text-wrap:pretty;overflow-wrap:anywhere")}>{pp.t}</p>)}</div>
-      <div style={sx('display:flex;flex-direction:column;gap:2px;opacity:.75')}><button onClick={it.up} title="Move up" aria-label="Move up" style={sx(ARROW)}>▲</button><button onClick={it.down} title="Move down" aria-label="Move down" style={sx(ARROW)}>▼</button><button onClick={it.remove} title="Remove from draft" aria-label="Remove from draft" style={sx('width:30px;height:28px;background:transparent;border:0;cursor:pointer;color:var(--faint)')}>×</button></div>
+      <div style={sx('display:flex;flex-direction:column;gap:2px;opacity:.75')}><button onClick={it.up} title="Move up" aria-label="Move up" style={sx(ARROW)}><Icon n="chevronUp" s={13} w={2.2} /></button><button onClick={it.down} title="Move down" aria-label="Move down" style={sx(ARROW)}><Icon n="chevronDown" s={13} w={2.2} /></button><button onClick={it.remove} title="Remove from draft" aria-label="Remove from draft" style={sx('width:30px;height:28px;display:grid;place-items:center;background:transparent;border:0;cursor:pointer;color:var(--muted)')}><Icon n="close" s={13} w={2.2} /></button></div>
     </section>
   );
   if (it.isBridge) return (
     <div style={sx('display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 12px;border-radius:10px;background:rgba(var(--hl-rgb),.28);border:1px dashed rgba(var(--gold-rgb),.45)')}>
       <div style={sx('display:flex;flex-direction:column;gap:4px')}><span style={sx("font:600 10px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase;color:var(--muted)")}>Bridge · draft text, not a note</span><textarea value={it.text} onChange={it.onText} placeholder="Write the sentence that gets the reader from one note to the next." style={sx("field-sizing:content;min-height:44px;resize:none;border:0;outline:0;background:transparent;padding:0;font:400 16px/1.55 'Newsreader'")} /></div>
-      <button onClick={it.remove} aria-label="Remove bridge" style={sx('background:transparent;border:0;cursor:pointer;color:var(--faint);font-size:15px')}>×</button>
+      <button onClick={it.remove} aria-label="Remove bridge" style={sx('display:grid;place-items:center;background:transparent;border:0;cursor:pointer;color:var(--muted)')}><Icon n="close" s={13} w={2.2} /></button>
     </div>
   );
   if (it.isGap) return <div style={sx('display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--accent)')}><span style={sx('flex:1;min-width:30px;border-top:1px dashed rgba(var(--accent-rgb),.4)')} /><span>{it.gapText}</span><a onClick={it.addBridge} style={sx('font-weight:600')}>Write a bridge</a><span style={sx('flex:1;min-width:30px;border-top:1px dashed rgba(var(--accent-rgb),.4)')} /></div>;

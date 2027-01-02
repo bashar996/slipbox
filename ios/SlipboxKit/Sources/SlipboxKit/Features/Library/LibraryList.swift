@@ -22,15 +22,15 @@ struct LibraryList: View {
                 .padding(.horizontal, 8)
 
                 group("Reading") {
-                    row(.lit, glyph: "¶", label: "Literature notes", sub: "Brief, in your words, with the page", count: "\(store.box.lit.count)")
-                    row(.sources, glyph: "§", label: "Sources", sub: "Books, papers and talks you cite", count: "\(store.box.sources.count)")
+                    row(.lit, symbol: "text.quote", label: "Literature notes", sub: "Brief, in your words, with the page", count: "\(store.box.lit.count)")
+                    row(.sources, symbol: "book.closed", label: "Sources", sub: "Books, papers and talks you cite", count: "\(store.box.sources.count)")
                 }
                 group("Finding") {
-                    row(.index, glyph: "#", label: "Index", sub: "Entry points, not categories", count: "\(store.box.index.count)")
-                    row(.graph, glyph: "◎", label: "Graph", sub: "How the box hangs together", count: "›")
+                    row(.index, symbol: "number", label: "Index", sub: "Entry points, not categories", count: "\(store.box.index.count)")
+                    row(.graph, symbol: "point.3.connected.trianglepath.dotted", label: "Graph", sub: "How the box hangs together", count: nil)
                 }
                 group("Writing") {
-                    row(.projects, glyph: "✎", label: "Projects", sub: "Drafts assembled from notes", count: "\(store.box.projects.count)")
+                    row(.projects, symbol: "doc.text", label: "Projects", sub: "Drafts assembled from notes", count: "\(store.box.projects.count)")
                 }
 
                 Spacer(minLength: 12)
@@ -43,7 +43,7 @@ struct LibraryList: View {
                     HStack {
                         Text("Design specimen").typeStyle(.control).foregroundStyle(.token(.ink3))
                         Spacer()
-                        Text(verbatim: "›").foregroundStyle(.token(.muted)).accessibilityHidden(true)
+                        RowChevron()
                     }
                     .padding(.horizontal, 14)
                     .frame(minHeight: 44)
@@ -65,33 +65,33 @@ struct LibraryList: View {
         }
     }
 
-    private func row(_ section: LibrarySection, glyph: String, label: LocalizedStringKey, sub: LocalizedStringKey, count: String) -> some View {
+    private func row(_ section: LibrarySection, symbol: String, label: LocalizedStringKey, sub: LocalizedStringKey, count: String?) -> some View {
         let selected = current == section
         return Button {
             app.librarySection = section
         } label: {
             HStack(spacing: 12) {
-                Text(verbatim: glyph)
-                    .typeStyle(.readingBody)
-                    .foregroundStyle(.token(.ink3))
-                    .frame(width: 22)
+                RowSymbol(symbol, color: selected ? .accent : .ink3)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(label).typeStyle(.controlStrong).foregroundStyle(.token(.ink))
                     Text(sub).typeStyle(.supporting).foregroundStyle(.token(.ink4))
                 }
                 Spacer(minLength: 8)
-                Text(verbatim: count)
-                    .typeStyle(.badge)
-                    .foregroundStyle(.token(.ink3))
-                    .accessibilityHidden(section == .graph)
+                if let count {
+                    Text(verbatim: count)
+                        .typeStyle(.badge)
+                        .foregroundStyle(.token(.ink3))
+                } else {
+                    RowChevron()
+                }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .frame(minHeight: 52)
             .background {
                 if selected {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.token(.surface).opacity(0.75))
+                    RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.token(.selRow))
                 }
             }
             .contentShape(.rect)
@@ -104,7 +104,8 @@ struct LibraryList: View {
         Button {
             app.settingsPresented = true
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
+                RowSymbol("gearshape")
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Settings & data").typeStyle(.controlStrong).foregroundStyle(.token(.ink))
                     HStack(spacing: 6) {
@@ -116,16 +117,44 @@ struct LibraryList: View {
                     }
                 }
                 Spacer()
-                Text(verbatim: "⋯").foregroundStyle(.token(.muted)).accessibilityHidden(true)
+                RowChevron()
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .frame(minHeight: 52)
             .background {
-                RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.token(.rule), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.cardEdge, lineWidth: 1)
             }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// A row's leading symbol: one size, weight and width, so the labels line up.
+private struct RowSymbol: View {
+    let name: String
+    let color: ColorToken
+
+    init(_ name: String, color: ColorToken = .ink3) {
+        self.name = name; self.color = color
+    }
+
+    var body: some View {
+        Image(systemName: name)
+            .font(.body)
+            .foregroundStyle(.token(color))
+            .frame(width: 26)
+            .accessibilityHidden(true)
+    }
+}
+
+/// "Opens something", at the end of a row without a count.
+private struct RowChevron: View {
+    var body: some View {
+        Image(systemName: "chevron.forward")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.token(.muted))
+            .accessibilityHidden(true)
     }
 }

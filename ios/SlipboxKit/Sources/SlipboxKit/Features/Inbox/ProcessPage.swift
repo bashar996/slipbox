@@ -252,7 +252,7 @@ private struct CandidateCard: View {
                 } else if candidate.isNewLine {
                     shape.strokeBorder(.token(.rule2), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
                 } else {
-                    shape.fill(.token(.surface).opacity(0.5)).strokeBorder(.token(.rule), lineWidth: 1)
+                    shape.fill(.token(.surface).opacity(0.5)).strokeBorder(.cardEdge, lineWidth: 1)
                 }
             }
             .contentShape(.rect(cornerRadius: 10))
@@ -411,7 +411,7 @@ private struct ProcessFooter: View {
     }
 }
 
-/// "Discard: not useful": outlined in the accent, clear fill.
+/// "Discard: not useful": a quiet outline. It can be undone, and the accent is for filing the note.
 private struct DiscardButton: View {
     var fills = true
     let action: () -> Void
@@ -420,12 +420,12 @@ private struct DiscardButton: View {
         Button(action: action) {
             Text("Discard: not useful")
                 .typeStyle(.control)
-                .foregroundStyle(.token(.accent))
+                .foregroundStyle(.token(.ink3))
                 .padding(.horizontal, 14)
                 .frame(maxWidth: fills ? .infinity : nil, minHeight: 44)
                 .background {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(.token(.accent), lineWidth: 1)
+                        .strokeBorder(.token(.edge), lineWidth: 1)
                 }
                 .contentShape(.rect(cornerRadius: 12))
         }

@@ -40,16 +40,18 @@ struct BoxTab: View {
                     emptyLayout
                 }
             }
-            .background { Backdrop() }
+            .screenBackdrop()
             .navigationDestination(for: BoxRoute.self) { _ in
                 if let note = current {
                     BoxSidePage(note: note, actions: actions)
                         .page(.a)
-                        .background { Backdrop() }
+                        .screenBackdrop()
+                        .namedBack()
                         .toolbar { SearchToolbarItem() }
                 }
             }
         }
+        .barInk()
         .alert(LocalizedStringKey("Delete \(isolatedID(deleting ?? ""))?"), item: $deleting) { id in
             Button("Delete note", role: .destructive) { delete(id) }
             Button("Cancel", role: .cancel) {}
@@ -130,10 +132,11 @@ struct BoxTab: View {
     @ToolbarContentBuilder
     private func compactToolbar(_ note: Note) -> some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
-            Button("Show the sequence", systemImage: "chevron.backward") {
+            Button("Show the sequence", systemImage: "list.bullet.indent") {
                 app.boxSide = .sequence
                 path = [.pageA]
             }
+            .barInk()
         }
         editItem(note)
         ToolbarItem(placement: .primaryAction) {
@@ -141,8 +144,9 @@ struct BoxTab: View {
                 app.boxSide = .connections
                 path = [.pageA]
             } label: {
-                Label("Connections · \(connectionCount(note))", systemImage: "arrow.forward")
+                Label("Connections · \(connectionCount(note))", systemImage: "link")
             }
+            .barInk()
             .accessibilityLabel(Text("Connections"))
             .accessibilityValue(Text("\(connectionCount(note))"))
         }
@@ -155,16 +159,18 @@ struct BoxTab: View {
         editItem(note)
         if posture == .open {
             ToolbarItem(placement: .primaryAction) {
-                // Audit: a symbol and its title, as the HIG asks for a rail with room for both.
+                // The symbol alone: on the Duo a label with words leaves the rail for a horizontal bar. The
+                // title still names it in the overflow menu and to VoiceOver.
                 Button(app.focus ? "Exit focus" : "Focus",
                        systemImage: app.focus ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right") {
                     app.focus.toggle()
                 }
-                .labelStyle(.titleAndIcon)
+                .barInk()
             }
         }
         ToolbarItem(placement: .primaryAction) {
-            Button("See in graph", systemImage: "circle.circle") { app.showGraph(from: .box) }
+            Button("See in graph", systemImage: "point.3.connected.trianglepath.dotted") { app.showGraph(from: .box) }
+                .barInk()
         }
         moreItem(note)
         SearchToolbarItem()
@@ -173,17 +179,21 @@ struct BoxTab: View {
     private func editItem(_ note: Note) -> some ToolbarContent {
         let editing = NotePage.isEditing(note, app: app)
         return ToolbarItem(placement: .primaryAction) {
-            // Audit: a symbol and its title (Done keeps the system's prominent check).
-            Button(editing ? "Done" : "Edit", systemImage: editing ? "checkmark" : "pencil") {
-                if editing {
+            if editing {
+                // The one prominent button on the rail: the accent fill, with `on-accent` on it.
+                Button {
                     store.finishEditing(note.id)
                     app.editing = false
-                } else {
-                    app.editing = true
+                } label: {
+                    DoneLabel()
                 }
+                .buttonStyle(.glassProminent)
+                .tint(.token(.accent))
+                .keyboardShortcut(.return, modifiers: .command)
+            } else {
+                Button("Edit", systemImage: "pencil") { app.editing = true }
+                    .barInk()
             }
-            .keyboardShortcut(editing ? KeyboardShortcut(.return, modifiers: .command) : nil)
-            .labelStyle(.titleAndIcon)
         }
         .visibilityPriority(.high)
     }
@@ -191,7 +201,7 @@ struct BoxTab: View {
     /// Audit: secondary actions go in the system's overflow menu, not a custom "…" button.
     private func moreItem(_ note: Note) -> some ToolbarContent {
         ToolbarItemGroup(placement: .secondaryAction) {
-            Button("Link to…", systemImage: "link") { linkingFrom = SplitTarget(id: note.id) }
+            Button("Link to…", systemImage: "link.badge.plus") { linkingFrom = SplitTarget(id: note.id) }
             Button("Split note", systemImage: "square.split.1x2") { splitting = SplitTarget(id: note.id) }
             Button("Delete", systemImage: "trash", role: .destructive) { deleting = note.id }
         }
@@ -235,6 +245,26 @@ struct BoxTab: View {
             store.undeleteNote(id)
             app.open(id, in: store)
         }
+    }
+}
+
+/// Done's check in `on-accent`. The prominent glass button picks its own label colour, white in both modes,
+/// and ignores `foregroundStyle`; a symbol that carries its colour (`.alwaysOriginal`) keeps it.
+private struct DoneLabel: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Label {
+            Text("Done")
+        } icon: {
+            if let check { Image(uiImage: check) } else { Image(systemName: "checkmark") }
+        }
+    }
+
+    private var check: UIImage? {
+        let traits = UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light)
+        guard let color = UIColor(named: ColorToken.onAccent.rawValue)?.resolvedColor(with: traits) else { return nil }
+        return UIImage(systemName: "checkmark")?.withTintColor(color, renderingMode: .alwaysOriginal)
     }
 }
 

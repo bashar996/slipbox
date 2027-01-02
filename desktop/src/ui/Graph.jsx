@@ -44,8 +44,8 @@ export function GraphView({ v }) {
         <Filters F={G.filter} />
         <section style={sx('display:flex;flex-direction:column;gap:8px')}>
           <span style={sx(LABEL)}>Legend</span>
-          <span style={sx('display:flex;gap:10px;align-items:center')}><span style={sx('width:26px;border-top:1.5px dashed var(--ink-3)')} />Link with a reason, no type</span>
-          <span style={sx('display:flex;gap:10px;align-items:center')}><span style={sx('width:26px;border-top:1.5px dotted rgba(var(--accent-rgb),.5)')} />Link without a reason</span>
+          <span style={sx('display:flex;gap:10px;align-items:center')}><span style={sx('width:26px;border-top:1.5px dashed var(--edge)')} />Link with a reason, no type</span>
+          <span style={sx('display:flex;gap:10px;align-items:center')}><span style={sx('width:26px;border-top:1.5px dotted var(--edge)')} />Link without a reason</span>
           <span style={sx('display:flex;gap:10px;align-items:center')}><span style={sx('width:10px;height:10px;border-radius:50%;border:1.5px dashed var(--faint);margin:0 8px')} />Island</span>
           <span style={sx('display:flex;gap:10px;align-items:center')}><span style={sx('width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);opacity:.22;margin:0 8px')} />Filtered out (dimmed)</span>
         </section>
@@ -80,7 +80,7 @@ function Filters({ F }) {
       {group('Show', F.show.map(c => <button key={c.key} aria-pressed={c.on} onClick={c.toggle} style={chip(c.on)}>{c.on && <span aria-hidden="true">✓</span>}{c.label}</button>))}
       {group('Links', F.edges.map(c => (
         <button key={c.key} aria-pressed={c.on} aria-label={`${c.label} links`} data-kind={c.key} onClick={c.toggle} style={chip(c.on)}>
-          <span aria-hidden="true" style={sx(`width:18px;border-top:2px ${c.line} ${c.color};opacity:${c.on ? 1 : .35}`)} />{c.label}
+          <span aria-hidden="true" className={c.on ? 'on-chip' : undefined} style={sx(`width:18px;border-top:2px ${c.line} ${c.color};opacity:${c.on ? 1 : .35}`)} />{c.label}
         </button>
       )))}
       <div role="radiogroup" aria-label="Around" style={sx('display:flex;flex-direction:column;gap:6px')}>

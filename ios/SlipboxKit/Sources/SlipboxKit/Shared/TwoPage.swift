@@ -81,6 +81,8 @@ private struct PageModifier: ViewModifier {
         let opaque = reduceTransparency || contrast == .increased
         let fill: Color = opaque ? (surface == .a ? .token(.paper2) : .token(.paper)) : .token(surface.fill)
         content
+            // The bars around the page are ink; the page's own controls keep the accent.
+            .tint(.token(.accent))
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background {
                 ConcentricRectangle()

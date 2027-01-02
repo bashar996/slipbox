@@ -65,7 +65,7 @@ Builds clean. All 60 tests pass: 56 core and 4 store. Every screen was checked i
 
 | Milestone | Checked on the simulator |
 | --- | --- |
-| M1 | Five tabs on `bg` with the blobs; the specimen; all eight fonts load |
+| M1 | Five tabs on `bg`; the specimen; all eight fonts load |
 | M3 | A reload keeps changes; deleted IDs stay reserved (unit tests) |
 | M5 | 2a1 shows the breadcrumb, the source line, 4/5 and "1 link without a reason"; `[[3c]]` + Done adds the link once; split gives 2a1a with "Split from 2a1."; deleting 2a states its counts and opens 2; an empty new note disappears. Undo is checked from the code only (the toast closed first) |
 | M6 | Saving updates the badge; the status line steps through its messages; pasting the slip text shows "Rephrase before filing."; "after 2a · becomes 2a3"; "Filed as 2a3." with "Next slip (6)"; Discard and Undo restore the slip's position |
@@ -80,7 +80,7 @@ The Arabic in the catalog comes from `reference/logic/slipbox-i18n.js`. It was g
 - **Search is a toolbar button, not a tab.** On iPhone the tab bar holds five items. A sixth search tab pushes Review and Library behind "More", and the system then attaches search to every tab. A toolbar button matches section 3.
 - **The two pages are an `ArrangementView`, not a `NavigationSplitView`.** Its split style puts the pages side by side when the space is wider than tall and stacks them when taller, and it adapts to the fold. That answers section 12's question about inner portrait and tabletop. Navigation stays outside it, as Apple's guidance asks.
 - **Language uses the system's per-app setting.** The Language row in Settings opens it. Section 9 allows this. The switch takes effect when the app next opens; state restoration brings back the screen.
-- **Icons follow the design's glyphs, not section 8's table.** Each SF Symbol is the closest match to the prototype's glyph, drawn as an outline: `pencil` ✎, `rectangle` ▱, `rectangle.grid.1x3` ▤, `checkmark` ✓, `line.3.horizontal` ≡, `chevron.backward` ‹, `arrow.forward` →, `circle.circle` ◎, `arrow.clockwise` ↻, `arrow.up`/`arrow.down` ↑↓. Edit, Focus and Export are words, as in the design. SF Symbols has no parallelogram, so Inbox is a plain rectangle.
+- **Icons follow section 8's table** (since Jan 2, see [Lamplight, finished](#lamplight-finished-jan-2)). The first build used the closest SF Symbol to each of the prototype's typed glyphs, which read as a blank box, a bare tick and a menu.
 - **The tab badges use the system colour.** SwiftUI's tab badge has no colour option, so Inbox is not yellow and Review is not rust.
 - **Some text follows the prototype over the handover,** as section 2 asks: "Haven't seen these in a while" for the resurface queue, "Write a bridge" on gap rows, and "Settings & data".
 
@@ -276,3 +276,24 @@ From the canvas section "Dark theme · two directions", A boards. A style pass o
 - **Type**: Newsreader for headings, quotes and notes; Hanken Grotesk for everything else. IDs and metadata are Hanken Grotesk semibold with tabular figures (`TypeFamily.ids`). Only `code` typed in a note's Markdown stays monospaced.
 - **Components**: `SourceQuote` (quote card with a coral opening mark, the source under a hairline with a book symbol); primary buttons in the accent, disabled as a dashed outline with a readable label; Discard outlined in the accent; step numbers as 28 pt rings; placeholders in `faint`; graph lines by kind with the selected note's lines in the accent; selected chips on `sel-fill`.
 - **Not matched**: the tab rail's pill, active item and badges are the system's (the badges stay system red, since this tab bar ignores a badge colour); link types keep their own colours (Supports green, Contradicts accent); the system segmented controls keep their look.
+
+## Lamplight, finished (Jan 2)
+
+Bashar kept Lamplight after the look review and asked for its weak spots to be fixed, the whole side rail included. Colours, symbols and weights only: every action is where it was.
+
+**The rail.** The buttons above the tabs came out coral because `SlipboxRootView` sets `.tint(accent)` on the whole app, and toolbar items take the tint around them. Each item is now ink (`barInk()` in `Theme/Backdrop.swift`), and each tab's stack is too, for the system's Back and overflow buttons; `screenBackdrop()` and `.page(_:)` hand the accent back to the screen's own controls. On the rail coral now means the tab you are on, or Done.
+
+| Button | Was | Is |
+| --- | --- | --- |
+| Capture, Inbox, Box, Review, Library | `pencil`, `rectangle`, `rectangle.grid.1x3`, `checkmark`, `line.3.horizontal`, forced to outlines | `square.and.pencil`, `tray`, `archivebox`, `checkmark.circle`, `books.vertical`; the system fills them |
+| Edit, Focus, Export | symbol and words | symbol (on the Duo, labels with words leave the rail); the title stays for VoiceOver and the overflow menu |
+| Done | plain check | the one prominent button, accent fill |
+| See in graph | `circle.circle` | `point.3.connected.trianglepath.dotted`, the same as Graph in the Library |
+| Random note | `arrow.clockwise` (reads as reload) | `shuffle` |
+| Previous, next slip | `arrow.up`, `arrow.down` | `chevron.up`, `chevron.down` |
+| Show the sequence (folded) | `chevron.backward` (reads as Back) | `list.bullet.indent` |
+| Connections (folded) | `arrow.forward` | `link` |
+
+**The rest.** `surface` is raised to #2A2622 in dark (it was the panel's own colour, so selected rows and cards vanished) and `edge` to #7A7265, still 3:1 on a field. `sel-row` marks the row you are on. Link types have their own colours in both modes (`link-supports`, `link-extends`, `link-example`), kept on the lines to the selected note, which also carry the type's symbol; untyped and sequence lines there are ink. The Library's typed characters are symbols. Coral is off list IDs, Random, See in graph, match strength and Discard. The colour blobs are gone from light mode. Continue is a solid button.
+
+**Not compiled yet.** This was written without Xcode. The Swift files parse, and the colour sets come from a port of `make-colors.swift` that first reproduced the old ones byte for byte. Build it and check on a Duo: the rail's colours in light and dark (Back and the overflow button most of all), Done's fill, and the graph's symbols.

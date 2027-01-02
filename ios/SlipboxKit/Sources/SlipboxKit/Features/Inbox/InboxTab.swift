@@ -51,7 +51,7 @@ struct InboxTab: View {
                         .page(.a)
                 }
             }
-            .background { Backdrop() }
+            .screenBackdrop()
             .toolbar {
                 if posture.isRegular, app.inboxMode == .process, let slip { SlipStepper { step(from: slip, by: $0) } }
                 SearchToolbarItem()
@@ -60,7 +60,8 @@ struct InboxTab: View {
                 if let slip {
                     ProcessPage(part: .compact, slip: slip, file: file, discard: discard)
                         .page(.b)
-                        .background { Backdrop() }
+                        .screenBackdrop()
+                        .namedBack()
                         .toolbar {
                             SlipStepper { step(from: slip, by: $0) }
                             SearchToolbarItem()
@@ -68,6 +69,7 @@ struct InboxTab: View {
                 }
             }
         }
+        .barInk()
         .sheet(item: $sortRequest) { SlipSortSheet(request: $0) }
         .sensoryFeedback(.success, trigger: filed)
         .onChange(of: app.tab, initial: true) { startProcessingIfRegular() }
@@ -148,10 +150,12 @@ private struct SlipStepper: ToolbarContent {
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
-            Button("Previous slip", systemImage: "arrow.up") { step(-1) }
+            Button("Previous slip", systemImage: "chevron.up") { step(-1) }
+                .barInk()
         }
         ToolbarItem(placement: .primaryAction) {
-            Button("Next slip", systemImage: "arrow.down") { step(1) }
+            Button("Next slip", systemImage: "chevron.down") { step(1) }
+                .barInk()
         }
     }
 }
