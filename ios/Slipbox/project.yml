@@ -20,7 +20,8 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     MARKETING_VERSION: "0.1"
-    CURRENT_PROJECT_VERSION: "1"
+    # Raise this for every TestFlight upload. The app and its two extensions follow it.
+    CURRENT_PROJECT_VERSION: "2"
     CODE_SIGN_STYLE: Automatic
 
 targets:
@@ -57,11 +58,13 @@ targets:
     entitlements:
       path: Slipbox/Slipbox.entitlements
       properties:
-        com.apple.security.application-groups: [group.app.slipbox.Slipbox]
+        com.apple.security.application-groups: [group.app.slipbox.shared]
     info:
       path: Slipbox/Info.plist
       properties:
         CFBundleDisplayName: Slipbox
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, ar]
         LSApplicationCategoryType: public.app-category.productivity
@@ -129,11 +132,13 @@ targets:
     entitlements:
       path: SlipboxWidgets/SlipboxWidgets.entitlements
       properties:
-        com.apple.security.application-groups: [group.app.slipbox.Slipbox]
+        com.apple.security.application-groups: [group.app.slipbox.shared]
     info:
       path: SlipboxWidgets/Info.plist
       properties:
         CFBundleDisplayName: Slipbox
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, ar]
         NSExtension:
@@ -163,11 +168,13 @@ targets:
     entitlements:
       path: SlipboxShare/SlipboxShare.entitlements
       properties:
-        com.apple.security.application-groups: [group.app.slipbox.Slipbox]
+        com.apple.security.application-groups: [group.app.slipbox.shared]
     info:
       path: SlipboxShare/Info.plist
       properties:
         CFBundleDisplayName: Slipbox
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, ar]
         NSExtension:
