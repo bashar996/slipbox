@@ -56,6 +56,7 @@ struct SettingsView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close", systemImage: "xmark") { app.settingsPresented = false }
+                        .barInk()
                         .keyboardShortcut(.cancelAction)
                 }
             }

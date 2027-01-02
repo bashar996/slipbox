@@ -28,15 +28,17 @@ struct GraphScreen: View {
 
     var body: some View {
         content
-            .background { Backdrop() }
+            .screenBackdrop()
             .navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .navigation) {
                     Button("Back", systemImage: "chevron.backward", action: back)
+                        .barInk()
                 }
                 .visibilityPriority(.high)
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Center on a random note", systemImage: "arrow.clockwise", action: centerOnRandomNote)
+                    Button("Center on a random note", systemImage: "shuffle", action: centerOnRandomNote)
+                        .barInk()
                         .disabled(store.liveNotes.count < 2)
                 }
                 SearchToolbarItem()
@@ -367,7 +369,9 @@ struct GraphCanvas: View, Animatable {
             Canvas { context, _ in
                 drawEdges(&context)
                 for node in nodes { drawNode(node, in: &context) }
-                for node in nodes where showsTitle(node) && !model.isDimmed(node.id) { drawTitle(node, in: &context) }
+                let titled = nodes.filter { showsTitle($0) && !model.isDimmed($0.id) }
+                for node in titled { drawTitle(node, in: &context) }
+                drawTypeMarks(nodes: nodes, titled: titled, in: &context)
             }
             .accessibilityHidden(true)
             ForEach(Array(nodes.enumerated()), id: \.element.id) { index, node in
@@ -394,25 +398,80 @@ struct GraphCanvas: View, Animatable {
             }
             let hot = edge.a == model.selected || edge.b == model.selected
             let width: CGFloat = hot ? 2.4 : 1.5
-            // Lamplight: sequence lines `graph-seq`, links `edge` (both 3:1 or more on the page), links
-            // without a reason dashed, and every line to the selected note in the accent.
+            // Lamplight: sequence lines `graph-seq`, links `edge` (both 3:1 or more on the page), and links
+            // without a reason dashed. Lines to the selected note get heavier, in ink; a typed link always
+            // keeps its own colour, so the accent here means Contradicts or the selected note.
             switch (edge.kind, edge.weak) {
             case (.sequence, _):
-                context.stroke(path, with: .color(hot ? .token(.accent) : .token(.graphSeq)),
+                context.stroke(path, with: .color(hot ? .token(.ink) : .token(.graphSeq)),
                                style: StrokeStyle(lineWidth: width + 0.1, lineCap: .round))
             case (.link, _) where edge.type != nil:
                 // Typed links (item 4): the type's colour and stroke, whether or not the reason is written.
                 let t = edge.type!
-                context.stroke(path, with: .color(hot ? .token(.accent) : .token(t.color)),
+                context.stroke(path, with: .color(.token(t.color)),
                                style: StrokeStyle(lineWidth: width + 0.4, lineCap: .round, dash: t.dash))
             case (.link, false):
-                context.stroke(path, with: .color(hot ? .token(.accent) : .token(.edge)),
+                context.stroke(path, with: .color(hot ? .token(.ink) : .token(.edge)),
                                style: StrokeStyle(lineWidth: width, lineCap: .round))
             case (.link, true):
-                context.stroke(path, with: .color(hot ? .token(.accent) : .token(.edge)),
+                context.stroke(path, with: .color(hot ? .token(.ink) : .token(.edge)),
                                style: StrokeStyle(lineWidth: width, lineCap: .butt, dash: [4, 5]))
             }
         }
+    }
+
+    private static let markRadius: CGFloat = 11
+
+    /// The type's symbol on each typed line to the selected note. It sits mid-line, or slides along the line to
+    /// the nearest place clear of the dots, IDs, titles and other symbols. Drawn last, so nothing covers it.
+    private func drawTypeMarks(nodes: [GraphNode], titled: [GraphNode], in context: inout GraphicsContext) {
+        let r = Self.markRadius
+        var taken = titled.compactMap { titleLayout($0, in: context)?.rect }
+        for node in nodes {
+            let p = point(node.id), d = diameter(node)
+            taken.append(CGRect(x: p.x - d / 2, y: p.y - d / 2, width: d, height: d))
+            taken.append(idLayout(node, in: context).rect)
+        }
+        let radii = Dictionary(nodes.map { ($0.id, diameter($0) / 2) }, uniquingKeysWith: max)
+        for (i, edge) in model.graph.edges.enumerated() where !model.isDimmed(edge: i) {
+            guard edge.kind == .link, let type = edge.type, edge.a == model.selected || edge.b == model.selected else { continue }
+            let a = point(edge.a), b = point(edge.b)
+            // Only between the two dots, never on one: a line too short for that has its colour alone.
+            let length = max(hypot(a.x - b.x, a.y - b.y), 1)
+            let first = ((radii[edge.a] ?? 0) + r + 1) / length, last = 1 - ((radii[edge.b] ?? 0) + r + 1) / length
+            guard first <= last else { continue }
+            var best = (t: (first + last) / 2, overlap: CGFloat.infinity)
+            for step in 0...14 {
+                for t in step == 0 ? [0.5] : [0.5 + Double(step) * 0.025, 0.5 - Double(step) * 0.025] where t >= first && t <= last {
+                    let mark = markRect(at: t, from: a, to: b)
+                    let overlap = taken.reduce(CGFloat.zero) { sum, other in
+                        let shared = mark.intersection(other)
+                        return shared.isNull ? sum : sum + shared.width * shared.height
+                    }
+                    if overlap < best.overlap { best = (t, overlap) }
+                }
+                if best.overlap == 0 { break }
+            }
+            let mark = markRect(at: best.t, from: a, to: b)
+            taken.append(mark)
+            drawTypeMark(type, at: CGPoint(x: mark.midX, y: mark.midY), in: &context)
+        }
+    }
+
+    private func markRect(at t: Double, from a: CGPoint, to b: CGPoint) -> CGRect {
+        let r = Self.markRadius
+        return CGRect(x: a.x + (b.x - a.x) * t - r, y: a.y + (b.y - a.y) * t - r, width: r * 2, height: r * 2)
+    }
+
+    private func drawTypeMark(_ type: LinkType, at p: CGPoint, in context: inout GraphicsContext) {
+        let r = Self.markRadius
+        let circle = Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2))
+        context.fill(circle, with: .color(.token(.paper)))
+        context.stroke(circle, with: .color(.token(type.color)), lineWidth: 1.5)
+        let symbol = context.resolve(Text(Image(systemName: type.symbol))
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(Color.token(type.color)))
+        context.draw(symbol, at: p)
     }
 
     private func drawNode(_ node: GraphNode, in context: inout GraphicsContext) {
@@ -428,13 +487,19 @@ struct GraphCanvas: View, Animatable {
         context.stroke(circle, with: .color(stroke),
                        style: StrokeStyle(lineWidth: 1.5, dash: node.island && !isCenter ? [3, 2.5] : []))
 
-        let id = context.resolve(Text(verbatim: node.id)
-            .font(font(.listID))
-            .foregroundStyle(isSelected ? Color.token(.accent) : Color.token(.ink)))
-        let size = id.measure(in: CGSize(width: 200, height: 40))
-        let rect = CGRect(x: p.x - size.width / 2 - 4, y: p.y + d / 2 + 3, width: size.width + 8, height: size.height + 2)
+        let (id, rect) = idLayout(node, in: context)
         context.fill(Path(roundedRect: rect, cornerRadius: 3), with: .color(.token(.paper).opacity(0.9)))
         context.draw(id, in: rect.insetBy(dx: 4, dy: 1))
+    }
+
+    /// The ID under a node's dot, and its box.
+    private func idLayout(_ node: GraphNode, in context: GraphicsContext) -> (text: GraphicsContext.ResolvedText, rect: CGRect) {
+        let p = point(node.id), d = diameter(node)
+        let id = context.resolve(Text(verbatim: node.id)
+            .font(font(.listID))
+            .foregroundStyle(node.id == model.selected ? Color.token(.accent) : Color.token(.ink)))
+        let size = id.measure(in: CGSize(width: 200, height: 40))
+        return (id, CGRect(x: p.x - size.width / 2 - 4, y: p.y + d / 2 + 3, width: size.width + 8, height: size.height + 2))
     }
 
     /// Titles only where there is room: the centre and its first ring at 1 step in regular width,
@@ -446,7 +511,15 @@ struct GraphCanvas: View, Animatable {
     }
 
     private func drawTitle(_ node: GraphNode, in context: inout GraphicsContext) {
-        guard let note = model.byId[node.id] else { return }
+        guard let (text, rect) = titleLayout(node, in: context) else { return }
+        context.fill(Path(roundedRect: rect, cornerRadius: 6),
+                     with: .color(.token(.paper).opacity(node.id == model.selected ? 0.96 : 0.85)))
+        context.draw(text, in: rect.insetBy(dx: 6, dy: 3))
+    }
+
+    /// A node's title, and its box.
+    private func titleLayout(_ node: GraphNode, in context: GraphicsContext) -> (text: GraphicsContext.ResolvedText, rect: CGRect)? {
+        guard let note = model.byId[node.id] else { return nil }
         let isSelected = node.id == model.selected, full = isSelected || model.isCenter(node.id)
         let length = full ? (showTitles ? 48 : 30) : 26
         let title = jsTrim(note.title).isEmpty ? Text("Untitled") : Text(verbatim: trunc(note.title, length))
@@ -459,9 +532,7 @@ struct GraphCanvas: View, Animatable {
         let width = size.width + 12, height = size.height + 6
         let x: CGFloat = unit.x > 82 ? p.x + 14 - width : unit.x < 18 ? p.x - 14 : p.x - width / 2
         let y: CGFloat = above ? p.y - d / 2 - 8 - height : p.y + d / 2 + 24
-        let rect = CGRect(x: x, y: y, width: width, height: height)
-        context.fill(Path(roundedRect: rect, cornerRadius: 6), with: .color(.token(.paper).opacity(isSelected ? 0.96 : 0.85)))
-        context.draw(text, in: rect.insetBy(dx: 6, dy: 3))
+        return (text, CGRect(x: x, y: y, width: width, height: height))
     }
 
     private static let labelStyle = TypeStyle(family: .serif, weight: 400, size: 14, lineHeight: 18, textStyle: .footnote)

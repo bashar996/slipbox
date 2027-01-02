@@ -191,10 +191,11 @@ struct HighlightsImportFlow: View {
             .navigationTitle(Text("Bring in highlights"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() }.barInk() }
                 if !books.isEmpty {
                     ToolbarItem(placement: .navigation) {
                         Button("Other sources", systemImage: "chevron.backward") { books = []; picks = [:]; selected = nil }
+                            .barInk()
                     }
                 }
             }

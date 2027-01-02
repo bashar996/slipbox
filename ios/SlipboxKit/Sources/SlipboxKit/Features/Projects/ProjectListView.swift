@@ -58,8 +58,8 @@ struct ProjectListView: View {
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
             .background {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(.token(.surface).opacity(selected ? 0.8 : 0.35))
-                    .strokeBorder(.token(.rule), lineWidth: 1)
+                    .fill(selected ? .token(.selRow) : .token(.surface).opacity(0.35))
+                    .strokeBorder(.cardEdge, lineWidth: 1)
             }
             .contentShape(.rect)
         }

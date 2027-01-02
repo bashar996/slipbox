@@ -39,9 +39,10 @@ struct CaptureTab: View {
                     .page(.b)
                 }
             }
-            .background { Backdrop() }
+            .screenBackdrop()
             .toolbar { SearchToolbarItem() }
         }
+        .barInk()
         .sensoryFeedback(.impact(weight: .light), trigger: saved)
         .onChange(of: app.tab) { _, tab in
             if tab == .capture {
@@ -323,7 +324,7 @@ private struct InboxStatusRow: View {
             .background {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(.token(.surface).opacity(0.6))
-                    .strokeBorder(.token(.surface).opacity(0.8), lineWidth: 1)
+                    .strokeBorder(.cardEdge(light: .token(.surface).opacity(0.8)), lineWidth: 1)
             }
             .contentShape(.rect(cornerRadius: 14))
         }
@@ -384,7 +385,7 @@ private struct JumpBackIn: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(.token(.ink).opacity(0.1), lineWidth: 1)
+                    .strokeBorder(.cardEdge(light: .token(.ink).opacity(0.1)), lineWidth: 1)
             }
             .contentShape(.rect(cornerRadius: 14))
         }

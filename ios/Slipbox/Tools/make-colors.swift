@@ -82,6 +82,7 @@ sets += [
 
 // Lamplight (Dec 19 dark theme, canvas "Dark theme · two directions", A boards). Dark mode is a warm
 // near-black with one accent; no yellow, olive, gold or blue surfaces, no glow behind the pages.
+// The link types are the one exception: a line and its label keep their own colour in the graph.
 // Light mode keeps today's paper. Contrast on the panel #1C1A17: text 4.5:1 or more, edges 3:1 or more.
 func setDark(_ name: String, _ dark: RGBA) {
     guard let i = sets.firstIndex(where: { $0.0 == name }) else { fatalError("no token \(name)") }
@@ -90,7 +91,7 @@ func setDark(_ name: String, _ dark: RGBA) {
 for (name, value) in [
     ("bg", "#141210"),                                   // window
     ("paper", "#1C1A17"), ("paper-2", "#1C1A17"),        // panels
-    ("surface", "#1C1A17"),                              // field fill, on the panel
+    ("surface", "#2A2622"),                              // field and card fill: raised, so it shows on the panel
     ("card", "#24201C"), ("slip", "#24201C"),            // raised cards: quote, candidates, selected note
     ("rule", "#3A352E"), ("rule-2", "#6E675B"),          // card hairline; dashed drop zones (3:1)
     ("ink", "#EEE8DC"), ("ink-1", "#E8E2D6"), ("ink-2", "#E0D9CC"), ("ink-3", "#D7D0C3"),
@@ -102,15 +103,21 @@ for (name, value) in [
 ] { setDark(name, hex(value)) }
 setDark("page-a", hex("#1C1A17")); setDark("page-b", hex("#1C1A17"))
 setDark("hairline-a", hex("#EEE8DC", alpha: 0.07)); setDark("hairline-b", hex("#EEE8DC", alpha: 0.07))
-for blob in ["blob-1", "blob-2", "blob-3"] { setDark(blob, hex("#141210", alpha: 0)) }
+// The window is plain paper in both modes: the blobs tinted the rail's glass.
+let dropped: Set = ["blob-1", "blob-2", "blob-3"]
+sets.removeAll { dropped.contains($0.0) }
 sets += [
-    ("edge", hex("#8F897E"), hex("#6E675B")),            // field and control edges, 3:1 on the panel
+    ("edge", hex("#8F897E"), hex("#7A7265")),            // field and control edges, 3:1 on the panel and on a field
     ("on-accent", hex("#FFFFFF"), hex("#1A1310")),       // text on an accent fill, 6.4:1 in dark
     ("off-fill", hex("#E9E3D7"), hex("#2A2622")),        // disabled primary button
     ("off-label", hex("#5E5A52"), hex("#A79F91")),       // its label: 5.7:1 dark, 5.9:1 light
     ("graph-seq", hex("#5E5A52"), hex("#8C8477")),       // sequence lines in the graph
     ("sel-fill", hex("#1F1D1A"), hex("#2E2925")),        // a selected chip, segment or format button
-    ("sel-label", hex("#F3EFE6"), hex("#EEE8DC"))        // its label
+    ("sel-label", hex("#F3EFE6"), hex("#EEE8DC")),       // its label
+    ("sel-row", hex("#F6DED5"), hex("#3B2B24")),         // the row you are on; the accent on it is 4.6:1 or more
+    ("link-supports", hex("#39724A"), hex("#8FC29B")),   // link types: 4.9:1 or more as text on both pages
+    ("link-extends", hex("#2F5F95"), hex("#8DB4E0")),
+    ("link-example", hex("#85477A"), hex("#D9A3CF"))
 ]
 
 let fm = FileManager.default

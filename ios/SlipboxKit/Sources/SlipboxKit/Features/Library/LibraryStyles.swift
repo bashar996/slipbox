@@ -26,7 +26,8 @@ struct FormCard<Content: View>: View {
             .background {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(.token(fill).opacity(0.45))
-                    .strokeBorder(.token(border).opacity(0.5), lineWidth: 1)
+                    .strokeBorder(border == .rule ? AnyShapeStyle(.cardEdge(light: .token(.rule).opacity(0.5)))
+                                  : AnyShapeStyle(.token(border).opacity(0.5)), lineWidth: 1)
             }
     }
 }

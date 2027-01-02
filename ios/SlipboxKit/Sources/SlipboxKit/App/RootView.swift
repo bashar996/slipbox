@@ -5,6 +5,9 @@ import SlipboxCore
 /// strip on the outer display and the open inner display, and in a horizontal bar in inner portrait.
 /// The app draws no bar of its own and does not opt into sidebar placement.
 ///
+/// Each tab names the plain symbol (handover section 8); the system draws its filled form where there is
+/// one, as the HIG asks for tab bars.
+///
 /// Search is a toolbar button on every screen (`SearchToolbarItem`) rather than a search-role tab: on
 /// iPhone the tab bar holds five items, so a sixth search tab pushes Review and Library behind "More".
 struct RootView: View {
@@ -18,41 +21,35 @@ struct RootView: View {
     @State private var restored = false
     @State private var exportingBackup = false
 
-    /// The design's tab glyphs are outlines, so the system's filled tab symbols are turned off.
-    private func tabLabel(_ title: LocalizedStringKey, _ symbol: String) -> some View {
-        Label(title, systemImage: symbol)
-            .environment(\.symbolVariants, .none)
-    }
-
     var body: some View {
         @Bindable var app = app
         TabView(selection: $app.tab) {
             Tab(value: AppTab.capture) {
                 CaptureTab()
             } label: {
-                tabLabel("Capture", "pencil")
+                Label("Capture", systemImage: "square.and.pencil")
             }
             Tab(value: AppTab.inbox) {
                 InboxTab()
             } label: {
-                tabLabel("Inbox", "rectangle")
+                Label("Inbox", systemImage: "tray")
             }
             .badge(store.box.fleeting.count)
             Tab(value: AppTab.box) {
                 BoxTab()
             } label: {
-                tabLabel("Box", "rectangle.grid.1x3")
+                Label("Box", systemImage: "archivebox")
             }
             Tab(value: AppTab.review) {
                 ReviewTab()
             } label: {
-                tabLabel("Review", "checkmark")
+                Label("Review", systemImage: "checkmark.circle")
             }
             .badge(store.review.total)
             Tab(value: AppTab.library) {
                 LibraryTab()
             } label: {
-                tabLabel("Library", "line.3.horizontal")
+                Label("Library", systemImage: "books.vertical")
             }
         }
         .keyboardDismissControls()

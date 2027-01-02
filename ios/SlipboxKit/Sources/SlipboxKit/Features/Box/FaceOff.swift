@@ -63,12 +63,14 @@ struct FaceOffView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }
+                        .barInk()
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button("Still open") {
                         dismiss()
                         store.showToast("Left open. It stays in Review under Open contradictions.")
                     }
+                    .barInk()
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button("Resolve") {
@@ -104,7 +106,7 @@ struct FaceOffView: View {
                 .foregroundStyle(.token(.accent))
                 .accessibilityLabel(Text("Contradicts \(isolatedID(other.id))"))
             }
-            IDText(note.id, style: .openNoteID, color: .accent)
+            IDText(note.id, style: .openNoteID, color: .ink3)
             Group {
                 if jsTrim(note.title).isEmpty { Text("Untitled") } else { Text(verbatim: note.title) }
             }

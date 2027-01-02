@@ -30,7 +30,7 @@ struct SourceQuote: View {
         .background {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(.token(.card))
-                .strokeBorder(.token(.rule), lineWidth: 1)
+                .strokeBorder(.cardEdge, lineWidth: 1)
         }
         .accessibilityElement(children: .combine)
     }

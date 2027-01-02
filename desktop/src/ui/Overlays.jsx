@@ -1,5 +1,6 @@
 import React from 'react';
 import { sx } from '../sx.js';
+import { Icon } from './icons.jsx';
 import { LABEL } from './common.js';
 
 const BACK = 'backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;justify-content:center;animation:fade .15s ease both';
@@ -24,7 +25,7 @@ function Palette({ v }) {
   return (
     <div onClick={pal.close} style={sx(`position:fixed;inset:0;z-index:55;background:rgba(var(--scrim-rgb),.16);${BACK};align-items:flex-start;padding:10vh 12px 12px`)}>
       <div onClick={pal.stop} role="dialog" aria-label="Search" style={sx('width:100%;max-width:620px;max-height:72vh;display:flex;flex-direction:column;background:rgba(var(--paper-rgb),.86);backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%);border:1px solid rgba(var(--glass),.8);box-shadow:inset 0 1px 0 rgba(var(--glass),.9),0 30px 80px rgba(var(--shadow-rgb-2),.25);border-radius:18px;overflow:hidden;animation:rise .18s ease both')}>
-        <div style={sx('display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(var(--ink-rgb),.08)')}><span style={sx('font-size:16px;color:var(--muted)')}>⌕</span><input ref={pal.ref} value={pal.q} onChange={pal.onQ} onKeyDown={pal.onKey} placeholder="Search notes, sources, index… or type an ID like 2a1" style={sx("flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 17px 'Hanken Grotesk'")} /><span style={sx("font:600 10.5px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--muted);border:1px solid rgba(var(--ink-rgb),.15);border-radius:4px;padding:1px 5px")}>esc</span></div>
+        <div style={sx('display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(var(--ink-rgb),.08)')}><span style={sx('color:var(--muted)')}><Icon n="search" s={18} /></span><input ref={pal.ref} value={pal.q} onChange={pal.onQ} onKeyDown={pal.onKey} placeholder="Search notes, sources, index… or type an ID like 2a1" style={sx("flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 17px 'Hanken Grotesk'")} /><span style={sx("font:600 10.5px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--muted);border:1px solid rgba(var(--ink-rgb),.15);border-radius:4px;padding:1px 5px")}>esc</span></div>
         <div style={sx('overflow:auto;padding:6px')}>
           {pal.items.map((r, i) => (
             <div key={i} style={sx('display:flex;flex-direction:column')}>
@@ -230,8 +231,8 @@ function ImportSheet({ v }) {
         <div style={sx('display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid rgba(var(--ink-rgb),.08)')}>
           <span id="imp-title" style={sx("font:600 15px 'Hanken Grotesk'")}>Import highlights</span>
           <div style={sx('display:flex;gap:6px')}>
-            <button onClick={IM.chooseFile} style={sx(ICON_BTN)} title="My Clippings.txt from a Kindle, the Kindle app's exported notebook, or a PDF"><span aria-hidden="true">▤</span>Kindle or PDF…</button>
-            {R.can && <button onClick={R.open} style={sx(ICON_BTN)} title={R.has ? 'Fetch your Readwise highlights' : 'Connect Readwise'}><span aria-hidden="true">◍</span>{R.has ? 'Readwise' : 'Readwise…'}</button>}
+            <button onClick={IM.chooseFile} style={sx(ICON_BTN)} title="My Clippings.txt from a Kindle, the Kindle app's exported notebook, or a PDF"><Icon n="file" s={14} />Kindle or PDF…</button>
+            {R.can && <button onClick={R.open} style={sx(ICON_BTN)} title={R.has ? 'Fetch your Readwise highlights' : 'Connect Readwise'}><Icon n="book" s={14} />{R.has ? 'Readwise' : 'Readwise…'}</button>}
             <input ref={IM.fileRef} type="file" accept=".txt,.html,.htm,.pdf" multiple onChange={IM.onFile} aria-label="Choose a highlights file" style={sx('display:none')} />
           </div>
         </div>
