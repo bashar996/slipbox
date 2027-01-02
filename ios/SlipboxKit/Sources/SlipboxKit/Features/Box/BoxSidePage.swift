@@ -29,6 +29,7 @@ struct BoxSidePage: View {
                 sidePicker.pickerStyle(.segmented).fixedSize()
                 HStack {
                     sidePicker.pickerStyle(.menu).labelsHidden().fixedSize()
+                        .tint(.token(.ink))
                     Spacer(minLength: 0)
                 }
             }
