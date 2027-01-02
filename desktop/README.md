@@ -93,3 +93,12 @@ The same Lamplight pass as the iPhone app, a style change only.
 - **Components.** Primary buttons are the accent (`.sb-primary`); disabled ones are a dashed outline with a readable label. Discard is outlined in the accent. The slip being processed is a quote card (coral “, Newsreader, the source under a hairline with a book symbol), and the blue SRC tag is that same book symbol. Step numbers are 28px rings. Inbox and Review counts are accent badges.
 - **Graph.** Sequence lines #8C8477, untyped links #6E675B, lines to the selected note in the accent; typed links keep their colours. Filter chips use the selected fill.
 - **Light mode** follows the same rules on the warm paper with accent #B23A22; the quote card has no yellow fill.
+
+## Lamplight, finished (Jan 2)
+
+The same fixes as the iPhone app (see `ios/README.md`), no change to what anything does.
+
+- **Icons.** One drawn family in `src/ui/icons.jsx` replaces the typed characters (▱ ▤ ¶ § ◎ ⌕ ϟ ❐) in the sidebar, the collapsed rail, the inbox and the toolbars. The sidebar rows have them too.
+- **Colour.** `--sel-row` marks the note you are on. `--surface` is raised to #2A2622 in dark and `--edge` to #7A7265. Link types have their own colours (`--link-supports`, `--link-extends`, `--link-example`). Untyped and sequence lines to the selected note are ink. Coral is off link IDs, See in graph and Discard.
+- **Light mode** has no colour blobs behind the panels.
+- **Continue the thought** is a solid button.

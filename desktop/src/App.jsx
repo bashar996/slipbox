@@ -13,14 +13,15 @@ import { Sync, syncConfigured, googleConfigured, friendly } from './sync/engine.
 
 const LOCAL_KEY = 'slipbox.desktop.v1'; // fallback storage when running outside Electron (plain browser)
 const blankProc = (fid, source) => ({ fid, title: '', body: '', parent: null, links: [], q: '', source: source || '' });
-const GLYPH = { capture: '✎', inbox: '▱', note: '▤', search: '⌕', more: '≡' };
+const GLYPH = { capture: 'compose', inbox: 'tray', note: 'box', search: 'search', more: 'menu' };
 // "Not related" answers stay on this computer, as on the iPhone (UserDefaults there): pairs, one per line.
 const NR_KEY = 'slipbox.notRelatedPairs';
 const readNotRelated = () => { try { return new Set((localStorage.getItem(NR_KEY) || '').split('\n').filter(Boolean)); } catch (e) { return new Set(); } };
 const writeNotRelated = set => { try { localStorage.setItem(NR_KEY, [...set].sort().join('\n')); } catch (e) { /* private mode */ } };
 const SLIP_MIME = 'application/x-slipbox-slips';
 // A small mark for where a slip came from (Siri, the share sheet, a book, this Mac…). Text marks, read as the origin.
-const originGlyph = o => { const t = (o || '').toLowerCase(); return /siri|voice/.test(t) ? '◌' : /kindle|book|readwise|literature|pdf|highlight/.test(t) ? '❐' : /safari|web|share|article|link/.test(t) ? '◍' : /desktop|mac|⌥space|capture/.test(t) ? 'ϟ' : /mobile|iphone/.test(t) ? '▯' : '•'; };
+// An icon name (ui/icons.jsx) for where a slip came from.
+const originGlyph = o => { const t = (o || '').toLowerCase(); return /siri|voice/.test(t) ? 'mic' : /kindle|book|readwise|literature|pdf|highlight/.test(t) ? 'book' : /safari|web|share|article|link/.test(t) ? 'globe' : /desktop|mac|⌥space|capture/.test(t) ? 'desktop' : /mobile|iphone/.test(t) ? 'phone' : 'note'; };
 const draftText = dr => !dr ? '' : [dr.parent != null ? `under ${dr.parent || 'new line'}` : '', (dr.links || []).length ? `↔ ${dr.links.join(', ')}` : ''].filter(Boolean).join(' · ');
 const bridge = () => (typeof window !== 'undefined' && window.slipbox) || null;
 const IS_MAC = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform || navigator.userAgent);
@@ -381,9 +382,9 @@ export default class App extends React.Component {
     const continueId = SB.nextChild(n.id, all);
     const kids = notes.filter(x => SB.parentOf(x.id) === n.id), sibs = notes.filter(x => x.id !== '' && SB.parentOf(x.id) === SB.parentOf(n.id)), si = sibs.findIndex(x => x.id === n.id);
     const seq = []; const par = byId[SB.parentOf(n.id)];
-    if (par) seq.push({ arrow: '↑', id: par.id, title: T(par.title, 52), go: () => this.go(par.id) });
-    kids.forEach(k => seq.push({ arrow: '↳', id: k.id, title: T(k.title, 52), go: () => this.go(k.id) }));
-    const nx = sibs[si + 1]; if (nx) seq.push({ arrow: '↓', id: nx.id, title: T(nx.title, 52), go: () => this.go(nx.id) });
+    if (par) seq.push({ arrow: 'up', id: par.id, title: T(par.title, 52), go: () => this.go(par.id) });
+    kids.forEach(k => seq.push({ arrow: 'turn', id: k.id, title: T(k.title, 52), go: () => this.go(k.id) }));
+    const nx = sibs[si + 1]; if (nx) seq.push({ arrow: 'down', id: nx.id, title: T(nx.title, 52), go: () => this.go(nx.id) });
     const backs = notes.filter(x => x.links.some(l => l.to === n.id)).map(x => { const r = x.links.find(l => l.to === n.id).reason; return { id: x.id, title: T(x.title, 46), reason: r, hasReason: !!r, go: () => this.go(x.id) }; });
     const coach = s.prefs.coach, prompt = SB.PROMPTS[s.q % SB.PROMPTS.length];
     return { N: {
@@ -409,7 +410,7 @@ export default class App extends React.Component {
       answer: () => this.create(continueId, { prompt: `${prompt} (on ${n.id})` }), continueNote: () => this.create(continueId),
       seq, hasSeq: seq.length > 0,
       linkCount: n.links.length,
-      links: n.links.map((l, i) => { const t = byId[l.to]; const gone = !t; const lt = LT[l.type]; return { id: l.to, type: l.type || '', typeLabel: ltLabel(l.type), typeColor: lt ? lt.color : 'var(--faint)', edge: lt ? lt.color : 'transparent', setType: e => { const v = e.target.value; this.updNote(n.id, x => { if (SB.LINK_TYPES.includes(v)) x.links[i].type = v; else delete x.links[i].type; }); }, edit: () => this.openLinkSheet(n.id, l.to), title: t ? T(t.title, 48) : (all.some(x => x.id === l.to) ? 'Deleted note' : 'Missing note'), reason: l.reason, live: !gone, gone, idColor: gone ? 'var(--faint)' : 'var(--accent)', titleDeco: gone ? 'line-through' : 'none', border: gone ? 'rgba(var(--ink-rgb),.12)' : l.reason.trim() ? 'rgba(var(--glass),.75)' : 'rgba(var(--accent-rgb),.45)', go: e => t && this.follow(l.to, e), beside: () => t && this.openBeside(l.to), setReason: e => { const v = e.target.value; this.updNote(n.id, x => { x.links[i].reason = v; }); }, remove: () => this.updNote(n.id, x => { x.links.splice(i, 1); }) }; }),
+      links: n.links.map((l, i) => { const t = byId[l.to]; const gone = !t; const lt = LT[l.type]; return { id: l.to, type: l.type || '', typeLabel: ltLabel(l.type), typeColor: lt ? lt.color : 'var(--faint)', edge: lt ? lt.color : 'transparent', setType: e => { const v = e.target.value; this.updNote(n.id, x => { if (SB.LINK_TYPES.includes(v)) x.links[i].type = v; else delete x.links[i].type; }); }, edit: () => this.openLinkSheet(n.id, l.to), title: t ? T(t.title, 48) : (all.some(x => x.id === l.to) ? 'Deleted note' : 'Missing note'), reason: l.reason, live: !gone, gone, idColor: gone ? 'var(--faint)' : 'var(--ink-3)', titleDeco: gone ? 'line-through' : 'none', border: gone ? 'rgba(var(--ink-rgb),.12)' : l.reason.trim() ? 'var(--rule)' : 'rgba(var(--accent-rgb),.45)', go: e => t && this.follow(l.to, e), beside: () => t && this.openBeside(l.to), setReason: e => { const v = e.target.value; this.updNote(n.id, x => { x.links[i].reason = v; }); }, remove: () => this.updNote(n.id, x => { x.links.splice(i, 1); }) }; }),
       linkOpts: notes.filter(x => x.id !== n.id && !n.links.some(l => l.to === x.id)).map(x => ({ id: x.id, label: `${x.id} · ${T(x.title, 40)}` })),
       addLink: e => { const v = e.target.value; if (v && v !== n.id) this.openLinkSheet(n.id, v); },
       dragOver: s.dragOver, onDragOver: e => { if (!hasNote(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'link'; if (!this.state.dragOver) this.setState({ dragOver: true }); }, onDragLeave: e => { if (!e.currentTarget.contains(e.relatedTarget)) this.setState({ dragOver: false }); }, onDrop: e => { if (!hasNote(e)) return; e.preventDefault(); this.openLinkSheet(n.id, e.dataTransfer.getData(NOTE_MIME)); this.setState({ dragOver: false }); },
@@ -622,7 +623,7 @@ export default class App extends React.Component {
       const labelTf = above ? `translate(${hx}, calc(-100% - ${off}px))` : `translate(${hx}, ${off + 16}px)`;
       return { id, left: p.x + '%', top: p.y + '%', size: size + 'px', tf: `translate(-50%, -${size / 2}px)`, labelTf, labelZ: isS ? 2 : 1, labelBg: isS ? 'rgba(var(--paper-rgb),.96)' : 'rgba(var(--paper-rgb),.82)', labelMax: full ? '170px' : '120px', bg: isS && !isC ? 'var(--accent)' : isC ? 'var(--ink)' : isl ? 'rgba(var(--paper-rgb),.6)' : 'var(--card)', border: isS ? 'var(--accent)' : isl ? 'var(--faint)' : 'var(--ink)', bstyle: isl ? 'dashed' : 'solid', label: showLabel ? T(byId[id].title, full ? (mobile ? 30 : 48) : 26) : '', labelAlign: side === 'right' ? 'right' : side === 'left' ? 'left' : 'center', fullTitle: `${id} · ${byId[id].title}`, hasLabel: showLabel, idColor: isS ? 'var(--accent)' : 'var(--ink)', z: isS || isC ? 3 : 2, op: dim ? .22 : 1, dim, pick: e => { e.stopPropagation(); this.setState({ graph: Object.assign({}, g, { sel: id }) }); }, open: e => { e.stopPropagation(); this.go(id); } };
     });
-    const lines = gr.edges.map((e, i) => { const a = gr.pos[e.a], b = gr.pos[e.b], hot = touches(e), lt = LT[e.linkType], dim = !kept.edges.has(i); return React.createElement('line', { key: i, 'data-kind': edgeKind(e), 'data-dim': dim ? '1' : '0', x1: a.x, y1: a.y, x2: b.x, y2: b.y, style: { stroke: hot && !lt ? 'var(--accent)' : e.type === 'seq' ? 'var(--graph-seq)' : lt ? lt.color : 'var(--edge)' }, strokeOpacity: dim ? .08 : hot ? 1 : lt ? .85 : 1, strokeWidth: hot ? 2.2 : 1.3, strokeDasharray: e.type === 'seq' ? 'none' : lt ? (lt.dash || 'none') : e.weak ? '1.5 5' : '5 4', vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round' }); });
+    const lines = gr.edges.map((e, i) => { const a = gr.pos[e.a], b = gr.pos[e.b], hot = touches(e), lt = LT[e.linkType], dim = !kept.edges.has(i); return React.createElement('line', { key: i, 'data-kind': edgeKind(e), 'data-dim': dim ? '1' : '0', x1: a.x, y1: a.y, x2: b.x, y2: b.y, style: { stroke: hot && !lt ? 'var(--ink)' : e.type === 'seq' ? 'var(--graph-seq)' : lt ? lt.color : 'var(--edge)' }, strokeOpacity: dim ? .08 : hot ? 1 : lt ? .85 : 1, strokeWidth: hot ? 2.2 : 1.3, strokeDasharray: e.type === 'seq' ? 'none' : lt ? (lt.dash || 'none') : e.weak ? '1.5 5' : '5 4', vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round' }); });
     const edgesEl = React.createElement('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' } }, lines);
     const sn = byId[sel];
     const lc = sn.links.filter(l => byId[l.to]).length, bc = notes.filter(x => x.links.some(l => l.to === sel)).length;
@@ -858,9 +859,9 @@ export default class App extends React.Component {
     };
     const views = { capture: 'Capture', note: 'Slip-box', inbox: 'Inbox', review: 'Review', graph: 'Graph', lit: 'Literature notes', sources: 'Sources', index: 'Index', projects: 'Projects' };
     const navDefs = [['inbox', 'Inbox', d.fleeting.length || '', 'y'], ['review', 'Review', rv.total || '', 'r'], ['note', 'Slip-box', notes.length], ['graph', 'Graph', ''], ['lit', 'Literature notes', d.lit.length], ['sources', 'Sources', d.sources.length], ['index', 'Index', d.index.length], ['projects', 'Projects', d.projects.length]];
-    const NAV_GLYPH = { inbox: '▱', review: '✓', note: '▤', graph: '◎', lit: '¶', sources: '§', index: '#', projects: '✎' };
+    const NAV_GLYPH = { inbox: 'tray', review: 'review', note: 'box', graph: 'graph', lit: 'quote', sources: 'book', index: 'hash', projects: 'doc' };
     const nav = navDefs.map(([key, label, count, hl]) => { const on = s.view === key; return { key, label, count, glyph: NAV_GLYPH[key], tip: count ? `${label} (${count})` : label, hasDot: !!(hl && count), dotBg: 'var(--accent)', railBg: on ? 'var(--nav-on)' : 'transparent', railColor: on ? 'var(--accent)' : 'var(--ink-4)', bg: on ? 'var(--nav-on)' : 'transparent', shadow: on ? '0 1px 2px rgba(var(--shadow-rgb),.06)' : 'none', weight: on ? 600 : 400, badgeBg: hl && count ? 'var(--accent)' : 'transparent', badgeColor: hl && count ? 'var(--on-accent)' : 'var(--muted)', go: () => this.nav(key === 'note' ? { view: 'note', cur: curId } : { view: key }) }; });
-    const tree = notes.map(n => { const on = s.view === 'note' && curId === n.id; return { id: n.id, title: (n.title || '').trim() || 'Untitled', pad: (8 + (SB.segs(n.id).length - 1) * 11) + 'px', bg: on ? 'rgba(var(--glass),.75)' : 'transparent', idColor: on ? 'var(--accent)' : 'var(--muted)', weight: on ? 600 : 400, go: e => this.follow(n.id, e), drag: e => dragNote(e, n.id), menu: e => this.noteMenu(e, n.id), key: e => { if (e.key === 'Enter') this.go(n.id); } }; });
+    const tree = notes.map(n => { const on = s.view === 'note' && curId === n.id; return { id: n.id, title: (n.title || '').trim() || 'Untitled', pad: (8 + (SB.segs(n.id).length - 1) * 11) + 'px', on, bg: on ? 'var(--sel-row)' : 'transparent', idColor: on ? 'var(--accent)' : 'var(--muted)', weight: on ? 600 : 400, go: e => this.follow(n.id, e), drag: e => dragNote(e, n.id), menu: e => this.noteMenu(e, n.id), key: e => { if (e.key === 'Enter') this.go(n.id); } }; });
     const sourceOpts = d.sources.map(x => ({ id: x.id, label: `${x.author} — ${T(x.title, 38)}` }));
     const name = (s.profile.name || '').trim() || 'You';
     const initials = name.split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();

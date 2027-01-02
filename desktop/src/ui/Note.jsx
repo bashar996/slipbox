@@ -1,5 +1,6 @@
 import React from 'react';
 import { sx } from '../sx.js';
+import { Icon } from './icons.jsx';
 import { PAPER, GLASS, LABEL } from './common.js';
 import { LiveEditor } from './Editor.jsx';
 import { BookIcon, SourceCitation } from './SourceQuote.jsx';
@@ -52,7 +53,7 @@ function BesidePane({ v }) {
         <span>Beside <span style={sx("font-family:'Hanken Grotesk';font-weight:600;font-variant-numeric:tabular-nums")}>{N.id}</span></span>
         <div style={sx('display:flex;gap:6px')}>
           <button onClick={B.swap} title="Make this the main note" style={sx("background:transparent;border:1px solid rgba(var(--ink-rgb),.16);border-radius:8px;padding:5px 10px;font:500 12px 'Hanken Grotesk';color:var(--ink-3);cursor:pointer")}>Open</button>
-          <button onClick={B.close} aria-label="Close split" title="Close split (esc)" style={sx('width:30px;height:30px;background:transparent;border:1px solid rgba(var(--ink-rgb),.16);border-radius:8px;color:var(--ink-4);cursor:pointer;font-size:15px')}>×</button>
+          <button onClick={B.close} aria-label="Close split" title="Close split (esc)" style={sx('width:30px;height:30px;background:transparent;border:1px solid rgba(var(--ink-rgb),.16);border-radius:8px;color:var(--ink-4);display:grid;place-items:center;cursor:pointer')}><Icon n="close" s={14} w={2} /></button>
         </div>
       </div>
       <div style={sx('flex:1;min-height:0;overflow:auto;padding:26px 28px;display:flex;flex-direction:column;gap:16px')}>
@@ -191,14 +192,14 @@ function Context({ v }) {
       </div>
       {N.side === 'links' && <>
       <section style={sx('display:flex;flex-direction:column;gap:8px')}>
-        <div style={sx('display:flex;justify-content:space-between;align-items:baseline')}><span style={sx(LABEL)}>In the sequence</span><a onClick={N.inGraph} style={sx('font-size:12px')}>See in graph</a></div>
-        {N.seq.map(q => <div key={q.arrow + q.id} onClick={q.go} className="hv-w55" style={sx('display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:baseline;padding:4px 6px;margin:0 -6px;border-radius:6px;cursor:pointer')}><span style={sx("font:600 11.5px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--muted)")}>{q.arrow} {q.id}</span><span>{q.title}</span></div>)}
-        <button onClick={N.continueNote} className="hv-red" style={sx("align-self:flex-start;margin-top:4px;background:rgba(var(--glass),.4);border:1px dashed var(--accent);color:var(--accent);border-radius:8px;padding:7px 11px;min-height:34px;font:500 12.5px 'Hanken Grotesk';cursor:pointer")}>+ Continue the thought as <span style={sx("font-family:'Hanken Grotesk';font-weight:600;font-variant-numeric:tabular-nums")}>{N.continueId}</span></button>
+        <div style={sx('display:flex;justify-content:space-between;align-items:baseline')}><span style={sx(LABEL)}>In the sequence</span><a onClick={N.inGraph} style={sx('font-size:12px;color:var(--ink-3)')}>See in graph</a></div>
+        {N.seq.map(q => <div key={q.arrow + q.id} onClick={q.go} className="hv-w55" style={sx('display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:baseline;padding:4px 6px;margin:0 -6px;border-radius:6px;cursor:pointer')}><span style={sx("font:600 11.5px 'Hanken Grotesk';font-variant-numeric:tabular-nums;color:var(--muted);display:flex;align-items:center;gap:6px")}><Icon n={q.arrow} s={12} w={2.2} />{q.id}</span><span>{q.title}</span></div>)}
+        <button onClick={N.continueNote} className="sb-primary" style={sx("margin-top:4px;display:flex;align-items:center;justify-content:center;gap:7px;background:var(--accent);border:0;color:var(--on-accent);border-radius:10px;padding:8px 12px;min-height:38px;font:600 13px 'Hanken Grotesk';cursor:pointer")}><Icon n="plus" s={15} w={2.4} /><span>Continue the thought as <span style={sx("font-family:'Hanken Grotesk';font-weight:600;font-variant-numeric:tabular-nums")}>{N.continueId}</span></span></button>
       </section>
       <section style={sx('display:flex;flex-direction:column;gap:10px')}>
         <div style={sx(LABEL)}>Links out · {N.linkCount}</div>
         {N.links.map(l => (
-          <div key={l.id} data-link={l.id} style={sx(`background:rgba(var(--glass),.58);border:1px solid ${l.border};border-left:3px solid ${l.edge};border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px`)}>
+          <div key={l.id} data-link={l.id} style={sx(`background:var(--surface);border:1px solid ${l.border};border-left:3px solid ${l.edge};border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px`)}>
             <div style={sx('display:flex;gap:6px;align-items:center')}><a onClick={l.go} style={sx(`font:600 11.5px 'Hanken Grotesk';font-variant-numeric:tabular-nums;flex:1;color:${l.idColor}`)}>{l.id}</a>{l.live && <select className="lt-chip" value={l.type} onChange={l.setType} aria-label={`Link type for ${l.id}: ${l.typeLabel}`} title="Link type (optional)" style={sx(`color:${l.typeColor};font-weight:${l.type ? 600 : 500}`)}><option value="">{l.type ? 'No type' : 'Type…'}</option><option value="supports">Supports</option><option value="contradicts">Contradicts</option><option value="extends">Extends</option><option value="example">Example</option></select>}{l.live && <button onClick={l.beside} title="Open beside this note" aria-label={`Open ${l.id} beside this note`} style={sx('background:transparent;border:0;color:var(--ink-4);cursor:pointer;padding:0 2px;font-size:13px')}>⇆</button>}<button onClick={l.remove} title="Remove link" aria-label="Remove link" style={sx('background:transparent;border:0;color:var(--faint);cursor:pointer;padding:0 2px;font-size:15px')}>×</button></div>
             <a onClick={l.go} style={sx(`font-weight:600;color:var(--ink);text-decoration:${l.titleDeco}`)}>{l.title}</a>
             {l.live && <textarea value={l.reason} onChange={l.setReason} placeholder="Why is this link interesting?" rows={1} style={sx("field-sizing:content;resize:none;border:0;outline:0;background:transparent;padding:0;font:italic 400 14px/1.35 'Newsreader';color:var(--ink-3)")} />}
