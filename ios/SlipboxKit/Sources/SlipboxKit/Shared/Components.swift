@@ -192,6 +192,9 @@ struct SlipCard<Content: View>: View {
             .overlay {
                 if selected {
                     RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(.token(.ink), lineWidth: 2)
+                } else {
+                    // In light the yellow paper is its own edge.
+                    RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(.cardEdge(light: .clear), lineWidth: 1)
                 }
             }
     }
@@ -210,7 +213,7 @@ struct Card<Content: View>: View {
             .background {
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .fill(.token(.surface).opacity(0.7))
-                    .strokeBorder(.token(border), lineWidth: 1)
+                    .strokeBorder(border == .rule ? AnyShapeStyle(.cardEdge) : AnyShapeStyle(.token(border)), lineWidth: 1)
             }
     }
 }

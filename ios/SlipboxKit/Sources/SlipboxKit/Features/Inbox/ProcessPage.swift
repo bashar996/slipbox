@@ -252,7 +252,7 @@ private struct CandidateCard: View {
                 } else if candidate.isNewLine {
                     shape.strokeBorder(.token(.rule2), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
                 } else {
-                    shape.fill(.token(.surface).opacity(0.5)).strokeBorder(.token(.rule), lineWidth: 1)
+                    shape.fill(.token(.surface).opacity(0.5)).strokeBorder(.cardEdge, lineWidth: 1)
                 }
             }
             .contentShape(.rect(cornerRadius: 10))

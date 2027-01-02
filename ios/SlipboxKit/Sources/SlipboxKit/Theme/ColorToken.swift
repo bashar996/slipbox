@@ -61,6 +61,21 @@ extension ShapeStyle where Self == Color {
     static func token(_ token: ColorToken) -> Color { token.color }
 
     /// The border of a text field: `edge`, 3:1 or more on its panel in both modes, so the field reads
-    /// as a control (WCAG 1.4.11). `rule` stays for cards and dividers.
+    /// as a control (WCAG 1.4.11). `rule` stays for dividers; cards take `cardEdge`.
     static var fieldBorder: Color { ColorToken.edge.color }
+}
+
+/// The edge of a card. In dark `rule` is only 1.4:1 on the panel, so cards take `rule-2` there, 3:1.
+/// Light keeps the hairline each card was drawn with.
+struct CardEdge: ShapeStyle {
+    var light: Color = .token(.rule)
+
+    func resolve(in environment: EnvironmentValues) -> Color {
+        environment.colorScheme == .dark ? .token(.rule2) : light
+    }
+}
+
+extension ShapeStyle where Self == CardEdge {
+    static var cardEdge: CardEdge { CardEdge() }
+    static func cardEdge(light: Color) -> CardEdge { CardEdge(light: light) }
 }

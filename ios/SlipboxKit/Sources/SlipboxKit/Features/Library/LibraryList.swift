@@ -123,7 +123,7 @@ struct LibraryList: View {
             .padding(.vertical, 8)
             .frame(minHeight: 52)
             .background {
-                RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.token(.rule), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.cardEdge, lineWidth: 1)
             }
             .contentShape(.rect)
         }

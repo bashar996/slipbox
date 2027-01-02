@@ -257,7 +257,7 @@ struct ReviewTab: View {
         .background {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(.token(.surface).opacity(0.6))
-                .strokeBorder(.token(.rule).opacity(0.6), lineWidth: 1)
+                .strokeBorder(.cardEdge(light: .token(.rule).opacity(0.6)), lineWidth: 1)
         }
     }
 
@@ -435,7 +435,7 @@ struct ReviewTab: View {
         .background {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(.token(.surface).opacity(0.45))
-                .strokeBorder(.token(.rule).opacity(0.7), lineWidth: 1)
+                .strokeBorder(.cardEdge(light: .token(.rule).opacity(0.7)), lineWidth: 1)
         }
     }
 

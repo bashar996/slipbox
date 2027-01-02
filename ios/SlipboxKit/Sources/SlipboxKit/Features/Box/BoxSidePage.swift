@@ -483,7 +483,8 @@ private struct LinkCard: View {
         .background {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(.token(.surface))
-                .strokeBorder(weak ? .token(.accent).opacity(0.45) : gone ? .token(.ink).opacity(0.12) : .token(.rule),
+                .strokeBorder(weak ? AnyShapeStyle(.token(.accent).opacity(0.45))
+                              : gone ? AnyShapeStyle(.token(.ink).opacity(0.12)) : AnyShapeStyle(.cardEdge),
                               lineWidth: 1)
         }
     }
@@ -708,7 +709,7 @@ private struct MapSide: View {
             .background {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(.token(.paper).opacity(0.5))
-                    .strokeBorder(.token(.rule), lineWidth: 1)
+                    .strokeBorder(.cardEdge, lineWidth: 1)
             }
             legend(model)
             Text("Tap a dot to read it here.")
