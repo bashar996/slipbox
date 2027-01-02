@@ -73,7 +73,7 @@ targets:
     entitlements:
       path: Quarto/Quarto.entitlements
       properties:
-        com.apple.security.application-groups: [group.app.slipbox.Slipbox]
+        com.apple.security.application-groups: [group.app.slipbox.shared]
     info:
       path: Quarto/Info.plist
       properties:
@@ -165,7 +165,7 @@ targets:
     entitlements:
       path: Extensions/SlipboxWidgets.entitlements
       properties:
-        com.apple.security.application-groups: [group.app.slipbox.Slipbox]
+        com.apple.security.application-groups: [group.app.slipbox.shared]
     info:
       path: Extensions/SlipboxWidgets-Info.plist
       properties:
@@ -200,7 +200,7 @@ targets:
     entitlements:
       path: Extensions/SlipboxShare.entitlements
       properties:
-        com.apple.security.application-groups: [group.app.slipbox.Slipbox]
+        com.apple.security.application-groups: [group.app.slipbox.shared]
     info:
       path: Extensions/SlipboxShare-Info.plist
       properties:

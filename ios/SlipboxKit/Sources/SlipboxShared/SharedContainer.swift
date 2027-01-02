@@ -8,7 +8,7 @@ import SlipboxCore
 /// their fallback, and the share extension says it can't save. Inside the app, the queue then lives in
 /// Application Support, so Siri and Shortcuts still save.
 public enum SharedContainer {
-    public static let appGroup = "group.app.slipbox.Slipbox"
+    public static let appGroup = "group.app.slipbox.shared"
 
     public static var folder: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)
