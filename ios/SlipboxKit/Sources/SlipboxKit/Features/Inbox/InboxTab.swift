@@ -61,6 +61,7 @@ struct InboxTab: View {
                     ProcessPage(part: .compact, slip: slip, file: file, discard: discard)
                         .page(.b)
                         .screenBackdrop()
+                        .namedBack()
                         .toolbar {
                             SlipStepper { step(from: slip, by: $0) }
                             SearchToolbarItem()

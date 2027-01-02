@@ -46,6 +46,7 @@ struct BoxTab: View {
                     BoxSidePage(note: note, actions: actions)
                         .page(.a)
                         .screenBackdrop()
+                        .namedBack()
                         .toolbar { SearchToolbarItem() }
                 }
             }

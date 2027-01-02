@@ -40,6 +40,7 @@ private struct CompactLibrary: View {
                     case .section(let section):
                         LibrarySectionView(section: section)
                             .screenBackdrop()
+                            .namedBack()
                     case .project(let id):
                         ProjectDraftView(projectId: id)
                             .screenBackdrop()
