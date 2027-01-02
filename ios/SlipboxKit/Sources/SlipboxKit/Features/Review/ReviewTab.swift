@@ -44,10 +44,11 @@ struct ReviewTab: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
-            .background { Backdrop() }
-            .toolbar { SearchToolbarItem() }
             .sheet(item: $splitting) { SplitSheet(noteId: $0.id).keyboardDismissControls() }
+            .screenBackdrop()
+            .toolbar { SearchToolbarItem() }
         }
+        .barInk()
         .onChange(of: app.tab) {
             if app.tab != .review { touched = [] }
         }
@@ -118,7 +119,7 @@ struct ReviewTab: View {
                     }
                     .padding(.horizontal, 8)
                     .frame(minHeight: 44)
-                    .background(current ? .token(.surface).opacity(0.7) : .clear, in: .rect(cornerRadius: 8))
+                    .background(current ? .token(.selRow) : .clear, in: .rect(cornerRadius: 8))
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -266,7 +267,7 @@ struct ReviewTab: View {
             app.open(row.key.from, in: store)
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                IDText(row.key.from, style: .openNoteID, color: .accent)
+                IDText(row.key.from, style: .openNoteID, color: .ink3)
                 titleText(row.fromTitle, 64)
                     .typeStyle(.control)
                     .foregroundStyle(.token(.ink))
@@ -280,7 +281,7 @@ struct ReviewTab: View {
             Image(systemName: "arrow.forward")
                 .foregroundStyle(.token(.faint))
                 .accessibilityHidden(true)
-            IDText(row.key.to, style: .openNoteID, color: .accent)
+            IDText(row.key.to, style: .openNoteID, color: .ink3)
             titleText(row.toTitle, 64)
                 .typeStyle(.control)
                 .foregroundStyle(.token(.ink))
@@ -300,7 +301,7 @@ struct ReviewTab: View {
             app.open(note.id, in: store)
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                IDText(note.id, style: .openNoteID, color: .accent)
+                IDText(note.id, style: .openNoteID, color: .ink3)
                     .frame(minWidth: 34, alignment: .leading)
                 titleText(note.title, 70)
                     .typeStyle(.control)
@@ -322,7 +323,7 @@ struct ReviewTab: View {
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    IDText(c.from, style: .openNoteID, color: .accent)
+                    IDText(c.from, style: .openNoteID, color: .ink3)
                     titleText(byId[c.from]?.title ?? "", 44).typeStyle(.control).foregroundStyle(.token(.ink))
                     Image(systemName: LinkType.contradicts.symbol)
                         .imageScale(.small)
@@ -441,7 +442,7 @@ struct ReviewTab: View {
     @ViewBuilder
     private func resurfaceRow(_ note: Note) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            IDText(note.id, style: .openNoteID, color: .accent)
+            IDText(note.id, style: .openNoteID, color: .ink3)
                 .frame(minWidth: 34, alignment: .leading)
             titleText(note.title, 70)
                 .typeStyle(.slip)
@@ -464,7 +465,7 @@ struct ReviewTab: View {
         Button {
             openRandomNote()
         } label: {
-            Label("Random note", systemImage: "arrow.clockwise")
+            Label("Random note", systemImage: "shuffle")
                 .typeStyle(.control)
                 .frame(minHeight: 44)
         }

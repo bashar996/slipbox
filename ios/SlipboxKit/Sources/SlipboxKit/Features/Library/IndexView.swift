@@ -104,8 +104,8 @@ struct IndexView: View {
 
     private func removeButton(_ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(verbatim: "×")
-                .typeStyle(.control)
+            Image(systemName: "xmark")
+                .font(.footnote.weight(.semibold))
                 .foregroundStyle(.token(.muted))
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)

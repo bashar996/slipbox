@@ -23,14 +23,14 @@ struct ProjectToolbar: ViewModifier {
                 if let back {
                     ToolbarItem(placement: .navigation) {
                         Button("Back", systemImage: "chevron.backward", action: back)
+                            .barInk()
                     }
                     .visibilityPriority(.high)
                 }
                 if let project {
                     ToolbarItem(placement: .primaryAction) {
-                        // Audit: a symbol and its title.
                         Button("Export", systemImage: "square.and.arrow.up") { exporting = true }
-                            .labelStyle(.titleAndIcon)
+                            .barInk()
                             .accessibilityLabel(Text("Export as Markdown"))
                     }
                     // Audit: the system's overflow menu, not a custom "…" button.

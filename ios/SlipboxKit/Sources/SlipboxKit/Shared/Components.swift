@@ -310,10 +310,12 @@ struct SearchToolbarItem: ToolbarContent {
                     allApps.open()
                 }
                 .menuOrder(.fixed)
+                .barInk()
             }
         }
         ToolbarItem(placement: .primaryAction) {
             Button("Search", systemImage: "magnifyingglass") { app.searchPresented = true }
+                .barInk()
         }
     }
 }

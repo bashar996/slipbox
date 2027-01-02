@@ -53,6 +53,7 @@ struct SearchView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { close() }
+                        .barInk()
                         .keyboardShortcut(.cancelAction)
                 }
             }

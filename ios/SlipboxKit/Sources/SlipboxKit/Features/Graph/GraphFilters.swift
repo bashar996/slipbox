@@ -11,6 +11,7 @@ struct GraphFilterPanel: View {
     var showsHeading = true
     @Environment(BoxStore.self) private var store
     @Environment(AppState.self) private var app
+    @Environment(\.colorScheme) private var colorScheme
 
     /// The graph's centre, for "2a1 · 2 steps": the Box tab's current note, as the graph uses.
     private var center: String? { store.note(app.currentNote)?.id ?? store.liveNotes.first?.id }
@@ -86,7 +87,8 @@ struct GraphFilterPanel: View {
                       action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 7) {
-                if let sample { LineSample(kind: sample, on: on) }
+                // A chip that is on is dark in both modes, so its sample takes the dark colours.
+                if let sample { LineSample(kind: sample, on: on).environment(\.colorScheme, on ? .dark : colorScheme) }
                 title
             }
             .typeStyle(.controlStrong)

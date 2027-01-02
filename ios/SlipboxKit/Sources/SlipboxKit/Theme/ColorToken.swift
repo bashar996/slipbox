@@ -26,9 +26,6 @@ enum ColorToken: String, CaseIterable, Identifiable {
     case blueBg = "blue-bg"
     case green
     case gold
-    case blob1 = "blob-1"
-    case blob2 = "blob-2"
-    case blob3 = "blob-3"
     /// Page A, the quieter context side: `paper-rgb-2` at 55%.
     case pageA = "page-a"
     /// Page B, the main reading surface: `paper-rgb` at 86%.
@@ -47,6 +44,12 @@ enum ColorToken: String, CaseIterable, Identifiable {
     /// A selected chip, segment or format button: ink in light, a raised #2E2925 in dark.
     case selFill = "sel-fill"
     case selLabel = "sel-label"
+    /// The row you are on, in a list: a warm coral tint that stands off the page in both modes.
+    case selRow = "sel-row"
+    /// Link types, in text, chips and the graph. Contradicts is `accent`. Each is 4.5:1 or more on the pages.
+    case linkSupports = "link-supports"
+    case linkExtends = "link-extends"
+    case linkExample = "link-example"
 
     var id: String { rawValue }
 

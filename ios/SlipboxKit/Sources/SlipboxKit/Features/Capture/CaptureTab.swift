@@ -39,9 +39,10 @@ struct CaptureTab: View {
                     .page(.b)
                 }
             }
-            .background { Backdrop() }
+            .screenBackdrop()
             .toolbar { SearchToolbarItem() }
         }
+        .barInk()
         .sensoryFeedback(.impact(weight: .light), trigger: saved)
         .onChange(of: app.tab) { _, tab in
             if tab == .capture {

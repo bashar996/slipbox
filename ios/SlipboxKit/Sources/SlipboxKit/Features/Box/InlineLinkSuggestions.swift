@@ -81,7 +81,7 @@ struct InlineLinkSuggestionList: View {
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .padding(.horizontal, 10)
-            .background(highlighted ? .token(.surface) : .clear, in: .rect(cornerRadius: 10, style: .continuous))
+            .background(highlighted ? .token(.selRow) : .clear, in: .rect(cornerRadius: 10, style: .continuous))
             .overlay {
                 if highlighted {
                     RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.token(.ink3), lineWidth: 1)
@@ -99,7 +99,7 @@ struct InlineLinkSuggestionList: View {
         let backs = store.liveNotes.filter { $0.links.contains { $0.to == id } }.count
         let source = store.box.sources.first { $0.id == note?.source }
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            IDText(id, style: .openNoteID, color: .accent)
+            IDText(id, style: .openNoteID, color: .ink3)
                 .frame(minWidth: 34, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(highlightedTitle(note?.title ?? ""))

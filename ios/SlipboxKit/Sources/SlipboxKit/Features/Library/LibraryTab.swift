@@ -33,21 +33,22 @@ private struct CompactLibrary: View {
     var body: some View {
         NavigationStack(path: path) {
             LibraryList()
-                .background { Backdrop() }
+                .screenBackdrop()
                 .toolbar { SearchToolbarItem() }
                 .navigationDestination(for: LibraryRoute.self) { route in
                     switch route {
                     case .section(let section):
                         LibrarySectionView(section: section)
-                            .background { Backdrop() }
+                            .screenBackdrop()
                     case .project(let id):
                         ProjectDraftView(projectId: id)
-                            .background { Backdrop() }
+                            .screenBackdrop()
                             .navigationBarBackButtonHidden(true)
                             .modifier(ProjectToolbar(project: store.project(id), back: { app.openProject = nil }))
                     }
                 }
         }
+        .barInk()
     }
 
     /// The stack as a function of the app state, and back again when the user pops.
@@ -112,10 +113,11 @@ private struct RegularLibrary: View {
                     LibrarySectionView(section: section)
                 }
             }
-            .background { Backdrop() }
+            .screenBackdrop()
             // The graph brings its own toolbar, Search included.
             .modifier(ProjectToolbar(project: section == .projects ? project : nil, back: nil, search: section != .graph))
         }
+        .barInk()
     }
 }
 

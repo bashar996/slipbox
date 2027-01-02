@@ -79,6 +79,7 @@ struct QuickSlipSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", role: .cancel) { close() }
+                        .barInk()
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save).disabled(isEmpty)

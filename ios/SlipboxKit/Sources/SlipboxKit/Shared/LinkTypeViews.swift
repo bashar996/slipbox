@@ -2,9 +2,8 @@ import SwiftUI
 import SlipboxCore
 
 // Link types (build list item 4): how each type looks everywhere it shows, and the optional picker.
-// Colours and strokes follow the Context map board: Supports green solid, Contradicts accent dashed,
-// Extends gold dotted, Example blue solid. The stroke differs as well as the colour, so the graph still
-// reads without colour.
+// Supports green solid, Contradicts accent dashed, Extends blue dotted, Example of mauve solid. The symbol
+// and the stroke differ as well as the colour, so the graph still reads without colour.
 
 extension LinkType {
     var label: LocalizedStringKey {
@@ -27,10 +26,10 @@ extension LinkType {
 
     var color: ColorToken {
         switch self {
-        case .supports: .green
+        case .supports: .linkSupports
         case .contradicts: .accent
-        case .extends: .gold
-        case .example: .blue
+        case .extends: .linkExtends
+        case .example: .linkExample
         }
     }
 
@@ -79,10 +78,10 @@ struct LinkTypePicker: View {
                 .typeStyle(.controlStrong)
                 .lineLimit(1)
                 .fixedSize()
-                .foregroundStyle(on ? .token(.paper) : .token(t.color == .gold ? .ink : t.color))
+                .foregroundStyle(on ? .token(.paper) : .token(t.color))
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .padding(.horizontal, 12)
-                .background(on ? .token(t.color == .gold ? .ink : t.color) : .token(.surface).opacity(0.6),
+                .background(on ? .token(t.color) : .token(.surface).opacity(0.6),
                             in: .rect(cornerRadius: 14, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -116,7 +115,7 @@ struct LinkTypeMenu: View {
             Group {
                 if let type {
                     Label(type.label, systemImage: type.symbol)
-                        .foregroundStyle(.token(type.color == .gold ? .ink3 : type.color))
+                        .foregroundStyle(.token(type.color))
                 } else {
                     Label("Add type", systemImage: "plus")
                         .foregroundStyle(.token(.ink4))

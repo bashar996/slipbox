@@ -1,35 +1,12 @@
 import SwiftUI
 
-/// The window background: `bg` with the three soft colour blobs behind everything (handover section 8).
-/// They are the only gradients in the product. Reduce Transparency drops them.
+/// The window background: plain `bg` in both modes. The colour blobs are gone: they tinted the glass of
+/// the rail behind them, and Lamplight had already dropped them in dark.
 struct Backdrop: View {
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-
     var body: some View {
-        ZStack {
-            Color.token(.bg)
-            if !reduceTransparency {
-                GeometryReader { proxy in
-                    let size = proxy.size
-                    let span = max(size.width, size.height)
-                    // Positions follow `.sb-blobs` in bundle.css (top-left, right, bottom), scaled to
-                    // the container rather than the web page.
-                    blob(.blob1, diameter: span * 0.95, center: CGPoint(x: size.width * 0.12, y: size.height * 0.12))
-                    blob(.blob2, diameter: span * 1.05, center: CGPoint(x: size.width * 0.95, y: size.height * 0.55))
-                    blob(.blob3, diameter: span * 0.85, center: CGPoint(x: size.width * 0.56, y: size.height))
-                }
-            }
-        }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
-    }
-
-    private func blob(_ token: ColorToken, diameter: CGFloat, center: CGPoint) -> some View {
-        Circle()
-            .fill(RadialGradient(colors: [token.color, token.color.opacity(0)],
-                                 center: .center, startRadius: 0, endRadius: diameter / 2))
-            .frame(width: diameter, height: diameter)
-            .position(center)
+        Color.token(.bg)
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
     }
 }
 
@@ -50,5 +27,18 @@ extension View {
                 .fill(.token(page.fill))
                 .strokeBorder(.token(page.hairline), lineWidth: 1)
         }
+    }
+}
+
+extension View {
+    /// Toolbar icons in ink. Coral means "act here" or "you are here", so on the rail only the selected tab and
+    /// Done wear it. Put this on each toolbar item, and on each tab's stack for the system's own Back and
+    /// overflow buttons: toolbar items take the tint around them, and the app's root tint is the accent.
+    func barInk() -> some View { tint(.token(.ink)) }
+
+    /// A screen inside a tab's stack: the window background, with the accent for its own controls again.
+    func screenBackdrop() -> some View {
+        tint(.token(.accent))
+            .background { Backdrop() }
     }
 }

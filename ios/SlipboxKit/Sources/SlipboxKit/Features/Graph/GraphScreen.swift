@@ -28,15 +28,17 @@ struct GraphScreen: View {
 
     var body: some View {
         content
-            .background { Backdrop() }
+            .screenBackdrop()
             .navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .navigation) {
                     Button("Back", systemImage: "chevron.backward", action: back)
+                        .barInk()
                 }
                 .visibilityPriority(.high)
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Center on a random note", systemImage: "arrow.clockwise", action: centerOnRandomNote)
+                    Button("Center on a random note", systemImage: "shuffle", action: centerOnRandomNote)
+                        .barInk()
                         .disabled(store.liveNotes.count < 2)
                 }
                 SearchToolbarItem()
@@ -394,25 +396,44 @@ struct GraphCanvas: View, Animatable {
             }
             let hot = edge.a == model.selected || edge.b == model.selected
             let width: CGFloat = hot ? 2.4 : 1.5
-            // Lamplight: sequence lines `graph-seq`, links `edge` (both 3:1 or more on the page), links
-            // without a reason dashed, and every line to the selected note in the accent.
+            // Lamplight: sequence lines `graph-seq`, links `edge` (both 3:1 or more on the page), and links
+            // without a reason dashed. Lines to the selected note get heavier, in ink; a typed link always
+            // keeps its own colour, so the accent here means Contradicts or the selected note.
             switch (edge.kind, edge.weak) {
             case (.sequence, _):
-                context.stroke(path, with: .color(hot ? .token(.accent) : .token(.graphSeq)),
+                context.stroke(path, with: .color(hot ? .token(.ink) : .token(.graphSeq)),
                                style: StrokeStyle(lineWidth: width + 0.1, lineCap: .round))
             case (.link, _) where edge.type != nil:
                 // Typed links (item 4): the type's colour and stroke, whether or not the reason is written.
                 let t = edge.type!
-                context.stroke(path, with: .color(hot ? .token(.accent) : .token(t.color)),
+                context.stroke(path, with: .color(.token(t.color)),
                                style: StrokeStyle(lineWidth: width + 0.4, lineCap: .round, dash: t.dash))
             case (.link, false):
-                context.stroke(path, with: .color(hot ? .token(.accent) : .token(.edge)),
+                context.stroke(path, with: .color(hot ? .token(.ink) : .token(.edge)),
                                style: StrokeStyle(lineWidth: width, lineCap: .round))
             case (.link, true):
-                context.stroke(path, with: .color(hot ? .token(.accent) : .token(.edge)),
+                context.stroke(path, with: .color(hot ? .token(.ink) : .token(.edge)),
                                style: StrokeStyle(lineWidth: width, lineCap: .butt, dash: [4, 5]))
             }
         }
+        // The type's symbol on each typed line to the selected note, where the line is long enough to hold it.
+        for (i, edge) in model.graph.edges.enumerated() where !model.isDimmed(edge: i) {
+            guard edge.kind == .link, let type = edge.type, edge.a == model.selected || edge.b == model.selected else { continue }
+            let a = point(edge.a), b = point(edge.b)
+            guard hypot(a.x - b.x, a.y - b.y) > 84 else { continue }
+            drawTypeMark(type, at: CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2), in: &context)
+        }
+    }
+
+    private func drawTypeMark(_ type: LinkType, at p: CGPoint, in context: inout GraphicsContext) {
+        let r: CGFloat = 11
+        let circle = Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2))
+        context.fill(circle, with: .color(.token(.paper)))
+        context.stroke(circle, with: .color(.token(type.color)), lineWidth: 1.5)
+        let symbol = context.resolve(Text(Image(systemName: type.symbol))
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(Color.token(type.color)))
+        context.draw(symbol, at: p)
     }
 
     private func drawNode(_ node: GraphNode, in context: inout GraphicsContext) {

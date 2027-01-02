@@ -116,9 +116,9 @@ struct LinkReasonCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                IDText(draft.from, style: .badge, color: .accent)
+                IDText(draft.from, style: .badge, color: .ink3)
                 Image(systemName: "arrow.forward").imageScale(.small).foregroundStyle(.token(.ink4)).accessibilityHidden(true)
-                IDText(draft.to, style: .badge, color: .accent)
+                IDText(draft.to, style: .badge, color: .ink3)
                 Text(verbatim: trunc(store.note(draft.to)?.title ?? "", 40))
                     .typeStyle(.control)
                     .foregroundStyle(.token(.ink3))
@@ -187,7 +187,7 @@ struct LinkPickerSheet: View {
                     dismiss()
                 } label: {
                     HStack(spacing: 10) {
-                        IDText(n.id, style: .listID, color: .accent).frame(minWidth: 36, alignment: .leading)
+                        IDText(n.id, style: .listID, color: .ink3).frame(minWidth: 36, alignment: .leading)
                         Text(verbatim: jsTrim(n.title).isEmpty ? String(localized: "Untitled") : n.title)
                             .typeStyle(.control)
                             .foregroundStyle(.token(.ink))
@@ -205,7 +205,7 @@ struct LinkPickerSheet: View {
             .navigationTitle(Text("Link \(isolatedID(from)) to…"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel", role: .cancel) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel", role: .cancel) { dismiss() }.barInk() }
             }
         }
         .presentationDetents([.medium, .large])

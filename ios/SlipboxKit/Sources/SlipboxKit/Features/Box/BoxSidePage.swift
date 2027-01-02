@@ -77,12 +77,12 @@ private struct SequenceList: View {
                 SectionLabel("Sequence")
                 Spacer()
                 Button(action: random) {
-                    Label("Random", systemImage: "arrow.clockwise")
+                    Label("Random", systemImage: "shuffle")
                         .labelStyle(TrailingIconLabelStyle())
                 }
                 .buttonStyle(.plain)
                 .typeStyle(.control)
-                .foregroundStyle(.token(.accent))
+                .foregroundStyle(.token(.ink3))
                 .frame(minHeight: 44)
             }
             .padding(.horizontal, 20)
@@ -105,17 +105,14 @@ private struct SequenceList: View {
             Button {
                 app.createAndOpen(continueId, in: store)
             } label: {
-                Text("+ Continue the thought as \(isolatedID(continueId))")
-                    .typeStyle(.control)
-                    .foregroundStyle(.token(.accent))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .background {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(.token(.surface).opacity(0.4))
-                            .strokeBorder(.token(.accent), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                    }
+                // The page's main action, solid as drawn. The short form is for a narrow page A or a long ID.
+                ViewThatFits(in: .horizontal) {
+                    Label("Continue the thought as \(isolatedID(continueId))", systemImage: "plus").fixedSize()
+                    Label("Continue as \(isolatedID(continueId))", systemImage: "plus")
+                }
+                .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.slipboxPrimary)
             .padding(.horizontal, 12)
             .padding(.bottom, 12)
         }
@@ -157,7 +154,7 @@ private struct TreeRow: View {
             .frame(minHeight: 44)
             .background {
                 if current {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.token(.surface).opacity(0.75))
+                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.token(.selRow))
                 }
             }
             .contentShape(.rect)
@@ -180,7 +177,7 @@ private struct LinkableRow: ViewModifier {
             content
                 .draggable(NoteRef(id: note.id)) {
                     HStack(spacing: 8) {
-                        IDText(note.id, style: .badge, color: .accent)
+                        IDText(note.id, style: .badge, color: .ink3)
                         Text(verbatim: trunc(note.title, 40)).typeStyle(.controlStrong).foregroundStyle(.token(.ink))
                     }
                     .padding(.horizontal, 14)
@@ -244,10 +241,10 @@ private struct ConnectionsList: View {
         let kids = live.filter { parentOf($0.id) == note.id }
         let sibs = live.filter { parentOf($0.id) == parentOf(note.id) }
         let next = sibs.firstIndex { $0.id == note.id }.flatMap { sibs.indices.contains($0 + 1) ? sibs[$0 + 1] : nil }
-        var rows: [(arrow: String, note: Note)] = []
-        if let parent { rows.append(("↑", parent)) }
-        rows += kids.map { ("↳", $0) }
-        if let next { rows.append(("↓", next)) }
+        var rows: [(symbol: String, note: Note)] = []
+        if let parent { rows.append(("arrow.up", parent)) }
+        rows += kids.map { ("arrow.turn.down.right", $0) }
+        if let next { rows.append(("arrow.down", next)) }
 
         return VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
@@ -256,14 +253,17 @@ private struct ConnectionsList: View {
                 Button("See in graph") { app.showGraph(from: .box) }
                     .buttonStyle(.plain)
                     .typeStyle(.control)
-                    .foregroundStyle(.token(.accent))
+                    .foregroundStyle(.token(.ink3))
                     .frame(minHeight: 44)
             }
             ForEach(rows, id: \.note.id) { row in
                 Button { actions.open(row.note.id) } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         HStack(spacing: 4) {
-                            Text(verbatim: row.arrow).typeStyle(.listID).foregroundStyle(.token(.muted))
+                            Image(systemName: row.symbol)
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.token(.muted))
+                                .frame(width: 16)
                                 .accessibilityHidden(true)
                             IDText(row.note.id)
                         }
@@ -431,7 +431,7 @@ private struct LinkCard: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Button { actions.open(link.to) } label: {
-                    IDText(link.to, style: .badge, color: gone ? .muted : .accent)
+                    IDText(link.to, style: .badge, color: gone ? .muted : .ink3)
                         .frame(minHeight: 32)
                 }
                 .buttonStyle(.plain)
@@ -481,8 +481,8 @@ private struct LinkCard: View {
         .padding(.vertical, 6)
         .background {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(.token(.surface).opacity(0.58))
-                .strokeBorder(weak ? .token(.accent).opacity(0.45) : gone ? .token(.ink).opacity(0.12) : .token(.surface).opacity(0.75),
+                .fill(.token(.surface))
+                .strokeBorder(weak ? .token(.accent).opacity(0.45) : gone ? .token(.ink).opacity(0.12) : .token(.rule),
                               lineWidth: 1)
         }
     }
@@ -602,7 +602,7 @@ private struct SuggestionCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Button(action: open) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    IDText(target.id, style: .badge, color: .accent)
+                    IDText(target.id, style: .badge, color: .ink3)
                     Group {
                         if jsTrim(target.title).isEmpty { Text("Untitled") } else { Text(verbatim: target.title) }
                     }
@@ -637,7 +637,7 @@ private struct SuggestionCard: View {
 
     /// "Both mention framing, shared frame".
     private var mentions: some View {
-        let words = suggestion.shared.map { Text(verbatim: $0).italic().foregroundStyle(Color.token(.accent)) }
+        let words = suggestion.shared.map { Text(verbatim: $0).italic().foregroundStyle(Color.token(.ink2)) }
         let list = words.dropFirst().reduce(words.first ?? Text(verbatim: "")) { $0 + Text(verbatim: ", ") + $1 }
         return Text("Both mention \(list)")
             .typeStyle(.supporting)
@@ -652,7 +652,7 @@ private struct StrengthMarks: View {
         HStack(alignment: .bottom, spacing: 2) {
             ForEach(1...3, id: \.self) { i in
                 RoundedRectangle(cornerRadius: 1)
-                    .fill(i <= strength ? Color.token(.accent) : Color.token(.ink).opacity(0.18))
+                    .fill(i <= strength ? Color.token(.ink3) : Color.token(.ink).opacity(0.18))
                     .frame(width: 4, height: CGFloat(5 + i * 3))
             }
         }

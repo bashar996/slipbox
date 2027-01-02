@@ -94,6 +94,7 @@ struct PagePhotoFlow: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
+                        .barInk()
                 }
                 if image != nil {
                     ToolbarItem(placement: .primaryAction) {

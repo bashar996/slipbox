@@ -222,6 +222,7 @@ struct SlipSortSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", role: .cancel) { dismiss() }
+                        .barInk()
                 }
             }
         }
